@@ -13,7 +13,7 @@ function Toolbar({
     <ToolbarPrimitive.Root
       data-slot="toolbar"
       className={cn(
-        "flex items-center gap-[var(--hui-density-group-gap,var(--hui-space-1))] max-w-full overflow-x-auto overflow-y-clip rounded-[calc(var(--hui-radius-2)+var(--hui-density-group-gap,var(--hui-space-1)))] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-density-group-gap,var(--hui-space-1))] data-[orientation=vertical]:flex-col data-[orientation=vertical]:[&_[data-slot=toolbar-button]]:w-full data-[orientation=vertical]:[&_[data-slot=toolbar-group]]:flex-col [&>*]:border-0",
+        "flex items-center gap-[calc(var(--hui-density-group-gap,var(--hui-space-1))+2px)] max-w-full overflow-x-auto overflow-y-clip rounded-[calc(var(--hui-radius-2)+var(--hui-density-group-gap,var(--hui-space-1)))] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-density-group-gap,var(--hui-space-1))] data-[orientation=vertical]:flex-col data-[orientation=vertical]:[&_[data-slot=toolbar-button]]:w-full data-[orientation=vertical]:[&_[data-slot=toolbar-group]]:flex-col [&>*]:shrink-0 [&>*]:border-0 [scrollbar-width:none]",
         className
       )}
       {...props}
@@ -24,7 +24,7 @@ function Toolbar({
 // A composed Button, Toggle or Input owns its appearance. Bare primitive
 // children still need a readable label, hit target and keyboard focus.
 const toolbarAction =
-  "inline-flex min-h-[var(--hui-control-height-sm,28px)] shrink-0 items-center justify-center gap-1.5 rounded-[calc(var(--hui-radius-2)-3px)] px-2.5 py-1 whitespace-nowrap text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control-sm,13px)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-regular)] cursor-pointer outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-data-disabled:hover:bg-[var(--hui-color-background-neutral-primary)] not-data-disabled:active:bg-[var(--hui-color-background-neutral-secondary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)] [&_svg]:size-4"
+  "inline-flex min-h-[var(--hui-control-height-sm,28px)] shrink-0 items-center justify-center gap-1.5 rounded-[calc(var(--hui-radius-2)-3px)] px-2.5 py-1 whitespace-nowrap text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control-sm,13px)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-regular)] cursor-pointer outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-data-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] not-data-disabled:active:bg-[var(--hui-color-background-neutral-secondary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] [&_svg]:size-4"
 
 function ToolbarButton({ className, ...props }: ToolbarPrimitive.Button.Props) {
   return (
@@ -51,7 +51,7 @@ function ToolbarInput({ className, ...props }: ToolbarPrimitive.Input.Props) {
     <ToolbarPrimitive.Input
       data-slot="toolbar-input"
       className={cn(
-        !props.render && "h-[var(--hui-control-height-sm,28px)] w-20 min-w-12 rounded-[calc(var(--hui-radius-2)-3px)] bg-[var(--hui-color-background-field)] px-2 text-[var(--hui-color-foreground-base-primary)] shadow-[inset_0_0_0_1px_var(--hui-color-border-field)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control-sm,13px))] focus:[outline:var(--hui-focus-ring)] focus:-outline-offset-2 data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+        !props.render && "h-[var(--hui-control-height-sm,28px)] w-20 min-w-16 rounded-[calc(var(--hui-radius-2)-3px)] bg-[var(--hui-color-background-field)] px-2 text-[var(--hui-color-foreground-base-primary)] shadow-[inset_0_0_0_1px_var(--hui-color-border-field)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control-sm,13px))] focus:[outline:var(--hui-focus-ring)] focus:-outline-offset-2 data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         className
       )}
       {...props}

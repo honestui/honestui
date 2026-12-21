@@ -43,6 +43,7 @@ export abstract class HuiModalElement extends HuiElement {
   protected get defaultDismissButton(): boolean { return true }
 
   #shown = false
+  #releaseEdges: (() => void) | null = null
   #releaseScroll: (() => void) | null = null
   #closing: Promise<void> | null = null
 
@@ -136,6 +137,7 @@ export abstract class HuiModalElement extends HuiElement {
     this.#closing = null
     this.#releaseScroll?.()
     this.#releaseScroll = null
+    this.#releaseEdges?.()
     this.#shown = false
   }
 
@@ -230,6 +232,26 @@ export abstract class HuiModalElement extends HuiElement {
     else if (!open && this.#shown) void this.#hide(layer, popup, backdrop)
   }
 
+  /** The pinned header and footer show a hairline only while content is under them. */
+  #watchEdges() {
+    const viewport = this.find(this.partName("scroll-viewport"))
+    if (!viewport) return
+    const mark = () => {
+      setFlag(viewport, "data-scrolled", viewport.scrollTop > 0)
+      setFlag(viewport, "data-more-below", viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1)
+    }
+    const resize = new ResizeObserver(mark)
+    resize.observe(viewport)
+    for (const child of viewport.children) resize.observe(child)
+    viewport.addEventListener("scroll", mark, { passive: true })
+    mark()
+    this.#releaseEdges = () => {
+      resize.disconnect()
+      viewport.removeEventListener("scroll", mark)
+      this.#releaseEdges = null
+    }
+  }
+
   #show(layer: HTMLDialogElement, popup: HTMLElement, backdrop: HTMLElement | null) {
     this.#shown = true
     this.#closing = null
@@ -247,6 +269,8 @@ export abstract class HuiModalElement extends HuiElement {
     if (focused === popup || focused === layer) {
       tabbable(popup).find(element => element.tabIndex >= 0)?.focus({ preventScroll: true })
     }
+    this.#releaseEdges?.()
+    this.#watchEdges()
     enter(popup, backdrop)
     this.emit("toggle", { open: true })
   }
@@ -270,6 +294,7 @@ export abstract class HuiModalElement extends HuiElement {
     hideFromTopLayer(layer)
     this.#releaseScroll?.()
     this.#releaseScroll = null
+    this.#releaseEdges?.()
     this.emit("toggle", { open: false })
   }
 }

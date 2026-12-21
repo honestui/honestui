@@ -169,9 +169,10 @@ for (const [name, entry] of registry) {
     code = code.replace(/\{(?:pending &&|saving \?) \(\s*(<LoaderCircleIcon[\s\S]*?\/>)\s*\)(?: : null)?}/,
       '<span className="contents" data-form-spinner hidden>$1</span>');
     if (name === "alert-dialog-async") {
-      code = code.replace('{status === "failed" && (', '{(')
+      code = `import { Spinner } from "@/registry/default/ui/spinner"\n${code.replace('"use client"', "")}`.replace('{status === "failed" && (', '{(')
         .replace("<AlertDialogBody>", "<AlertDialogBody hidden data-dialog-failure>")
-        .replace('aria-busy={pending}', 'aria-busy={pending} data-dialog-action');
+        .replace("loading={pending}", "data-dialog-action")
+        .replace(/Remove Dana(\s*<\/Button>)/, '<span className="contents" data-form-spinner hidden><Spinner decorative /></span>\nRemove Dana$1');
     }
     rewritten.set(path.join(root, entry.file), code);
   }
@@ -206,8 +207,9 @@ for (const [name, entry] of registry) {
     const duration = code.match(/},\s*(\d+)\)|setStatus\("saved"\),\s*(\d+)\)/)?.slice(1).find(Boolean);
     code = code.replace("<Button", `<Button data-save-duration="${duration}"`);
     if (name === "button-async-action") {
-      code = code.replace(/\{status === "saving" \? \(\s*(<LoaderCircleIcon[^>]+>)\s*\) : null}/,
-        '<span className="contents" data-save-spinner hidden>$1</span>');
+      code = `import { Spinner } from "@/registry/default/ui/spinner"\n${code.replace('"use client";', "")}`
+        .replace('loading={status === "saving"}', "")
+        .replace(/(\s)Save changes\n/, '$1<span className="contents" data-save-spinner hidden><Spinner decorative /></span>\nSave changes\n');
     } else {
       code = code.replace("{saving && <Spinner decorative />}", '<span className="contents" data-save-spinner hidden><Spinner decorative /></span>')
         .replace('{saving ? "Saving changes…" : "Save changes"}', '<span className="contents" data-save-label>Save changes</span>');

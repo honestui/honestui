@@ -289,7 +289,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "flex flex-row items-center [--avatar-overlap:1.2em] [&>*:not(:first-child)]:-ms-[calc(0.5*var(--avatar-overlap))] [&>[data-slot=avatar]]:box-content [&>[data-slot=avatar]]:border [&>[data-slot=avatar]]:border-[var(--hui-color-background-base-primary)] [&>[data-slot=avatar]]:![outline:none]",
+        "flex flex-row items-center [--avatar-overlap:1.2em] [&>*:not(:first-child)]:-ms-[calc(0.5*var(--avatar-overlap))] [&>[data-slot=avatar]]:box-content [&>[data-slot=avatar]]:border-2 [&>[data-slot=avatar]]:border-[var(--hui-color-background-base-primary)] [&>[data-slot=avatar]]:![outline:none]",
         className
       )}
       {...props}
@@ -302,7 +302,7 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"span">)
     <span
       data-slot="avatar-group-count"
       className={cn(
-        "relative inline-flex size-[var(--hui-space-9,32px)] shrink-0 items-center justify-center rounded-[var(--hui-radius-full)] border border-[var(--hui-color-background-base-primary)] bg-[var(--hui-color-background-neutral-secondary)] [font-size:calc(var(--hui-space-9,32px)*0.4)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:0.03em] leading-none text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4",
+        "relative inline-flex size-[var(--hui-space-9,32px)] shrink-0 items-center justify-center box-content rounded-[var(--hui-radius-full)] border-2 border-[var(--hui-color-background-base-primary)] bg-[var(--hui-color-background-neutral-secondary)] [font-size:calc(var(--hui-space-9,32px)*0.4)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:0.03em] leading-none text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4",
         className
       )}
       {...props}

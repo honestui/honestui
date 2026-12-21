@@ -17,7 +17,7 @@
     { "name": "open", "type": "boolean", "default": false, "description": "Whether the list is showing." },
     { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the field the list opens on. It flips when there is no room." },
     { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "start", "description": "How the list lines up with the field." },
-    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap between the field and the list, in pixels." }
+    { "name": "side-offset", "type": "number", "default": 6, "description": "Gap between the field and the list, in pixels." }
   ],
   "properties": [
     { "name": "value", "type": "string | string[]", "description": "The selected value, or an array with `multiple`." },

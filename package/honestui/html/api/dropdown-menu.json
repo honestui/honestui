@@ -7,7 +7,7 @@
     { "name": "open", "type": "boolean", "default": false, "description": "Whether the menu is open." },
     { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the trigger it opens on. It flips when there is no room." },
     { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "start", "description": "How it lines up with the trigger." },
-    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap from the trigger, in pixels." },
+    { "name": "side-offset", "type": "number", "default": 6, "description": "Gap from the trigger, in pixels." },
     { "name": "align-offset", "type": "number", "default": 0, "description": "Shift along the trigger's edge, in pixels." },
     { "name": "open-on-hover", "type": "boolean", "default": false, "description": "Also open when the pointer rests on the trigger." }
   ],

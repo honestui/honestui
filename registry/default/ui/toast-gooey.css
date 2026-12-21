@@ -60,6 +60,14 @@
 	--gooey-bg: oklch(0.98 0.01 264);
 	--gooey-text: oklch(0.2 0.01 264);
 	--gooey-description: oklch(0.35 0.01 264);
+	
+	/* Darker tones, so a title stays readable on the light pill. */
+	--gooey-state-success: oklch(0.5 0.14 148);
+	--gooey-state-loading: oklch(0.48 0 0);
+	--gooey-state-error: oklch(0.52 0.2 26);
+	--gooey-state-warning: oklch(0.52 0.11 70);
+	--gooey-state-info: oklch(0.5 0.12 240);
+	--gooey-state-action: oklch(0.51 0.2 262);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -67,6 +75,14 @@
 		--gooey-bg: oklch(0.98 0.01 264);
 		--gooey-text: oklch(0.2 0.01 264);
 		--gooey-description: oklch(0.35 0.01 264);
+		
+		/* Darker tones, so a title stays readable on the light pill. */
+		--gooey-state-success: oklch(0.5 0.14 148);
+		--gooey-state-loading: oklch(0.48 0 0);
+		--gooey-state-error: oklch(0.52 0.2 26);
+		--gooey-state-warning: oklch(0.52 0.11 70);
+		--gooey-state-info: oklch(0.5 0.12 240);
+		--gooey-state-action: oklch(0.51 0.2 262);
 	}
 }
 

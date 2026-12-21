@@ -24,18 +24,18 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] font-medium text-[var(--hui-color-foreground-base-secondary)] select-none group-has-[[data-slot=input-group-control]:disabled]/input-group:text-[var(--hui-color-foreground-base-tertiary)] [&>kbd]:rounded-[calc(var(--hui-radius-2)-5px)] [&>svg:not([class*='size-'])]:size-4",
+  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] font-medium text-[var(--hui-color-foreground-base-secondary)] select-none group-has-[[data-slot=input-group-control]:disabled]/input-group:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] [&>kbd]:rounded-[calc(var(--hui-radius-2)-5px)] [&>svg:not([class*='size-'])]:size-4",
   {
     variants: {
       align: {
         "inline-start":
-          "order-first ps-2 has-[>button]:-ms-[0.3rem] has-[>kbd]:-ms-[0.15rem]",
+          "order-first ps-[var(--hui-field-padding-inline,var(--hui-space-3))] has-[>button]:ps-1.5 has-[>kbd]:ps-2",
         "inline-end":
-          "order-last pe-2 has-[>button]:-me-[0.3rem] has-[>kbd]:-me-[0.15rem]",
+          "order-last pe-[var(--hui-field-padding-inline,var(--hui-space-3))] has-[>button]:pe-1.5 has-[>kbd]:pe-2",
         "block-start":
-          "order-first w-full justify-start px-2.5 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
+          "order-first w-full justify-start px-[var(--hui-field-padding-inline,var(--hui-space-3))] pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
         "block-end":
-          "order-last w-full justify-start px-2.5 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
+          "order-last w-full justify-start px-[var(--hui-field-padding-inline,var(--hui-space-3))] pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
       },
     },
     defaultVariants: {

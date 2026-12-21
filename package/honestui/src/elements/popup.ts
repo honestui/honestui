@@ -30,7 +30,7 @@ export abstract class HuiPopupElement extends HuiElement {
   protected readonly placement: { side: Side; align: Align; sideOffset: number; alignOffset?: number } = {
     side: "bottom",
     align: "center",
-    sideOffset: 4,
+    sideOffset: 6,
   }
   /** Whether Escape and a press outside close the popup. */
   protected readonly dismissible: boolean = true

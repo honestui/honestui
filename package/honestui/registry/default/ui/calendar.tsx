@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { DayPicker, getDefaultClassNames } from "react-day-picker"
-import type { ChevronProps, DropdownProps } from "react-day-picker"
+import type { ChevronProps, DayProps, DropdownProps } from "react-day-picker"
 import {
   ChevronDown as ChevronDownIcon,
   ChevronLeft as ChevronLeftIcon,
@@ -37,23 +37,38 @@ const DAY_CELL_CLASS = cn(
   "size-(--hui-space-9) p-0 text-center align-middle",
   "[&[data-today]>button]:after:pointer-events-none [&[data-today]>button]:after:absolute [&[data-today]>button]:after:bottom-[3px] [&[data-today]>button]:after:left-1/2 [&[data-today]>button]:after:size-1 [&[data-today]>button]:after:-translate-x-1/2 [&[data-today]>button]:after:rounded-full [&[data-today]>button]:after:bg-current [&[data-today]>button]:after:content-['']",
   "[&[data-today]:not([data-selected])>button]:text-[var(--hui-accent-11)] [&[data-today]:not([data-selected])>button]:font-semibold",
-  "[&[data-disabled]>button]:pointer-events-none [&[data-disabled]>button]:text-[var(--hui-color-foreground-base-tertiary)]! [&[data-disabled]>button]:line-through [&[data-disabled]>button]:decoration-[var(--hui-color-foreground-base-tertiary)]",
-  "[&[data-outside]:not([data-disabled]):not([data-selected])>button]:text-[var(--hui-color-foreground-base-secondary)]"
+  "[&[data-disabled]>button]:pointer-events-none [&[data-disabled]>button]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]! [&[data-disabled]>button]:line-through",
+  "[&[data-outside]:not([data-disabled]):not([data-selected])>button]:text-[var(--hui-color-foreground-base-tertiary)]"
 )
 
 // Selected days use the accent fill and its matching contrast color.
 const SELECTED_CLASS =
-  "[&>button]:bg-[var(--hui-color-background-accent-emphasis)] [&>button]:text-[var(--hui-color-foreground-accent-emphasis)] [&>button]:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] [&>button]:[font-weight:var(--hui-font-weight-semibold)] [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-emphasis)_86%,var(--hui-color-background-base-primary))] forced-colors:[&>button]:bg-[Highlight] forced-colors:[&>button]:text-[HighlightText]"
+  "[&>button]:bg-[var(--hui-color-background-accent-emphasis)] [&>button]:text-[var(--hui-color-foreground-accent-emphasis)] [&>button]:[font-weight:var(--hui-font-weight-medium)] [&>button:hover]:bg-[var(--hui-color-background-accent-emphasis-hover)] forced-colors:[&>button]:bg-[Highlight] forced-colors:[&>button]:text-[HighlightText]"
 
-// Ranges read as one flat band: square middle cells on a neutral tint and
-// accent endpoints rounded only on their outer edge. A one-day range carries
-// both endpoint keys, and the opposite-side resets leave a square ink cell.
+// Ranges read as one continuous band. The tint is painted on the grid cells, so
+// neighbouring days meet without a seam, and it stops halfway under each
+// endpoint, whose button keeps its full rounded shape. A one-day range is both
+// endpoints at once, so it draws no band at all.
 const RANGE_START_CLASS =
-  "[&>button]:rounded-s-[var(--hui-radius-2)]! [&>button]:rounded-e-none!"
+  "not-data-range-end:[background:linear-gradient(to_right,transparent_50%,color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)_50%)] not-data-range-end:rtl:[background:linear-gradient(to_left,transparent_50%,color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)_50%)]"
 const RANGE_END_CLASS =
-  "[&>button]:rounded-e-[var(--hui-radius-2)]! [&>button]:rounded-s-none!"
+  "not-data-range-start:[background:linear-gradient(to_left,transparent_50%,color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)_50%)] not-data-range-start:rtl:[background:linear-gradient(to_right,transparent_50%,color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)_50%)]"
 const RANGE_MIDDLE_CLASS =
-  "[&>button]:rounded-none! [&>button]:bg-[color-mix(in_oklch,var(--hui-accent-9)_14%,transparent)]! [&>button]:text-[var(--hui-color-foreground-base-primary)]! [&>button]:[font-weight:var(--hui-font-weight-regular)]! [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_14%,transparent)]!"
+  "bg-[color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)] first:rounded-s-[var(--hui-radius-2)] last:rounded-e-[var(--hui-radius-2)] [&>button]:bg-transparent! [&>button]:text-[var(--hui-color-foreground-base-primary)]! [&>button]:shadow-none! [&>button]:[font-weight:var(--hui-font-weight-regular)]! [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-accent-9)_18%,transparent)]!"
+
+// Same cell DayPicker renders, plus the day's place in a range as data
+// attributes, so styles can tell a one-day range from the ends of a longer one.
+function CalendarDay({ day, modifiers, ...props }: DayProps) {
+  void day
+  return (
+    <td
+      data-range-start={modifiers.range_start || undefined}
+      data-range-end={modifiers.range_end || undefined}
+      data-range-middle={modifiers.range_middle || undefined}
+      {...props}
+    />
+  )
+}
 
 function CalendarChevron({ className, orientation, size }: ChevronProps) {
   const iconClassName = cn("size-4", className)
@@ -142,7 +157,9 @@ function Calendar({
   className,
   classNames,
   components,
-  showOutsideDays = true,
+  numberOfMonths = 1,
+  // With several months on screen, each date appears once.
+  showOutsideDays = numberOfMonths <= 1,
   fixedWeeks = true,
   captionLayout = "label",
   hideNavigation,
@@ -150,7 +167,7 @@ function Calendar({
 }: CalendarProps) {
   const defaults = getDefaultClassNames()
   const navButton = cn(
-    buttonVariants({ variant: "link", size: "icon-sm" }),
+    buttonVariants({ variant: "ghost", size: "icon-sm" }),
     "pointer-events-auto size-7 rounded-[var(--hui-radius-2)] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] aria-disabled:pointer-events-none aria-disabled:opacity-40"
   )
   // DayPicker marks an unavailable previous or next month with aria-disabled
@@ -159,6 +176,7 @@ function Calendar({
   return (
     <DayPicker
       data-slot="calendar"
+      numberOfMonths={numberOfMonths}
       showOutsideDays={showOutsideDays}
       // Every month renders six weeks, so the calendar keeps one height
       // while paging between months that span five or six rows.
@@ -180,12 +198,12 @@ function Calendar({
           // Room for the overlaid arrows only when they are shown.
           !hideNavigation && "px-(--hui-space-9)"
         ),
-        caption_label: "select-none font-semibold tracking-tight",
+        caption_label: "select-none",
         dropdowns: "flex items-center gap-(--hui-space-2)",
         weekdays: "",
         weekday:
-          "h-(--hui-space-8) w-(--hui-space-9) border-y border-[var(--hui-color-border-base-primary)] bg-[var(--hui-neutral-2)] text-center align-middle text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)]",
-        month_grid: "border-collapse",
+          "h-(--hui-space-8) w-(--hui-space-9) text-center align-middle text-[var(--hui-color-foreground-base-tertiary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)]",
+        month_grid: "border-separate border-spacing-x-0 border-spacing-y-0.5",
         weeks: "",
         week: "",
         week_number:
@@ -207,6 +225,7 @@ function Calendar({
       }}
       components={{
         Chevron: CalendarChevron,
+        Day: CalendarDay,
         Dropdown: CalendarDropdown,
         ...components,
       }}

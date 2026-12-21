@@ -556,7 +556,7 @@ function ResizableHandle({
           aria-hidden="true"
           data-slot="resizable-handle-grip"
           className={cn(
-            "z-1 flex items-center justify-center rounded-full shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-secondary)] shadow-[var(--hui-shadow-feather)] [&_svg]:size-2.5",
+            "z-1 flex items-center justify-center rounded-full border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-secondary)] shadow-[var(--hui-shadow-feather)] [&_svg]:size-2.5",
             horizontal ? "h-6 w-3" : "h-3 w-6"
           )}
         >

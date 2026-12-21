@@ -255,7 +255,7 @@ const GO_TO = [
 /* ------------------------------------------------------------- Helpers */
 
 const TOKENS =
-  "[--canvas:#f5f5f6] [--page:#ffffff] [--menu:#ffffff] [--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_5%,var(--menu))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--page))] [--key:rgb(0_0_0/0.06)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--dim:0_0_0_200vmax_rgb(0_0_0/0.18)] dark:[--dim:0_0_0_200vmax_rgb(0_0_0/0.55)] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--menu:#1c1c1e] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#252527] dark:[--sheet:#232325] dark:[--sheet-edge:rgb(255_255_255/0.24)] dark:[--sheet-line:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_7%,var(--menu))] dark:[--key:rgb(255_255_255/0.08)] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--page))] dark:[--bar:#2b2b2e]"
+  "[--canvas:#f5f5f6] [--page:#ffffff] [--menu:#ffffff] [--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_5%,var(--menu))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--page))] [--key:rgb(0_0_0/0.06)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--menu:#1c1c1e] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#252527] dark:[--sheet:#232325] dark:[--sheet-edge:rgb(255_255_255/0.24)] dark:[--sheet-line:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_7%,var(--menu))] dark:[--key:rgb(255_255_255/0.08)] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--page))] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
@@ -1344,7 +1344,7 @@ export function CommandPalette({
           className={cn(
             TOKENS,
             !arrived && "motion-safe:data-starting-style:opacity-100",
-            "max-h-[calc(100dvh-32px)] max-sm:max-h-[90dvh] w-[796px] max-w-[calc(100vw-20px)] rounded-[22px] bg-[var(--menu)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--float),var(--dim)] [transform:translate(-50%,clamp(12px,calc(50dvh_-_316px),16dvh))] max-sm:[transform:translate(-50%,min(5dvh,44px))] [--hui-color-background-base-primary:var(--menu)]"
+            "max-h-[calc(100dvh-32px)] max-sm:max-h-[90dvh] w-[796px] max-w-[calc(100vw-20px)] rounded-[22px] bg-[var(--menu)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--float)] [transform:translate(-50%,clamp(12px,calc(50dvh_-_316px),16dvh))] max-sm:[transform:translate(-50%,min(5dvh,44px))] [--hui-color-background-overlay:var(--menu)]"
           )}
         >
           {/* A fresh list for each page inside the menu, so the highlight starts at the top. */}
@@ -1372,7 +1372,7 @@ export function CommandPalette({
                   <span className="max-sm:sr-only">{pageLabel}</span>
                 </button>
               )}
-              <div className="min-w-0 flex-1 [&>div]:px-0">
+              <div className="min-w-0 flex-1 [&>div]:border-0 [&>div]:px-0">
                 <CommandInput
                   leadingIcon={<SearchIcon />}
                   aria-expanded="true"

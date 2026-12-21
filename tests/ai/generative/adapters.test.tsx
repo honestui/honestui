@@ -65,7 +65,7 @@ describe("Honest component adapters", () => {
     const [soft, solid, outline] = [
       ...container.querySelectorAll('[data-slot="badge"]'),
     ].map((badge) => badge.className);
-    expect(soft).toContain("background-success-primary");
+    expect(soft).toContain("--hui-success-9)_14%");
     expect(solid).toContain("background-danger-emphasis");
     expect(outline).toContain("bg-transparent");
     expect(

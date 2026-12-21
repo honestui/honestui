@@ -28,7 +28,7 @@ function visiblePages(page: number) {
 }
 
 const disabledLink =
-  "pointer-events-none text-[var(--hui-color-foreground-base-tertiary)]";
+  "pointer-events-none";
 
 export default function PaginationDemo() {
   const [page, setPage] = React.useState(5);

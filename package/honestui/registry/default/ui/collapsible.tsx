@@ -16,7 +16,7 @@ function CollapsibleTrigger({
     <CollapsiblePrimitive.Trigger
       data-slot="collapsible-trigger"
       className={cn(
-        !props.render && "inline-flex items-center gap-2 text-start text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,14px)] [font-weight:var(--hui-font-weight-semibold)] [line-height:var(--hui-line-height-regular)] hover:text-[var(--hui-color-foreground-accent-primary)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+        !props.render && "inline-flex items-center gap-2 text-start text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,14px)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-regular)] [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] not-data-disabled:hover:[&_svg]:text-[var(--hui-color-foreground-base-primary)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         "cursor-pointer rounded-[var(--hui-radius-1)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
         className
       )}

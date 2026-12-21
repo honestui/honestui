@@ -299,7 +299,7 @@ test("portable checkboxes keep their control size and underline tabs keep their 
   await variants.scrollIntoViewIfNeeded();
   const underline = variants.getByRole("tablist", { name: "Project, underline" });
   await expect(underline).toHaveAttribute("data-variant", "plain");
-  await expect(underline.locator(".hui-tab-indicator")).toHaveCSS("height", "1px");
+  await expect(underline.locator(".hui-tab-indicator")).toHaveCSS("height", "2px");
 });
 
 test("framework Select keeps the selected chips interactive", async ({ page }) => {

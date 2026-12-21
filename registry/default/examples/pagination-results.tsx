@@ -26,7 +26,7 @@ const pageSize = 3;
 const pageCount = Math.ceil(invoices.length / pageSize);
 
 const disabledLink =
-  "pointer-events-none text-[var(--hui-color-foreground-base-tertiary)]";
+  "pointer-events-none";
 
 export default function PaginationResults() {
   const [page, setPage] = React.useState(1);

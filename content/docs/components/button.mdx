@@ -103,7 +103,7 @@ Three square sizes fit toolbars and tight spaces. Each needs an `aria-label`, be
 
 ### Disabled and loading
 
-A disabled button cannot be focused, so explain nearby why it is unavailable. While work is running, keep the label and add a spinner so people know which action is pending.
+A disabled button cannot be focused, so explain nearby why it is unavailable. <ForReact>While work is running, set `loading`: a spinner takes the place of the icon, the label stays, and clicks are ignored until it is done.</ForReact><ForHtml>While work is running, keep the label and add a spinner so people know which action is pending.</ForHtml>
 
 <ComponentPreview
   name="button-states"
@@ -112,7 +112,7 @@ A disabled button cannot be focused, so explain nearby why it is unavailable. Wh
 
 ### Saving
 
-Press the button to see the whole sequence. It is disabled during the request, and the result appears next to it. [Async Action](/docs/product/async-action) adds errors and undo.
+Press the button to see the whole sequence. It ignores further clicks during the request, and the result appears next to it. [Async Action](/docs/product/async-action) adds errors and undo.
 
 <ComponentPreview
   name="button-async-action"
@@ -194,10 +194,7 @@ People cannot open it in a new tab, and screen readers do not list it as a link.
 
 ```tsx
 // Good
-<Button disabled={pending} aria-busy={pending}>
-  {pending && <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />}
-  Save changes
-</Button>
+<Button loading={pending}>Save changes</Button>
 ```
 
 ```html portable
@@ -225,6 +222,7 @@ The label is what tells people which action is running.
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "accent" \| "secondary" \| "outline" \| "ghost" \| "link" \| "destructive" \| "destructive-outline"` | `"default"` | How prominent the button is. |
 | `size` | `"xs" \| "sm" \| "default" \| "lg" \| "xl" \| "icon-sm" \| "icon" \| "icon-lg"` | `"default"` | Height and padding. The `icon` sizes are square. |
+| `loading` | `boolean` | `false` | Shows a spinner, sets `aria-busy`, and ignores clicks. The button keeps keyboard focus. |
 | `render` | `ReactElement` or function | `button` | The element to render instead, such as a link. |
 | `asChild` | `boolean` | `false` | Uses the single child as the element. Same result as `render`. |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | Not set when you use `render` or `asChild`. |

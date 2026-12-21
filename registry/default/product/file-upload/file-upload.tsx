@@ -859,7 +859,7 @@ function FileUploadIcon({ className, ...props }: FileUploadIconProps) {
         !controller.disabled &&
           controller.dragState === "invalid" &&
           "border-[var(--hui-color-border-danger-emphasis)] text-[var(--hui-color-foreground-danger-primary)]",
-        controller.disabled && "text-[var(--hui-color-foreground-base-tertiary)]",
+        controller.disabled && "text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         className
       )}
       {...props}
@@ -897,7 +897,7 @@ function FileUploadTitle({
         !controller.disabled &&
           controller.dragState === "invalid" &&
           "text-[var(--hui-color-foreground-danger-primary)]",
-        controller.disabled && "text-[var(--hui-color-foreground-base-tertiary)]",
+        controller.disabled && "text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         className
       )}
       {...props}
@@ -954,7 +954,7 @@ function FileUploadBrowse({
         "motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)]",
         !controller.disabled &&
           "group-hover/dropzone:bg-[var(--hui-color-background-base-primary-hover)]",
-        controller.disabled && "text-[var(--hui-color-foreground-base-tertiary)]",
+        controller.disabled && "text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         className
       )}
       {...props}

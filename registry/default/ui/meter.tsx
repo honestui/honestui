@@ -79,7 +79,7 @@ function MeterTrack({ className, ...props }: MeterPrimitive.Track.Props) {
     <MeterPrimitive.Track
       data-slot="meter-track"
       className={cn(
-        "relative block h-[var(--hui-track-height,7px)] w-full overflow-clip shadow-[var(--hui-shadow-inset)] rounded-[var(--hui-radius-full)] bg-[var(--hui-meter-track-color,var(--hui-color-background-neutral-secondary))] forced-colors:bg-[Canvas] forced-colors:outline forced-colors:outline-[CanvasText]",
+        "relative block h-[var(--hui-track-height,6px)] w-full overflow-clip rounded-[var(--hui-radius-full)] bg-[var(--hui-meter-track-color,var(--hui-color-background-track,var(--hui-color-background-neutral-secondary)))] forced-colors:bg-[Canvas] forced-colors:outline forced-colors:outline-[CanvasText]",
         className
       )}
       {...props}
@@ -96,7 +96,7 @@ function MeterIndicator({
     <MeterPrimitive.Indicator
       data-slot="meter-indicator"
       className={cn(
-        "h-full rounded-[inherit] shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_-1px_0_rgb(0_0_0/0.08)] bg-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-meter-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-meter-percentage,0))*1%))] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)]",
+        "h-full rounded-[inherit] bg-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-meter-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-meter-percentage,0))*1%))] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)]",
         className
       )}
       style={(state) => ({
@@ -131,7 +131,7 @@ function MeterCircularTrack({
       data-slot="meter-circular-track"
       viewBox="0 0 72 72"
       className={cn(
-        "aspect-square h-[var(--hui-meter-size)] w-[var(--hui-meter-size)] -rotate-90 [--hui-meter-size:var(--hui-space-14)] [--hui-meter-track-size:5px]",
+        "aspect-square h-[var(--hui-meter-size)] w-[var(--hui-meter-size)] -rotate-90 [--hui-meter-size:var(--hui-space-14)] [--hui-meter-track-size:6px]",
         className
       )}
       {...props}
@@ -141,7 +141,7 @@ function MeterCircularTrack({
         cy="36"
         data-slot="meter-circular-track-circle"
         r="32"
-        className="fill-none stroke-[var(--hui-meter-track-color,var(--hui-color-background-neutral-secondary))] forced-colors:stroke-[GrayText] [stroke-width:var(--hui-meter-track-size)]"
+        className="fill-none stroke-[var(--hui-meter-track-color,var(--hui-color-background-track,var(--hui-color-background-neutral-secondary)))] forced-colors:stroke-[GrayText] [stroke-width:var(--hui-meter-track-size)]"
       />
       <circle
         cx="36"
@@ -150,7 +150,7 @@ function MeterCircularTrack({
         pathLength="100"
         r="32"
         strokeDasharray="100"
-        className="fill-none stroke-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-meter-percentage,0))] [stroke-linecap:butt] [stroke-width:var(--hui-meter-track-size)] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)]"
+        className="fill-none stroke-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-meter-percentage,0))] [stroke-linecap:round] [stroke-opacity:min(1,var(--hui-meter-percentage,0))] [stroke-width:var(--hui-meter-track-size)] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)]"
       />
     </svg>
   )

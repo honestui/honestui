@@ -100,7 +100,7 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
     <ProgressPrimitive.Track
       data-slot="progress-track"
       className={cn(
-        "relative block h-[var(--hui-track-height,7px)] w-full overflow-clip shadow-[var(--hui-shadow-inset)] rounded-[var(--hui-radius-full)] bg-[var(--hui-progress-track-color,var(--hui-color-background-neutral-secondary))] forced-colors:bg-[Canvas] forced-colors:outline forced-colors:outline-[CanvasText]",
+        "relative block h-[var(--hui-track-height,6px)] w-full overflow-clip rounded-[var(--hui-radius-full)] bg-[var(--hui-progress-track-color,var(--hui-color-background-track,var(--hui-color-background-neutral-secondary)))] forced-colors:bg-[Canvas] forced-colors:outline forced-colors:outline-[CanvasText]",
         className
       )}
       {...props}
@@ -117,7 +117,7 @@ function ProgressIndicator({
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
       className={cn(
-        "h-full rounded-[inherit] shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_-1px_0_rgb(0_0_0/0.08)] bg-[var(--hui-progress-color,var(--hui-color-background-accent-emphasis))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-progress-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-progress-percentage,0))*1%))] data-indeterminate:origin-center data-indeterminate:opacity-60 data-indeterminate:[transform:scaleX(0.4)] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:data-indeterminate:origin-left rtl:motion-safe:data-indeterminate:origin-right rtl:motion-safe:data-indeterminate:[animation-direction:reverse] motion-safe:data-indeterminate:opacity-100 motion-safe:data-indeterminate:[animation:progress-indeterminate-sweep_1.2s_var(--hui-ease-in-out)_infinite] motion-safe:data-indeterminate:[transition:none]",
+        "h-full rounded-[inherit] bg-[var(--hui-progress-color,var(--hui-color-background-accent-emphasis))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-progress-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-progress-percentage,0))*1%))] data-indeterminate:origin-center data-indeterminate:opacity-60 data-indeterminate:[transform:none] data-indeterminate:[clip-path:inset(0_30%_round_999px)] motion-safe:data-indeterminate:[clip-path:none] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:data-indeterminate:origin-left rtl:motion-safe:data-indeterminate:origin-right rtl:motion-safe:data-indeterminate:[animation-direction:reverse] motion-safe:data-indeterminate:opacity-100 motion-safe:data-indeterminate:[animation:progress-indeterminate-sweep_1.2s_var(--hui-ease-in-out)_infinite] motion-safe:data-indeterminate:[transition:none]",
         className
       )}
       style={(state) => ({
@@ -168,7 +168,7 @@ function ProgressCircularTrack({
       data-slot="progress-circular-track"
       viewBox="0 0 72 72"
       className={cn(
-        "aspect-square h-[var(--hui-progress-size)] w-[var(--hui-progress-size)] -rotate-90 [--hui-progress-size:var(--hui-space-14)] [--hui-progress-track-size:5px] motion-safe:group-data-[indeterminate]/progress:[animation:progress-indeterminate-rotate_1.2s_linear_infinite]",
+        "aspect-square h-[var(--hui-progress-size)] w-[var(--hui-progress-size)] -rotate-90 [--hui-progress-size:var(--hui-space-14)] [--hui-progress-track-size:6px] motion-safe:group-data-[indeterminate]/progress:[animation:progress-indeterminate-rotate_1.2s_linear_infinite]",
         className
       )}
       {...props}
@@ -178,7 +178,7 @@ function ProgressCircularTrack({
         cy="36"
         data-slot="progress-circular-track-circle"
         r="32"
-        className="fill-none stroke-[var(--hui-progress-track-color,var(--hui-color-background-neutral-secondary))] forced-colors:stroke-[GrayText] [stroke-width:var(--hui-progress-track-size)]"
+        className="fill-none stroke-[var(--hui-progress-track-color,var(--hui-color-background-track,var(--hui-color-background-neutral-secondary)))] forced-colors:stroke-[GrayText] [stroke-width:var(--hui-progress-track-size)]"
       />
       <circle
         cx="36"
@@ -187,7 +187,7 @@ function ProgressCircularTrack({
         pathLength="100"
         r="32"
         strokeDasharray="100"
-        className="fill-none stroke-[var(--hui-progress-color,var(--hui-color-background-accent-emphasis))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-progress-percentage,0))] [stroke-linecap:butt] [stroke-width:var(--hui-progress-track-size)] group-data-[indeterminate]/progress:opacity-60 group-data-[indeterminate]/progress:[stroke-dashoffset:75] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:group-data-[indeterminate]/progress:opacity-100"
+        className="fill-none stroke-[var(--hui-progress-color,var(--hui-color-background-accent-emphasis))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-progress-percentage,0))] [stroke-linecap:round] [stroke-opacity:min(1,var(--hui-progress-percentage,0))] [stroke-width:var(--hui-progress-track-size)] group-data-[indeterminate]/progress:[stroke-opacity:1] group-data-[indeterminate]/progress:opacity-60 group-data-[indeterminate]/progress:[stroke-dashoffset:75] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:group-data-[indeterminate]/progress:opacity-100"
       />
     </svg>
   )

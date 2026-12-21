@@ -4,6 +4,7 @@ import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils.js"
+import { Spinner } from "./spinner.js"
 
 // A filled variant sets --button-fill and --button-hover.
 // the shared classes paint the fill, add the short contact shadow every
@@ -22,17 +23,20 @@ const FILLED = [
 const buttonVariants = cva(
   [
     // Layout
-    "relative inline-flex w-fit shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-0 bg-transparent outline-none select-none",
+    "relative inline-flex w-fit shrink-0 cursor-pointer touch-manipulation items-center justify-center whitespace-nowrap border-0 bg-transparent outline-none select-none [-webkit-tap-highlight-color:transparent]",
     // Label
-    "[font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-control)]",
+    "[font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-control)]",
     // Motion: colors ease over 200ms, the press acknowledges within 100ms.
     "motion-safe:[transition:var(--hui-transition-interactive)] motion-safe:active:[transition:var(--hui-transition-pressed)] motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)] data-disabled:not-disabled:active:scale-100",
     // Focus: an accent ring, offset so it clears a filled button.
     "focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
     // Disabled: stays focusable for tooltips, drops its elevation. Base UI parts
     // such as ToolbarButton mark it with data-disabled, not `disabled`.
-    "disabled:pointer-events-auto data-disabled:pointer-events-auto disabled:cursor-not-allowed data-disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:text-[var(--hui-color-foreground-base-tertiary)] disabled:shadow-none data-disabled:shadow-none",
+    "disabled:pointer-events-auto data-disabled:pointer-events-auto disabled:cursor-not-allowed data-disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] disabled:shadow-none data-disabled:shadow-none",
     "disabled:aria-busy:cursor-progress data-disabled:aria-busy:cursor-progress disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)] data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+    // Loading keeps the fill and the label, so the button still reads as the
+    // action in progress. The spinner takes the place of any icon.
+    "data-loading:cursor-progress motion-safe:data-loading:active:scale-100 data-loading:[&>svg]:hidden",
     // Forced colors replace fills, so the shape needs a real border.
     "forced-colors:border forced-colors:border-[ButtonText] forced-colors:disabled:border-[GrayText] forced-colors:data-disabled:border-[GrayText]",
     // Touch: an invisible layer brings every size up to a 44px target.
@@ -64,11 +68,11 @@ const buttonVariants = cva(
           ...FILLED,
           "focus-visible:[outline-color:var(--hui-color-border-danger-emphasis)]",
         ],
-        // A flat tint with no elevation: one step below the outline button in
-        // a row of actions.
+        // A flat tint with no edge or elevation: one step below the outline
+        // button in a row of actions.
         secondary: [
-          "bg-[var(--hui-color-background-neutral-primary)] shadow-[inset_0_0_0_1px_var(--hui-alpha-a2)] text-[var(--hui-color-foreground-base-primary)]",
-          "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary)] not-disabled:active:bg-[var(--hui-color-background-neutral-secondary-hover)] data-popup-open:bg-[var(--hui-color-background-neutral-secondary-hover)]",
+          "bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)]",
+          "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary-hover)] not-disabled:active:bg-[var(--hui-neutral-6)] data-popup-open:bg-[var(--hui-color-background-neutral-secondary-hover)]",
           "disabled:bg-[var(--hui-color-background-neutral-primary)] data-disabled:bg-[var(--hui-color-background-neutral-primary)] data-disabled:not-disabled:hover:bg-[var(--hui-color-background-neutral-primary)] data-disabled:not-disabled:active:bg-[var(--hui-color-background-neutral-primary)]",
         ],
         // The everyday button: a hairline edge on the page surface, with the
@@ -121,10 +125,18 @@ const buttonVariants = cva(
   }
 )
 
+// A server component cannot pass event handlers, and it has no clicks to guard.
+const canHandleEvents = "useState" in React
+
 interface ButtonProps extends useRender.ComponentProps<"button"> {
   variant?: VariantProps<typeof buttonVariants>["variant"]
   size?: VariantProps<typeof buttonVariants>["size"]
   asChild?: boolean
+  /**
+   * Shows a spinner in place of the icon, marks the button busy, and ignores
+   * clicks until it is false again. The label and keyboard focus stay put.
+   */
+  loading?: boolean
 }
 
 function Button({
@@ -133,14 +145,22 @@ function Button({
   size,
   render,
   asChild = false,
+  loading = false,
   children,
   ...props
 }: ButtonProps) {
-  const renderValue = asChild
-    ? (React.Children.only(children) as React.ReactElement<
-        Record<string, unknown>
-      >)
-    : render
+  const child = asChild
+    ? (React.Children.only(children) as React.ReactElement<{
+        children?: React.ReactNode
+      }>)
+    : undefined
+  const spinner = loading ? (
+    <Spinner decorative size={size === "xs" || size === "sm" || size === "icon-sm" ? "sm" : "default"} />
+  ) : null
+  const renderValue =
+    child && loading
+      ? React.cloneElement(child, undefined, spinner, child.props.children)
+      : (child ?? render)
 
   const typeValue: React.ButtonHTMLAttributes<HTMLButtonElement>["type"] =
     renderValue ? undefined : "button"
@@ -150,11 +170,43 @@ function Button({
     className: cn(buttonVariants({ variant, size, className })),
     type: typeValue,
   }
+  // aria-disabled rather than disabled: focus is not lost when an action
+  // starts, and preventing the click also stops a form from submitting twice.
+  const loadingProps = loading
+    ? {
+        "data-loading": "",
+        "aria-busy": true,
+        "aria-disabled": true,
+        ...(canHandleEvents && {
+          onClick: undefined,
+          onClickCapture: (event: React.MouseEvent) => {
+            event.preventDefault()
+            event.stopPropagation()
+          },
+        }),
+      }
+    : undefined
 
   return useRender({
     defaultTagName: "button",
     render: renderValue,
-    props: mergeProps<"button">(defaultProps, asChild ? props : { ...props, children }),
+    props: mergeProps<"button">(
+      defaultProps,
+      asChild
+        ? { ...props, ...loadingProps }
+        : {
+            ...props,
+            ...loadingProps,
+            children: loading ? (
+              <>
+                {spinner}
+                {children}
+              </>
+            ) : (
+              children
+            ),
+          }
+    ),
   })
 }
 

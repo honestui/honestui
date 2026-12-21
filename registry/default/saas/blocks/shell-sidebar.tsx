@@ -2142,7 +2142,7 @@ function SearchDialog({
         title="Jump to"
         className={cn(
           TOKENS,
-          "max-h-[min(460px,80vh)] w-[560px] rounded-[16px] bg-[var(--page)] shadow-[var(--float)] [--hui-color-background-base-primary:var(--page)]"
+          "max-h-[min(460px,80vh)] w-[560px] rounded-[16px] bg-[var(--page)] shadow-[var(--float)] [--hui-color-background-overlay:var(--page)]"
         )}
       >
         <Command>

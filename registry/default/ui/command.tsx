@@ -117,7 +117,7 @@ function Command<ItemValue = string>({
         <div
           data-slot="command"
           className={cn(
-            "isolate flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[inset_0_0_0_1px_var(--hui-color-border-overlay),var(--hui-shadow-feather)] in-data-[slot=command-dialog-content]:rounded-none in-data-[slot=command-dialog-content]:shadow-none",
+            "isolate flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] border-[0.5px] border-[var(--hui-color-border-overlay)] shadow-[var(--hui-shadow-feather)] in-data-[slot=command-dialog-content]:border-0 in-data-[slot=command-dialog-content]:rounded-none in-data-[slot=command-dialog-content]:shadow-none",
             className
           )}
         >
@@ -137,7 +137,7 @@ function CommandInput({
   className,
   leadingIcon,
   size = "lg",
-  placeholder = "Search...",
+  placeholder = "Search…",
   autoFocus = true,
   "aria-label": ariaLabel = "Search commands",
   ...props
@@ -146,13 +146,13 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-container"
-      className="flex flex-col bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-2)]"
+      className="flex flex-col border-b-[0.5px] border-[var(--hui-color-border-overlay)] px-[var(--hui-space-2)]"
     >
-      <div className="flex items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-3)] shadow-none outline-none forced-colors:focus-within:outline forced-colors:focus-within:outline-1 forced-colors:focus-within:outline-offset-[-2px]">
+      <div className="flex items-center gap-[var(--hui-space-3)] border-0 bg-transparent px-2.5 shadow-none outline-none forced-colors:focus-within:outline forced-colors:focus-within:outline-1 forced-colors:focus-within:outline-offset-[-2px]">
         {leadingIcon ? (
           <span
             aria-hidden="true"
-            className="flex shrink-0 items-center justify-center text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-[var(--hui-space-5)]"
+            className="flex shrink-0 items-center justify-center text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-4"
           >
             {leadingIcon}
           </span>
@@ -166,9 +166,9 @@ function CommandInput({
           placeholder={placeholder}
           className={cn(
             "m-0 w-full min-w-0 border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-primary)] shadow-none outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] focus-visible:ring-0 focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
-            size === "sm" && "h-[var(--hui-space-7)]",
-            size === "default" && "h-[var(--hui-space-9)]",
-            size === "lg" && "h-[var(--hui-space-11)]",
+            size === "sm" && "h-9",
+            size === "default" && "h-11",
+            size === "lg" && "h-13",
             className
           )}
           {...props}
@@ -185,7 +185,7 @@ function CommandContent({ className, ...props }: CommandContentProps) {
     <AutocompletePrimitive.List
       data-slot="command-content"
       className={cn(
-        "flex max-h-80 flex-col overflow-x-hidden overflow-y-auto px-[var(--hui-space-2)] empty:p-0 [&:has([role=option])>[data-slot=command-empty]]:hidden [&:not(:has([data-slot=command-group]))]:gap-[var(--hui-space-1)] [&:not(:has([data-slot=command-group]))]:py-[var(--hui-space-3)]",
+        "flex max-h-80 scroll-py-[var(--hui-space-3)] flex-col overflow-x-hidden overflow-y-auto px-[var(--hui-space-2)] empty:p-0 [&:has([role=option])>[data-slot=command-empty]]:hidden [&:not(:has([data-slot=command-group]))]:gap-[var(--hui-space-1)] [&:not(:has([data-slot=command-group]))]:py-[var(--hui-space-3)]",
         className
       )}
       {...props}
@@ -227,7 +227,7 @@ function CommandItem({
       data-slot="command-item"
       value={value}
       className={cn(
-        "flex min-h-9 cursor-pointer scroll-my-[var(--hui-space-2)] items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-item)] bg-transparent p-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] outline-none select-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
+        "flex min-h-9 cursor-pointer scroll-my-[var(--hui-space-2)] items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item))] bg-transparent px-2.5 py-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] outline-none select-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:bg-[var(--hui-color-background-overlay-hover)] data-highlighted:[&_svg]:text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       {...props}
@@ -236,7 +236,7 @@ function CommandItem({
         <span
           data-slot="command-item-leading-icon"
           aria-hidden="true"
-          className="inline-flex shrink-0 items-center justify-center text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-[var(--hui-space-5)]"
+          className="inline-flex shrink-0 items-center justify-center text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-4"
         >
           {leadingIcon}
         </span>
@@ -250,7 +250,7 @@ function CommandItem({
       {trailingIcon ? (
         <span
           data-slot="command-item-trailing-icon"
-          className="ms-auto inline-flex shrink-0 items-center justify-center text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-[var(--hui-space-5)]"
+          className="ms-auto inline-flex shrink-0 items-center justify-center text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-4"
         >
           {trailingIcon}
         </span>
@@ -306,7 +306,7 @@ function CommandLabel({ className, ...props }: CommandLabelProps) {
     <AutocompletePrimitive.GroupLabel
       data-slot="command-label"
       className={cn(
-        "flex items-center px-[var(--hui-space-3)] py-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-micro)] [line-height:var(--hui-line-height-small)]",
+        "flex items-center px-2.5 py-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]",
         className
       )}
       {...props}
@@ -326,7 +326,7 @@ function CommandSeparator({ className, ...props }: CommandSeparatorProps) {
       data-slot="command-separator"
       aria-hidden="true"
       className={cn(
-        "my-[var(--hui-space-1)] h-px bg-[var(--hui-color-border-base-primary)]",
+        "h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] [margin-inline:calc(var(--hui-space-2)*-1)]",
         className
       )}
       {...props}
@@ -359,6 +359,10 @@ function CommandDialogContent({
 }: CommandDialogContentProps) {
   return (
     <DialogPrimitive.Portal>
+      <DialogPrimitive.Backdrop
+        data-slot="command-dialog-backdrop"
+        className="fixed inset-0 z-[var(--hui-z-index-portal)] bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0"
+      />
       <DialogPrimitive.Viewport
         data-slot="command-dialog-viewport"
         className="pointer-events-none fixed inset-0 z-[var(--hui-z-index-portal)]"
@@ -366,7 +370,7 @@ function CommandDialogContent({
         <DialogPrimitive.Popup
           data-slot="command-dialog-content"
           className={cn(
-            "pointer-events-auto fixed top-0 left-1/2 isolate flex max-h-[min(420px,80vh)] min-h-0 w-[540px] max-w-[90vw] flex-col overflow-hidden rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-floating)] [transform:translate(-50%,min(160px,calc(50vh-50%)))] outline-none motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:opacity-0 motion-safe:data-starting-style:opacity-0",
+            "pointer-events-auto absolute top-0 left-1/2 isolate flex max-h-[min(420px,80vh)] min-h-0 w-[560px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] [transform:translate(-50%,min(160px,calc(50vh-50%)))] outline-none motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:opacity-0 motion-safe:data-starting-style:opacity-0",
             className
           )}
           style={{ width, ...style }}

@@ -101,8 +101,13 @@ abstract class HuiCheckControl extends HuiElement {
       const state = this.indeterminate ? "mixed" : "checked"
       if (indicator.dataset.icon !== state) {
         indicator.dataset.icon = state
-        const glyph = icon(state === "mixed" ? "minus" : "check", undefined, 3)
-        glyph.querySelector("path")?.setAttribute("d", state === "mixed" ? "M5.252 12h13.496" : "M5.252 12.7 10.2 18.63 18.748 5.37")
+        const glyph = icon(state === "mixed" ? "minus" : "check", undefined, 3.25)
+        const path = glyph.querySelector("path")
+        path?.setAttribute("d", state === "mixed" ? "M6 12h12" : "M5.75 12.9 10 17.1 18.25 7.6")
+        if (state === "checked") {
+          path?.setAttribute("pathLength", "1")
+          path?.classList.add("hui-checkbox-tick")
+        }
         indicator.replaceChildren(glyph)
       }
       indicator.hidden = !this.checked && !this.indeterminate

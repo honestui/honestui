@@ -7,6 +7,18 @@ This page summarizes user-facing changes to Honest UI in reverse chronological o
 
 Entries are maintained by hand alongside each change. Dates refer to changes on the main branch. An entry names the version when it comes with a release of the `honestui` package.
 
+## December 21, 2026
+
+- Restyled every component. Buttons, tabs, menus, and labels use a medium weight. Tracks, badges, and alerts use light tints instead of borders and inner shadows, and disabled text has [its own token](/docs/theme/colors).
+- [Button](/docs/components/button#disabled-and-loading) has a `loading` prop. It shows a spinner, keeps the label and keyboard focus, and ignores clicks, so a form is not submitted twice.
+- [Menu](/docs/components/menu), [Context Menu](/docs/components/context-menu), [Select](/docs/components/select), [Combobox](/docs/components/combobox), and [Command](/docs/components/command) share one row style and close faster. Menus opened from the keyboard appear at once. Popups now sit 6 px from their trigger. `CommandDialog` now dims the page behind it, so remove any backdrop you added yourself.
+- [Dialog](/docs/components/dialog) and [Sheet](/docs/components/sheet) show a line under the header or above the footer only while content scrolls beneath it. Sheets float beside the screen edge with rounded corners, and a bottom [Drawer](/docs/components/drawer) is centered at a readable width on large screens.
+- [Calendar](/docs/components/calendar) draws a range as one continuous band. With several months, each date now appears once. Set `showOutsideDays` to bring the adjacent days back.
+- [Number Field](/docs/components/number-field) and [OTP Field](/docs/components/otp-field) draw one outline around the whole control. A [Slider](/docs/components/slider) thumb stays inside its track at both ends.
+- [Checkbox](/docs/components/checkbox), [Radio Group](/docs/components/radio-group), and [Switch](/docs/components/switch) can be clicked slightly outside their edge. Choosing several options in a Select now uses the same blue checkbox.
+- [Tooltip](/docs/components/tooltip) sits closer, with a smaller arrow. [Empty](/docs/components/empty) shows its icon in one tile, without the gradient and tilted tiles behind it.
+- **Upgrading plain HTML.** The `hui-empty-media-stack`, `hui-empty-media-tile-left`, and `hui-empty-media-tile-right` classes no longer have styles. Remove those elements from your markup.
+
 ## December 16, 2026
 
 - Added 12 [charts](/docs/charts) with Default and Examples pages, including [Histogram](/docs/charts/histogram/static), [Gantt Chart](/docs/charts/gantt-chart/static), [Network Graph](/docs/charts/network-graph/static), and [Choropleth Map](/docs/charts/choropleth-map/static). New examples include [cohort retention](/docs/charts/heatmap/blocks#cohort-retention), [Pareto analysis](/docs/charts/combo-chart/blocks#pareto-analysis), and [small multiples](/docs/charts/line-chart/blocks#small-multiples).

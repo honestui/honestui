@@ -3,7 +3,7 @@ import { HuiHoverPopup } from "./hover-popup"
 
 export class HuiPreviewCard extends HuiHoverPopup {
   protected readonly family = "preview-card"
-  protected readonly placement = { side: "bottom", align: "center", sideOffset: 4 } as const
+  protected readonly placement = { side: "bottom", align: "center", sideOffset: 6 } as const
   #activeTrigger: HTMLElement | null = null
 
   protected get trigger() {

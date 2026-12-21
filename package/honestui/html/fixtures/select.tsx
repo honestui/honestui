@@ -7,9 +7,9 @@ import { fixture, Root } from "../fixture"
 
 const parts = {
   "[data-slot=select-item] > svg": "select-item-indicator",
-  // The Checkbox that a multiple Select renders inside each item.
-  "[data-slot=select-item] [data-slot=checkbox]": "select-item-checkbox",
-  "[data-slot=select-item] [data-slot=checkbox-indicator]": "select-item-checkbox-indicator",
+  // The checkbox that a multiple Select renders inside each item.
+  "[data-slot=select-item] > [data-slot=select-item-indicator]": "select-item-checkbox",
+  "[data-slot=select-item] > [data-slot=select-item-indicator] > svg": "select-item-checkbox-indicator",
   "[data-slot=select-value-chip] > span": "select-value-chip-icon",
 }
 

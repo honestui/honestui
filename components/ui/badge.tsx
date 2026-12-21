@@ -10,20 +10,20 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary-hover)]",
+          "bg-[color-mix(in_oklab,var(--hui-accent-9)_14%,transparent)] text-[var(--hui-color-foreground-accent-primary-hover)]",
         destructive:
-          "bg-[var(--hui-danger-3)] text-[var(--hui-color-foreground-danger-primary)]",
+          "bg-[color-mix(in_oklab,var(--hui-danger-9)_14%,transparent)] text-[var(--hui-color-foreground-danger-primary)]",
         outline:
           "border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-transparent text-[var(--hui-color-foreground-base-primary)]",
         secondary:
-          "bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)]",
-        info: "bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary-hover)]",
+          "bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] text-[var(--hui-color-foreground-base-primary)]",
+        info: "bg-[color-mix(in_oklab,var(--hui-accent-9)_14%,transparent)] text-[var(--hui-color-foreground-accent-primary-hover)]",
         success:
-          "bg-[var(--hui-color-background-success-primary)] text-[var(--hui-color-foreground-success-primary-hover)]",
+          "bg-[color-mix(in_oklab,var(--hui-success-9)_14%,transparent)] text-[var(--hui-color-foreground-success-primary-hover)]",
         warning:
-          "bg-[var(--hui-color-background-attention-primary)] text-[color-mix(in_oklch,var(--hui-attention-11)_70%,var(--hui-attention-12))]",
+          "bg-[color-mix(in_oklab,var(--hui-attention-9)_14%,transparent)] text-[color-mix(in_oklch,var(--hui-attention-11)_70%,var(--hui-attention-12))]",
         error:
-          "bg-[var(--hui-danger-3)] text-[var(--hui-color-foreground-danger-primary)]",
+          "bg-[color-mix(in_oklab,var(--hui-danger-9)_14%,transparent)] text-[var(--hui-color-foreground-danger-primary)]",
       },
       appearance: {
         soft: "",
@@ -31,7 +31,7 @@ const badgeVariants = cva(
         plain: "border-0 bg-transparent px-0",
       },
       dot: {
-        true: "before:size-[0.5em] before:shadow-[0_0_0_2px_color-mix(in_oklch,currentColor_10%,transparent)] before:shrink-0 before:rounded-full before:bg-current forced-colors:before:bg-[CanvasText]",
+        true: "before:size-[0.5em] before:shrink-0 before:rounded-full before:bg-current forced-colors:before:bg-[CanvasText]",
       },
       size: {
         default:
@@ -40,13 +40,6 @@ const badgeVariants = cva(
         lg: "h-[var(--hui-space-8)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)] [&_svg:not([class*='size-'])]:size-[14px]",
       },
     },
-    compoundVariants: [
-      {
-        variant: ["default", "info", "secondary", "success", "warning", "error", "destructive"],
-        appearance: "soft",
-        className: "shadow-[inset_0_0_0_1px_color-mix(in_oklch,currentColor_13%,transparent)]",
-      },
-    ],
     defaultVariants: {
       appearance: "soft",
       variant: "default",

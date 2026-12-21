@@ -100,7 +100,7 @@ function AutocompleteInput({
 function AutocompletePopup({
   className,
   children,
-  sideOffset = 4,
+  sideOffset = 6,
   ...props
 }: AutocompletePrimitive.Popup.Props & {
   sideOffset?: number
@@ -141,7 +141,7 @@ function AutocompleteItem({
     <AutocompletePrimitive.Item
       data-slot="autocomplete-item"
       className={cn(
-        "flex cursor-pointer items-center gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-[var(--hui-space-3)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] data-disabled:[&_svg]:text-[var(--hui-color-foreground-base-tertiary)] [&_svg:not([class*='size-'])]:size-4 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-control,16px)] outline-none select-none data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-selected:text-[var(--hui-accent-11)] data-selected:font-medium data-highlighted:bg-[var(--hui-color-background-overlay-hover)] data-highlighted:text-[var(--hui-color-foreground-base-primary)]",
+        "flex cursor-pointer items-center gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] data-disabled:[&_svg]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] [&_svg:not([class*='size-'])]:size-4 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-control,16px)] outline-none select-none data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:bg-[var(--hui-color-background-overlay-hover)] data-highlighted:text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       {...props}
@@ -184,7 +184,7 @@ function AutocompleteGroupLabel({
   return (
     <AutocompletePrimitive.GroupLabel
       className={cn(
-        "px-[var(--hui-space-3)] pt-2 pb-1.5 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-secondary)]",
+        "px-2.5 pt-2 pb-1.5 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-secondary)]",
         className
       )}
       data-slot="autocomplete-group-label"
@@ -200,7 +200,7 @@ function AutocompleteEmpty({
   return (
     <AutocompletePrimitive.Empty
       className={cn(
-        "text-center [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)] not-empty:p-2",
+        "text-center [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)] not-empty:px-3 not-empty:py-6",
         className
       )}
       data-slot="autocomplete-empty"

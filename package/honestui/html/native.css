@@ -53,18 +53,26 @@ dialog.hui-layer > :is(.hui-dialog-backdrop, .hui-alert-dialog-backdrop, .hui-dr
   height: var(--hui-space-5);
   min-width: var(--hui-space-5);
   min-height: var(--hui-space-5);
+  border-radius: min(var(--hui-radius-1), 5px);
 }
 
 .hui-checkbox[data-size="small"] {
-  width: var(--hui-space-4);
-  height: var(--hui-space-4);
-  min-width: var(--hui-space-4);
-  min-height: var(--hui-space-4);
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  min-height: 14px;
+  border-radius: min(var(--hui-radius-1), 4px);
 }
 
 /* The part inside draws the control, so the element itself has no box. */
 :is(hui-checkbox, hui-radio, hui-switch):not([hidden], .hui-checkbox, .hui-radio, .hui-switch) {
   display: contents;
+}
+
+/* The part inside also carries the larger hit area. Without a box of its own,
+   the wrapper would spread that area over whatever is around it. */
+:is(hui-checkbox, hui-radio, hui-switch):not([hidden], .hui-checkbox, .hui-radio, .hui-switch)::after {
+  content: none;
 }
 
 /* Keep the native input focusable while the adjacent Honest UI part draws it. */
@@ -165,11 +173,10 @@ hui-shader:has(> .hui-embed-mount:not(:empty)) > [data-fallback] {
 
 .hui-tooltip-arrow-fill {
   display: block;
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  background: var(--hui-color-background-overlay);
-  border: 0.5px solid var(--hui-color-border-overlay);
+  width: 12px;
+  height: 6px;
+  background: var(--hui-color-background-neutral-emphasis);
+  clip-path: path("M0 0H12L7.06 4.94a1.5 1.5 0 0 1-2.12 0Z");
 }
 
 /* The surrounding step buttons supply the controls. Remove the browser's
@@ -189,6 +196,14 @@ hui-shader:has(> .hui-embed-mount:not(:empty)) > [data-fallback] {
 :is(.hui-toolbar, .hui-toolbar-group) > hui-select > .hui-select-trigger,
 :is(.hui-toolbar, .hui-toolbar-group) > hui-select > hui-tooltip > .hui-select-trigger {
   border-width: 0;
+}
+
+hui-slider {
+  --hui-slider-thumb-size: 18px;
+}
+
+hui-slider[size="small"] {
+  --hui-slider-thumb-size: 14px;
 }
 
 hui-slider .hui-slider-control {
@@ -271,7 +286,7 @@ button:is(
 ) { width: 100%; text-align: start; }
 [data-menu-check] { grid-column-start: 1; }
 [data-menu-check] svg { color: var(--hui-color-foreground-base-primary); }
-[data-disabled] > [data-menu-check] svg { color: var(--hui-color-foreground-base-tertiary); }
+[data-disabled] > [data-menu-check] svg { color: var(--hui-color-foreground-base-disabled, var(--hui-color-foreground-base-tertiary)); }
 [data-menu-check] + span { grid-column-start: 2; }
 :not([data-checked]) > [data-menu-check] { display: none; }
 

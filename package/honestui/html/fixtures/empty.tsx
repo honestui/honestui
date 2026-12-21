@@ -11,11 +11,6 @@ import { fixture } from "../fixture"
 
 export default fixture({
   name: "empty",
-  parts: {
-    "div:has(> [data-slot=empty-media])": "empty-media-stack",
-    "div:has(> [data-slot=empty-media]) > [aria-hidden]:nth-child(1)": "empty-media-tile-left",
-    "div:has(> [data-slot=empty-media]) > [aria-hidden]:nth-child(2)": "empty-media-tile-right",
-  },
   axes: {
     variant: { values: ["default", "icon"], on: "empty-media" },
   },

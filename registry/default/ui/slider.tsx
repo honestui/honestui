@@ -37,7 +37,9 @@ function Slider({
   return (
     <SliderPrimitive.Root
       data-slot="slider"
-      thumbAlignment="center"
+      // The thumb stops at the ends of the track, so the track lines up with
+      // the label and any field above it.
+      thumbAlignment="edge"
       data-size={size}
       data-variant={_values.length > 1 ? "range" : "single"}
       className={cn(
@@ -59,7 +61,7 @@ function Slider({
       >
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative grow shadow-[var(--hui-shadow-inset)] rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-neutral-secondary)] data-[orientation=horizontal]:mx-[10px] data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:my-[10px] data-[orientation=vertical]:w-1.5"
+          className="relative grow rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:w-1.5"
         >
           <SliderPrimitive.Indicator
             data-slot="slider-indicator"
@@ -73,24 +75,25 @@ function Slider({
               key={index}
               getAriaLabel={getAriaLabel}
               getAriaValueText={getAriaValueText}
-              className="group/slider-thumb absolute flex cursor-grab items-center justify-center outline-none active:cursor-grabbing active:outline-none has-focus-visible:[&_[data-slot=slider-thumb-visual]]:[outline:var(--hui-focus-ring)] hover:[&_[data-slot=slider-thumb-visual]]:bg-[oklch(0.97_0_0)] motion-safe:active:[&_[data-slot=slider-thumb-visual]]:scale-[1.08] motion-safe:data-dragging:[&_[data-slot=slider-thumb-visual]]:scale-[1.08] [&_input:focus-visible]:outline-none"
+              className="group/slider-thumb absolute flex cursor-grab items-center justify-center outline-none after:absolute after:-inset-2 after:content-[''] active:cursor-grabbing active:outline-none has-focus-visible:[&_[data-slot=slider-thumb-visual]]:[outline:var(--hui-focus-ring)] has-focus-visible:[&_[data-slot=slider-thumb-visual]]:outline-offset-2 [&_input:focus-visible]:outline-none"
             >
               <span
                 data-slot="slider-thumb-visual"
                 className={cn(
                   // A plain white disc: the hairline and the lifted shadow carry
                   // the edge, so it reads on the fill and on the empty track.
-                  "relative block rounded-[var(--hui-radius-full)] border-[0.5px] border-[var(--hui-alpha-a2)] bg-white shadow-[var(--hui-shadow-thumb,var(--hui-shadow-feather))] motion-safe:[transition:scale_var(--hui-duration-press)_var(--hui-ease-out),box-shadow_var(--hui-duration-press)_var(--hui-ease-out)]",
+                  // A halo in the accent marks it as grabbable on hover and drag.
+                  "relative block rounded-[var(--hui-radius-full)] bg-white shadow-[var(--hui-shadow-thumb,var(--hui-shadow-feather))] before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:shadow-[0_0_0_0px_color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_18%,transparent)] before:content-[''] motion-safe:before:[transition:box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)] group-hover/slider-thumb:before:shadow-[0_0_0_4px_color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_18%,transparent)] group-data-dragging/slider-thumb:before:shadow-[0_0_0_6px_color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_22%,transparent)]",
                   size === "large"
-                    ? "size-[var(--hui-space-6)]"
-                    : "h-[var(--hui-space-5)] w-[var(--hui-space-3)]"
+                    ? "size-4.5"
+                    : "size-3.5"
                 )}
               />
               {showValue && (
                 <SliderPrimitive.Value
                   data-slot="slider-thumb-label"
                   className={cn(
-                    "absolute top-[calc(-1*(var(--hui-space-8)+1px))] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[var(--hui-radius-1)] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] tabular-nums shadow-[var(--hui-shadow-overlay)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]",
+                    "absolute top-[calc(-1*(var(--hui-space-8)+1px))] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-emphasis)] px-1.5 py-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-emphasis)] tabular-nums [font-weight:var(--hui-font-weight-medium)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]",
                     size === "small" && "top-[calc(-1*var(--hui-space-7))]"
                   )}
                 >
@@ -109,7 +112,7 @@ function SliderValue({ className, ...props }: SliderPrimitive.Value.Props) {
   return (
     <SliderPrimitive.Value
       data-slot="slider-value"
-      className={cn("flex justify-end [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)]", className)}
+      className={cn("flex justify-end tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)]", className)}
       {...props}
     />
   )

@@ -34,14 +34,14 @@ function TooltipPopup({
         data-slot="tooltip-positioner"
         className="z-[var(--hui-z-index-portal)]"
         // The arrow needs room between the trigger and the popup.
-        sideOffset={sideOffset ?? (showArrow ? 14 : 4)}
+        sideOffset={sideOffset ?? (showArrow ? 9 : 6)}
         align={align}
         side={side}
       >
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "[overflow-wrap:anywhere] text-pretty relative box-border w-fit max-w-[min(400px,var(--available-width))] rounded-[calc(var(--hui-radius-2)-2px)] border-[0.5px] border-[var(--hui-alpha-a2)] bg-[var(--hui-color-background-neutral-emphasis)] px-[var(--hui-space-3)] py-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-emphasis)] shadow-[var(--hui-shadow-lifted)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] data-ending-style:opacity-0 data-instant:[transition-duration:0ms] data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),transform_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:[&[data-side=top][data-starting-style]]:[transform:translateY(calc(-1*var(--hui-space-1)))] motion-safe:[&[data-side=top][data-ending-style]]:[transform:translateY(calc(-1*var(--hui-space-1)))] motion-safe:[&[data-side=right][data-starting-style]]:[transform:translateX(var(--hui-space-1))] motion-safe:[&[data-side=right][data-ending-style]]:[transform:translateX(var(--hui-space-1))] motion-safe:[&[data-side=bottom][data-starting-style]]:[transform:translateY(var(--hui-space-1))] motion-safe:[&[data-side=bottom][data-ending-style]]:[transform:translateY(var(--hui-space-1))] motion-safe:[&[data-side=left][data-starting-style]]:[transform:translateX(calc(-1*var(--hui-space-1)))] motion-safe:[&[data-side=left][data-ending-style]]:[transform:translateX(calc(-1*var(--hui-space-1)))] motion-safe:[&[data-side=top][data-align=start][data-starting-style]]:[transform:translate(calc(-1*var(--hui-space-1)),calc(-1*var(--hui-space-1)))] motion-safe:[&[data-side=top][data-align=start][data-ending-style]]:[transform:translate(calc(-1*var(--hui-space-1)),calc(-1*var(--hui-space-1)))] motion-safe:[&[data-side=top][data-align=end][data-starting-style]]:[transform:translate(var(--hui-space-1),calc(-1*var(--hui-space-1)))] motion-safe:[&[data-side=top][data-align=end][data-ending-style]]:[transform:translate(var(--hui-space-1),calc(-1*var(--hui-space-1)))] motion-safe:[&[data-side=bottom][data-align=start][data-starting-style]]:[transform:translate(calc(-1*var(--hui-space-1)),var(--hui-space-1))] motion-safe:[&[data-side=bottom][data-align=start][data-ending-style]]:[transform:translate(calc(-1*var(--hui-space-1)),var(--hui-space-1))] motion-safe:[&[data-side=bottom][data-align=end][data-starting-style]]:[transform:translate(var(--hui-space-1),var(--hui-space-1))] motion-safe:[&[data-side=bottom][data-align=end][data-ending-style]]:[transform:translate(var(--hui-space-1),var(--hui-space-1))]",
+            "[overflow-wrap:anywhere] text-pretty relative box-border w-fit max-w-[min(20rem,var(--available-width))] origin-(--transform-origin) rounded-[calc(var(--hui-radius-2)-2px)] bg-[var(--hui-color-background-neutral-emphasis)] px-[var(--hui-space-3)] py-[5px] text-[var(--hui-color-foreground-base-emphasis)] shadow-[var(--hui-shadow-feather)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.96] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] motion-safe:data-starting-style:scale-[0.96] data-instant:[transition:none]! forced-colors:border forced-colors:border-[CanvasText]",
             className
           )}
           {...props}
@@ -64,21 +64,16 @@ function TooltipArrow({
     <TooltipPrimitive.Arrow
       data-slot="tooltip-arrow"
       className={cn(
-        "z-[var(--hui-z-index-portal)] flex data-[side=top]:bottom-[-10.5px] data-[side=bottom]:top-[-10.5px] data-[side=bottom]:rotate-180 data-[side=left]:right-[-15px] data-[side=left]:-rotate-90 data-[side=inline-start]:right-[-15px] data-[side=inline-start]:-rotate-90 data-[side=right]:left-[-15px] data-[side=right]:rotate-90 data-[side=inline-end]:left-[-15px] data-[side=inline-end]:rotate-90 [&_svg]:text-[var(--hui-color-background-neutral-emphasis)]",
+        "flex data-[side=top]:bottom-[-5px] data-[side=bottom]:top-[-5px] data-[side=bottom]:rotate-180 data-[side=left]:right-[-8px] data-[side=left]:-rotate-90 data-[side=inline-start]:right-[-8px] data-[side=inline-start]:-rotate-90 data-[side=right]:left-[-8px] data-[side=right]:rotate-90 data-[side=inline-end]:left-[-8px] data-[side=inline-end]:rotate-90 [&_svg]:text-[var(--hui-color-background-neutral-emphasis)]",
         className
       )}
       {...props}
     >
       {children ?? (
-        // The top strip covers the popup's border under the arrow's base, so the
-        // two slanted edges continue the border without a seam.
-        <svg width="20" height="11" viewBox="0 -1 20 11" fill="none" aria-hidden="true">
-          <path d="M0 -1H20V0L10 10L0 0Z" fill="currentColor" />
-          <path
-            d="M0 0L10 10L20 0"
-            stroke="var(--hui-color-border-overlay)"
-            strokeWidth="0.5"
-          />
+        // A rounded tip, one pixel deeper than it looks so it never leaves a
+        // seam where it meets the popup.
+        <svg width="12" height="6" viewBox="0 0 12 6" aria-hidden="true">
+          <path d="M0 0H12L7.06 4.94a1.5 1.5 0 0 1-2.12 0Z" fill="currentColor" />
         </svg>
       )}
     </TooltipPrimitive.Arrow>

@@ -21,14 +21,14 @@ export const EDITS: Record<string, readonly Edit[]> = {
     },
     {
       label: "Use a bolder label",
-      changes: [["[font-weight:var(--hui-font-weight-semibold)]", "font-bold"]],
+      changes: [["[font-weight:var(--hui-font-weight-medium)]", "font-bold"]],
       preview: "[&_[data-slot=button]]:font-bold",
     },
   ],
   dialog: [
     {
       label: "Make it wider",
-      changes: [["w-[400px]", "w-[560px]"]],
+      changes: [["w-[440px]", "w-[560px]"]],
       preview: "w-[560px]",
     },
     {
@@ -67,7 +67,7 @@ export const EDITS: Record<string, readonly Edit[]> = {
     {
       label: "Square it off",
       changes: [
-        ["rounded-[var(--hui-radius-full)] bg-[var(--hui-neutral-7)]", "rounded-md bg-[var(--hui-neutral-7)]"],
+        ["rounded-[var(--hui-radius-full)] relative", "rounded-md relative"],
         ["rounded-[var(--hui-radius-full)] bg-white", "rounded-[5px] bg-white"],
       ],
       preview: "[&_[data-slot=switch]]:rounded-md [&_[data-slot=switch-thumb]]:rounded-[5px]",

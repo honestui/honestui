@@ -286,7 +286,9 @@ function CarouselContent({
         // wheel gestures behave like the platform without a script.
         // The scrollbar is hidden with !important because apps often style
         // `* { scrollbar-width }` outside a cascade layer, which beats utilities.
-        "flex gap-[var(--hui-carousel-gap,var(--hui-space-4))] [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden! motion-safe:scroll-smooth focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] rounded-[var(--hui-radius-2)]",
+        // Four pixels of bleed on every side keep slide shadows and focus rings
+        // from being cut by the scroller.
+        "-m-1 scroll-p-1 p-1 flex gap-[var(--hui-carousel-gap,var(--hui-space-4))] [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden! motion-safe:scroll-smooth focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] rounded-[calc(var(--hui-radius-2)+4px)]",
         vertical
           ? "h-full flex-col overflow-y-auto overflow-x-hidden snap-y snap-mandatory"
           : "overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory",

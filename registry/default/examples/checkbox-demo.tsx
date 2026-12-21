@@ -9,7 +9,7 @@ import { Label } from "@/registry/default/ui/label"
 export default function CheckboxDemo() {
   const hint = useId()
   return (
-    <Label className="w-full max-w-sm cursor-pointer items-start gap-3 rounded-2xl border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-4 motion-safe:transition-colors hover:bg-[var(--hui-color-background-base-secondary)] has-data-checked:border-transparent has-data-checked:bg-[var(--hui-color-background-neutral-primary)] has-data-checked:hover:bg-[var(--hui-color-background-neutral-secondary)]">
+    <Label className="w-full max-w-sm cursor-pointer items-start gap-3 rounded-2xl border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-4 motion-safe:transition-colors hover:bg-[var(--hui-color-background-base-secondary)] has-data-checked:border-[var(--hui-color-border-accent-emphasis)] has-data-checked:bg-[color-mix(in_oklab,var(--hui-accent-9)_6%,transparent)] has-data-checked:hover:bg-[color-mix(in_oklab,var(--hui-accent-9)_9%,transparent)]">
       <MessageSquare
         aria-hidden="true"
         className="size-5 shrink-0 text-[var(--hui-accent-11)]"

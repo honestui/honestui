@@ -5,6 +5,7 @@ import { Accordion, AccordionItem, AccordionTrigger } from "@/registry/default/u
 import { Avatar, AvatarBadge, AvatarFallback } from "@/registry/default/ui/avatar"
 import { BreadcrumbEllipsis } from "@/registry/default/ui/breadcrumb"
 import { Button } from "@/registry/default/ui/button"
+import { Calendar } from "@/registry/default/ui/calendar"
 import { Carousel, CarouselContent, CarouselDots, CarouselItem, CarouselNext } from "@/registry/default/ui/carousel"
 import { Checkbox } from "@/registry/default/ui/checkbox"
 import { ColorPicker } from "@/registry/default/ui/color-picker"
@@ -54,7 +55,52 @@ function Options() {
   )
 }
 
+function LoadingButton() {
+  const [loading, setLoading] = React.useState(false)
+  const [clicks, setClicks] = React.useState(0)
+  const [submits, setSubmits] = React.useState(0)
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        setSubmits((count) => count + 1)
+      }}
+    >
+      <Button
+        type="submit"
+        loading={loading}
+        onClick={() => {
+          setClicks((count) => count + 1)
+          setLoading(true)
+        }}
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" />
+        Save
+      </Button>
+      <Button loading asChild>
+        <a href="#report">Report</a>
+      </Button>
+      <Button onClick={() => setLoading(false)}>Finish</Button>
+      <output>{`clicks ${clicks}, submits ${submits}`}</output>
+    </form>
+  )
+}
+
 const cases: Record<string, () => React.ReactNode> = {
+  loadingButton: () => <LoadingButton />,
+  ranges: () => (
+    <>
+      {Object.entries({ week: 9, day: 5 }).map(([name, last]) => (
+        <div key={name} data-case={name}>
+          <Calendar
+            mode="range"
+            defaultMonth={new Date(2026, 0)}
+            selected={{ from: new Date(2026, 0, 5), to: new Date(2026, 0, last) }}
+          />
+        </div>
+      ))}
+    </>
+  ),
   radios: () => (
     <Field name="cycle">
       <RadioGroup defaultValue="a">
@@ -357,8 +403,10 @@ const cases: Record<string, () => React.ReactNode> = {
       <Checkbox defaultChecked aria-label="Normal" />
     </>
   ),
+  // The buttons sit below the corners, where a toast would cover them.
   toast: () => (
     <ToastProvider>
+      <div style={{ height: 160 }} />
       <button onClick={() => toastManager.add({ title: "Corner", position: "top-left", timeout: 0 })}>Corner</button>
       <button onClick={() => toastManager.add({ title: "Plain", timeout: 0 })}>Plain</button>
       <button onClick={() => toastManager.add({ title: "Goo", variant: "gooey", timeout: 0 })}>Goo</button>

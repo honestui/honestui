@@ -2,6 +2,20 @@
 
 Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
 
+## Unreleased
+
+### Components
+
+- Restyled every component with medium-weight labels, light tints for tracks, badges, and alerts, and softer shadows.
+- Added a `loading` prop to `Button`. It shows a spinner, sets `aria-busy`, keeps keyboard focus, and ignores clicks.
+- Added the `--hui-color-foreground-base-disabled`, `--hui-color-background-track`, and `--hui-color-background-backdrop` color tokens.
+- Menus, Select, Combobox, Autocomplete, and Command share one row style. Popups open 6 px from the trigger instead of 4 px, tooltips 9 px instead of 14 px, and menus opened from the keyboard no longer animate. `CommandDialog` renders its own backdrop: remove one you added yourself.
+- Dialog and Sheet show a line at a pinned header or footer only while content scrolls beneath it. Sheets have rounded corners and an 8 px margin. Bottom and top drawers are at most 34 rem wide.
+- Calendar range days carry `data-range-start`, `data-range-end`, and `data-range-middle`. `showOutsideDays` defaults to `false` with more than one month.
+- Slider thumbs stay inside the track at both ends, in React and in `<hui-slider>`.
+- Fixed the larger hit area of `<hui-checkbox>`, `<hui-radio>`, and `<hui-switch>` so it does not cover nearby elements.
+- Removed the styles for `hui-empty-media-stack` and its two tiles. Delete those elements from plain HTML markup.
+
 ## 0.13.0 - 2026-12-17
 
 ### AI components

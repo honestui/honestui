@@ -61,7 +61,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 <ForReact>
 
-Screen readers announce the label. When visible text next to the spinner already says the same thing, use `decorative` so it is not announced twice:
+Screen readers announce the label. When visible text next to the spinner already says the same thing, use `decorative` so it is not announced twice. Inside a button, set [`loading`](/docs/components/button#disabled-and-loading) instead, which adds the spinner for you:
 
 </ForReact>
 
@@ -72,10 +72,12 @@ Screen readers announce the text in `hui-spinner-label`, which is not visible. W
 </ForHtml>
 
 ```tsx
-<Button disabled aria-busy>
+<p className="flex items-center gap-2">
   <Spinner decorative />
-  Saving changes…
-</Button>
+  Loading invoices…
+</p>
+
+<Button loading>Save changes</Button>
 ```
 
 ```html portable

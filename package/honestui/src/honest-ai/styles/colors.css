@@ -10,6 +10,8 @@
   --hui-color-foreground-base-secondary: var(--hui-neutral-11);
   /* Keep small hints legible while preserving a step below secondary text. */
   --hui-color-foreground-base-tertiary: color-mix(in oklch, var(--hui-neutral-11) 68%, var(--hui-neutral-10));
+  /* Unavailable controls: clearly fainter than any readable text. */
+  --hui-color-foreground-base-disabled: var(--hui-neutral-9);
   --hui-color-foreground-base-emphasis: var(--hui-neutral-1);
 
   /* Semantic Foreground Colors */

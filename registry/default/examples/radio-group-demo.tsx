@@ -17,7 +17,7 @@ export default function RadioGroupDemo() {
       {frameworks.map(({ value, name, detail }) => (
         <Label
           key={value}
-          className="flex w-full cursor-pointer gap-3 rounded-xl border border-[var(--hui-color-border-base-secondary)] px-3.5 py-3 leading-5 motion-safe:transition-colors hover:bg-[var(--hui-color-background-base-secondary)] has-data-checked:border-transparent has-data-checked:bg-[var(--hui-color-background-neutral-primary)] has-data-checked:hover:bg-[var(--hui-color-background-neutral-secondary)]"
+          className="flex w-full cursor-pointer gap-3 rounded-xl border border-[var(--hui-color-border-base-secondary)] px-3.5 py-3 leading-5 motion-safe:transition-colors hover:bg-[var(--hui-color-background-base-secondary)] has-data-checked:border-[var(--hui-color-border-accent-emphasis)] has-data-checked:bg-[color-mix(in_oklab,var(--hui-accent-9)_6%,transparent)] has-data-checked:hover:bg-[color-mix(in_oklab,var(--hui-accent-9)_9%,transparent)]"
         >
           <Radio aria-label={name} value={value} />
           <span className="grid gap-0.5">

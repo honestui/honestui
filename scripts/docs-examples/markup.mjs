@@ -137,6 +137,15 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
       return createElement(tag, result,
         createElement(Ellipsis, { "aria-hidden": true, className: "hui-breadcrumb-ellipsis-icon" }),
         partNode("span", "breadcrumb-ellipsis-label", null, props.label ?? "More"));
+    case "button": {
+      if (!props.loading) return createElement(tag, result, children);
+      // Plain HTML has no click guard, so a loading button is disabled.
+      delete result.loading;
+      return createElement(tag, { ...result, disabled: true, "aria-busy": true, "data-loading": "" },
+        partNode("span", "spinner", { "aria-hidden": true, "data-size": "default" },
+          createElement(LoaderCircle, { className: "hui-spinner-icon", "aria-hidden": true })),
+        children);
+    }
     case "spinner":
       delete result.label;
       result.role = props.decorative ? undefined : "status";
@@ -146,9 +155,7 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
         createElement(LoaderCircle, { className: "hui-spinner-icon", "aria-hidden": true }),
         props.decorative ? null : partNode("span", "spinner-label", null, props.label ?? "Loading"));
     case "empty-media":
-      return partNode("div", "empty-media-stack", null,
-        props.variant === "icon" && ["left", "right"].map(side => partNode("div", `empty-media-tile-${side}`, { key: side, "aria-hidden": true })),
-        createElement(tag, result, children));
+      return createElement(tag, result, children);
     case "input": {
       const wrapper = { className: props.className, "data-variant": result["data-variant"], "data-size": result["data-size"], "data-disabled": props.disabled ? "" : undefined, "data-hui": "" };
       result.className = "hui-input";

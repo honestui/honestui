@@ -17,7 +17,7 @@ import {
 import { fixture, Root } from "../fixture"
 
 const parts = {
-  "[data-slot^=context-menu] > span[aria-hidden]:not(.ms-auto)": "context-menu-leading-icon",
+  "[data-slot^=context-menu] > span[aria-hidden]:not(.ms-auto, [data-base-ui-focus-guard])": "context-menu-leading-icon",
   "[data-slot^=context-menu] > span.ms-auto": "context-menu-trailing-icon",
 }
 

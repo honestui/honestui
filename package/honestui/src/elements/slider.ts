@@ -38,6 +38,11 @@ export class HuiSlider extends HuiElement {
 
   #percent(value: number) { return (value - this.#min) / (this.#max - this.#min) * 100 }
 
+  /** Where the thumb's centre sits. The thumb stays inside the track at both ends. */
+  #position(percent: number) {
+    return `calc(${percent}% + var(--hui-slider-thumb-size, 18px) * ${(50 - percent) / 100})`
+  }
+
   #format() {
     try {
       const format = JSON.parse(this.getAttribute("format") ?? "{}")
@@ -102,8 +107,11 @@ export class HuiSlider extends HuiElement {
 
   #pointerValue(event: PointerEvent, track: HTMLElement) {
     const rect = track.getBoundingClientRect()
-    const ratio = this.#vertical ? (rect.bottom - event.clientY) / rect.height
-      : isRtl(this) ? (rect.right - event.clientX) / rect.width : (event.clientX - rect.left) / rect.width
+    const visual = track.querySelector(".hui-slider-thumb-visual")?.getBoundingClientRect()
+    const thumb = (this.#vertical ? visual?.height : visual?.width) ?? 0
+    const distance = this.#vertical ? rect.bottom - event.clientY
+      : isRtl(this) ? rect.right - event.clientX : event.clientX - rect.left
+    const ratio = (distance - thumb / 2) / ((this.#vertical ? rect.height : rect.width) - thumb)
     return this.#min + ratio * (this.#max - this.#min)
   }
 
@@ -162,8 +170,11 @@ export class HuiSlider extends HuiElement {
     setAttr(this, "data-variant", values.length === 2 ? "range" : "single")
     const start = values.length === 2 ? this.#percent(values[0]) : 0
     const end = this.#percent(values.at(-1)!)
-    indicator.style.setProperty("--hui-slider-start", `${start}%`)
-    indicator.style.setProperty("--hui-slider-length", `${end - start}%`)
+    const range = values.length === 2
+    indicator.style.setProperty("--hui-slider-start", range ? this.#position(start) : "0%")
+    indicator.style.setProperty("--hui-slider-length", range
+      ? `calc(${end - start}% - var(--hui-slider-thumb-size, 18px) * ${(end - start) / 100})`
+      : this.#position(end))
     for (const part of [this, control, track, indicator]) {
       setAttr(part, "data-orientation", orientation)
       setFlag(part, "data-disabled", this.flag("disabled"))
@@ -176,7 +187,7 @@ export class HuiSlider extends HuiElement {
       setAttr(thumb, "data-index", index)
       setAttr(thumb, "data-orientation", orientation)
       setAttr(thumb, "data-size", this.getAttribute("size"))
-      thumb.style.setProperty("--hui-slider-position", `${this.#percent(value)}%`)
+      thumb.style.setProperty("--hui-slider-position", this.#position(this.#percent(value)))
       if (!thumb.querySelector(".hui-slider-thumb-visual")) thumb.append(createPart("span", "slider-thumb-visual"))
       let badge = thumb.querySelector(".hui-slider-thumb-label")
       if (this.flag("show-value")) {

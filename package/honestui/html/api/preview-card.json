@@ -7,7 +7,7 @@
     { "name": "open", "type": "boolean", "default": false, "description": "Whether the card is open." },
     { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the trigger it opens on. It flips when there is no room." },
     { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "center", "description": "How it lines up with the trigger." },
-    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap from the trigger, in pixels." },
+    { "name": "side-offset", "type": "number", "default": 6, "description": "Gap from the trigger, in pixels." },
     { "name": "align-offset", "type": "number", "default": 0, "description": "Shift along the trigger's edge, in pixels." },
     { "name": "delay", "type": "number", "default": 600, "description": "Wait before opening on hover, in milliseconds. Focus opens it at once." },
     { "name": "close-delay", "type": "number", "default": 300, "description": "Wait before closing after the pointer leaves, in milliseconds." }

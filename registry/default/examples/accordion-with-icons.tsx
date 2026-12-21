@@ -61,7 +61,7 @@ export default function AccordionWithIcons() {
                 {item.badge && <Badge variant="secondary">{item.badge}</Badge>}
               </div>
             </AccordionTrigger>
-            <AccordionContent className="px-2 pt-0 pb-4 leading-relaxed text-muted-foreground">
+            <AccordionContent className="px-1 pt-0 pb-4 leading-relaxed text-muted-foreground">
               <div className="ps-11">{item.content}</div>
             </AccordionContent>
           </AccordionItem>

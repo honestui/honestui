@@ -7,7 +7,7 @@ function Frame({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="frame"
       className={cn(
-        "relative flex min-w-0 flex-col [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)] shadow-[inset_0_0_0_1px_var(--hui-alpha-a2)] rounded-[var(--hui-radius-frame,var(--hui-radius-2))] bg-[var(--hui-color-background-base-secondary)] p-[var(--hui-frame-padding,--spacing(1))]",
+        "relative flex min-w-0 flex-col [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)] shadow-[inset_0_0_0_0.5px_var(--hui-color-border-base-secondary)] rounded-[var(--hui-radius-frame,var(--hui-radius-2))] bg-[var(--hui-color-background-base-secondary)] p-[var(--hui-frame-padding,--spacing(1))]",
         className
       )}
       {...props}
@@ -42,7 +42,7 @@ function FrameTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="frame-panel-title"
-      className={cn("[overflow-wrap:anywhere] text-pretty [font-size:var(--hui-panel-title-size,18px)] [letter-spacing:-0.025em] [line-height:var(--hui-line-height-large)] [font-weight:var(--hui-font-weight-medium)]", className)}
+      className={cn("[overflow-wrap:anywhere] text-pretty [font-size:var(--hui-panel-title-size,18px)] [letter-spacing:-0.025em] [line-height:var(--hui-line-height-large)] [font-weight:var(--hui-font-weight-semibold)]", className)}
       {...props}
     />
   )

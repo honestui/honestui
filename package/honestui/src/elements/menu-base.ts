@@ -9,7 +9,7 @@ export abstract class HuiMenuBase extends HuiPopupElement {
   protected readonly submenu: boolean = false
   protected readonly itemFamily?: string
   protected readonly placement: { side: Side; align: Align; sideOffset: number; alignOffset?: number } =
-    { side: "bottom", align: "start", sideOffset: 4 }
+    { side: "bottom", align: "start", sideOffset: 6 }
   #point: { x: number; y: number } | null = null
   #press: { x: number; y: number; timer: number } | null = null
   #typeahead = createTypeahead(() => this.#items, item => this.#highlight(item, true))

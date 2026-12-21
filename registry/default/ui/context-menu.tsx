@@ -6,6 +6,7 @@ import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu
 import { ChevronRight as ChevronRightIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
+import { useDensity } from "@/registry/default/ui/density"
 
 type AutocompleteMode = "auto" | "manual"
 
@@ -311,15 +312,15 @@ function ContextMenuCell({
       data-inset={inset || undefined}
       data-variant={variant}
       className={cn(
-        "relative flex items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] p-[var(--hui-space-3)] outline-none select-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] aria-disabled:pointer-events-none aria-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-highlighted:cursor-pointer data-highlighted:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] data-highlighted:bg-[var(--hui-color-background-overlay-hover)] data-inset:ps-[34px] data-popup-open:cursor-pointer data-popup-open:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] data-[variant=destructive]:not-data-disabled:not-aria-disabled:text-[var(--hui-color-foreground-danger-primary)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] [&_svg:not([class*='size-'])]:size-4",
+        "relative flex items-center gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] [overflow-wrap:anywhere] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] outline-none select-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] aria-disabled:pointer-events-none aria-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:cursor-pointer data-highlighted:bg-[var(--hui-color-background-overlay-hover)] data-inset:ps-[34px] data-popup-open:cursor-pointer data-popup-open:bg-[var(--hui-color-background-overlay-hover)] data-[variant=destructive]:not-data-disabled:not-aria-disabled:text-[var(--hui-color-foreground-danger-primary)] data-[variant=destructive]:data-highlighted:bg-[color-mix(in_oklab,var(--hui-danger-9)_12%,transparent)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] data-highlighted:[&_svg]:text-[var(--hui-color-foreground-base-primary)] data-[variant=destructive]:not-data-disabled:not-aria-disabled:[&_svg]:text-[var(--hui-color-foreground-danger-primary)] data-disabled:[&_svg]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] aria-disabled:[&_svg]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
     >
-      {leadingIcon ? <span aria-hidden="true">{leadingIcon}</span> : null}
+      {leadingIcon ? <span className="inline-flex shrink-0" aria-hidden="true">{leadingIcon}</span> : null}
       {children}
       {trailingIcon ? (
-        <span className="ms-auto" aria-hidden="true">
+        <span className="ms-auto inline-flex shrink-0 ps-[var(--hui-space-4)] tabular-nums text-[var(--hui-color-foreground-base-tertiary)] [font-size:var(--hui-font-size-small)]" aria-hidden="true">
           {trailingIcon}
         </span>
       ) : null}
@@ -471,7 +472,7 @@ function ContextMenuLabel({ className, ...props }: ContextMenuLabelProps) {
     <ContextMenuPrimitive.GroupLabel
       data-slot="context-menu-label"
       className={cn(
-        "px-[var(--hui-space-3)] py-[var(--hui-space-2)] [font-size:var(--hui-font-size-mini)] [font-weight:var(--hui-font-weight-medium)]",
+        "px-2.5 pt-2 pb-1.5 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-secondary)]",
         className
       )}
       {...props}
@@ -492,7 +493,7 @@ function ContextMenuSeparator({
     <ContextMenuPrimitive.Separator
       data-slot="context-menu-separator"
       className={cn(
-        "my-[var(--hui-space-2)] h-px bg-[var(--hui-color-border-base-primary)] [margin-inline:calc(var(--hui-space-3)*-1)]",
+        "my-[var(--hui-space-2)] h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] [margin-inline:calc(var(--hui-space-2)*-1)]",
         className
       )}
       {...props}
@@ -527,7 +528,7 @@ function ContextMenuContent({
   className,
   children,
   searchLabel = "Search menu items",
-  searchPlaceholder = "Search...",
+  searchPlaceholder = "Search…",
   sideOffset = 4,
   align = "start",
   alignOffset = 0,
@@ -542,6 +543,7 @@ function ContextMenuContent({
     onInputValueChange,
     parent,
   } = useContextMenuContext()
+  const density = useDensity()
   const highlightedItem = React.useRef<
     [index: number, reason: "keyboard" | "pointer" | "none"]
   >([-1, "none"])
@@ -609,8 +611,9 @@ function ContextMenuContent({
         <ContextMenuPrimitive.Popup
           ref={ref}
           data-slot="context-menu-content"
+          data-density={density}
           className={cn(
-            "box-border max-h-(--available-height) min-w-48 origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] outline-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] focus:outline-none focus-visible:outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),transform_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-starting-style:scale-[0.97] will-change-[opacity]",
+            "box-border max-h-(--available-height) min-w-[min(12rem,var(--available-width,100vw))] max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] outline-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] focus:outline-none focus-visible:outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] will-change-[opacity]",
             className
           )}
           role={autocomplete ? "dialog" : "menu"}
@@ -654,7 +657,7 @@ function ContextMenuContent({
                 data-slot="context-menu-search-input"
                 aria-label={searchLabel}
                 placeholder={searchPlaceholder}
-                className="mb-[var(--hui-space-2)] h-8 w-full rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] shadow-none outline-none placeholder:text-[var(--hui-color-foreground-base-secondary)] focus-visible:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:ring-0 focus-visible:outline-none forced-colors:focus-visible:outline forced-colors:focus-visible:outline-1 forced-colors:focus-visible:outline-offset-[-2px]"
+                className="-mx-[var(--hui-space-2)] -mt-[var(--hui-space-2)] mb-[var(--hui-space-2)] h-9 w-[calc(100%+2*var(--hui-space-2))] border-0 border-b-[0.5px] border-[var(--hui-color-border-overlay)] bg-transparent px-3.5 text-[var(--hui-color-foreground-base-primary)] shadow-none outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] placeholder:text-[var(--hui-color-foreground-base-tertiary)] focus-visible:ring-0 focus-visible:outline-none forced-colors:focus-visible:outline forced-colors:focus-visible:outline-1 forced-colors:focus-visible:outline-offset-[-2px]"
                 onPointerEnter={focusInput}
                 onKeyDown={(event) => {
                   if (event.key === "ArrowLeft") return

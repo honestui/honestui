@@ -8,14 +8,14 @@ const sizes = [
   {
     label: "48 px",
     trackClassName:
-      "[--hui-progress-size:var(--hui-space-11)] [--hui-progress-track-size:var(--hui-space-1)]",
+      "[--hui-progress-size:var(--hui-space-11)] [--hui-progress-track-size:4px]",
     valueClassName: "[font-size:var(--hui-font-size-mini)]",
   },
   { label: "72 px", trackClassName: "", valueClassName: "" },
   {
     label: "120 px",
     trackClassName:
-      "[--hui-progress-size:var(--hui-space-17)] [--hui-progress-track-size:var(--hui-space-3)]",
+      "[--hui-progress-size:var(--hui-space-17)] [--hui-progress-track-size:8px]",
     valueClassName: "[font-size:var(--hui-font-size-regular)]",
   },
 ] as const

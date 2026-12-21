@@ -65,7 +65,7 @@ const token = (page: Page, name: string) =>
     return color
   }, name)
 
-const tertiary = "--hui-color-foreground-base-tertiary"
+const disabledText = "--hui-color-foreground-base-disabled"
 
 test.afterEach(() => expect(pageErrors).toEqual([]))
 
@@ -213,7 +213,7 @@ test("kanban navigation, lead details and layouts share the same order", async (
 
 test("disabled toolbar buttons, pressed toggles, and accordion triggers look disabled", async ({ page, bundle }) => {
   await open(page, bundle, "disabled")
-  const dim = await token(page, tertiary)
+  const dim = await token(page, disabledText)
   for (const name of ["Undo", "Redo", "Bold", "Item", "Locked"]) {
     await expect(page.getByRole("button", { name }), name).toHaveCSS("color", dim)
   }
@@ -276,7 +276,7 @@ test.describe("touch", () => {
 test("a disabled destructive context menu item is dimmed", async ({ page, bundle }) => {
   await open(page, bundle, "contextMenu")
   await page.getByText("Area").click({ button: "right" })
-  const dim = await token(page, tertiary)
+  const dim = await token(page, disabledText)
   await expect(page.getByRole("menuitem", { name: "Purge" })).toHaveCSS("color", dim)
   await expect(page.getByRole("menuitem", { name: "Rename" })).toHaveCSS("color", dim)
   await expect(page.getByRole("menuitem", { name: "Delete" })).not.toHaveCSS("color", dim)
@@ -356,4 +356,36 @@ test("built-in labels can be translated", async ({ page, bundle }) => {
   await expect(page.getByRole("slider", { name: "Farbton" })).toBeAttached()
   await expect(page.getByRole("slider", { name: "Deckkraft" })).toBeAttached()
   await expect(page.getByRole("button", { name: "Kopieren" })).toBeVisible()
+})
+
+test("a loading button keeps focus, ignores clicks, and does not submit twice", async ({ page, bundle }) => {
+  await open(page, bundle, "loadingButton")
+  const save = page.getByRole("button", { name: "Save" })
+  await save.focus()
+  await page.keyboard.press("Enter")
+  await expect(save).toHaveAttribute("aria-busy", "true")
+  await expect(save).toBeDisabled()
+  await expect(save).toBeFocused()
+  await expect(save.locator('[data-slot="spinner"]')).toBeVisible()
+  await expect(save.locator(":scope > svg")).toBeHidden()
+  await page.keyboard.press("Enter")
+  await save.dispatchEvent("click")
+  await expect(page.locator("output")).toHaveText("clicks 1, submits 1")
+  const link = page.getByRole("link", { name: "Report" })
+  await link.dispatchEvent("click")
+  expect(new URL(page.url()).hash).toBe("")
+  await page.getByRole("button", { name: "Finish" }).click()
+  await expect(save).toBeEnabled()
+  await save.click()
+  await expect(page.locator("output")).toHaveText("clicks 2, submits 2")
+})
+
+test("a range spanning several days joins up, and a one-day range has no band", async ({ page, bundle }) => {
+  await open(page, bundle, "ranges")
+  const band = (name: string, attribute: string) =>
+    css(page, `[data-case="${name}"] td[data-range-${attribute}]`, "background-image")
+  expect(await band("week", "start")).toContain("gradient")
+  expect(await band("week", "end")).toContain("gradient")
+  await expect(page.locator('[data-case="week"] td[data-range-middle]')).toHaveCount(3)
+  expect(await band("day", "start")).toBe("none")
 })

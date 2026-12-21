@@ -57,7 +57,7 @@ function DrawerBackdrop({ className, ...props }: DrawerPrimitive.Backdrop.Props)
       className={cn(
         // The Sheet backdrop, faded by swipe progress so it lightens as the
         // drawer is dragged away. Release timing follows the swipe velocity.
-        "fixed inset-0 z-[var(--hui-z-index-portal)] min-h-dvh bg-[var(--hui-color-overlay-black-a5)] opacity-[calc(1-var(--drawer-swipe-progress,0))] [transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:[transition-duration:calc(var(--drawer-swipe-strength,1)*var(--hui-duration-drawer))] data-swiping:[transition-duration:0ms] [@media(prefers-reduced-transparency:reduce)]:bg-[var(--hui-color-overlay-black-a9)]",
+        "fixed inset-0 z-[var(--hui-z-index-portal)] min-h-dvh bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] opacity-[calc(1-var(--drawer-swipe-progress,0))] [transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:[transition-duration:calc(var(--drawer-swipe-strength,1)*var(--hui-duration-drawer))] data-swiping:[transition-duration:0ms] [@media(prefers-reduced-transparency:reduce)]:bg-[var(--hui-color-overlay-black-a9)]",
         className
       )}
       {...props}
@@ -77,14 +77,16 @@ const popupClasses: Record<DrawerSide, string> = {
   // Matching bottom padding keeps the end of the content reachable, and the
   // ::after bleed fills the gap if the drawer is pulled past its height.
   bottom: cn(
-    "w-full max-h-[calc(100dvh-var(--hui-space-12))] rounded-t-[var(--hui-radius-4)] border-t-[0.5px]",
+    // Phone width edge to edge; on wider screens a centered column, so lines
+    // and buttons do not stretch across the whole display.
+    "w-full max-w-[34rem] max-h-[calc(100dvh-var(--hui-space-12))] rounded-t-[var(--hui-radius-dialog,var(--hui-radius-4))] border-t-[0.5px] min-[34rem]:border-x-[0.5px]",
     "[transform:translateY(calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px)))]",
     "[padding-bottom:max(env(safe-area-inset-bottom,0px),calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px)))] data-starting-style:[padding-bottom:0] data-ending-style:[padding-bottom:0]",
     "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-[var(--hui-space-12)] after:bg-inherit after:content-['']",
     "motion-safe:data-starting-style:[transform:translateY(100%)] motion-safe:data-ending-style:[transform:translateY(100%)]"
   ),
   top: cn(
-    "w-full max-h-[calc(100dvh-var(--hui-space-12))] rounded-b-[var(--hui-radius-4)] border-b-[0.5px] pt-[env(safe-area-inset-top,0px)]",
+    "w-full max-w-[34rem] max-h-[calc(100dvh-var(--hui-space-12))] rounded-b-[var(--hui-radius-dialog,var(--hui-radius-4))] border-b-[0.5px] min-[34rem]:border-x-[0.5px] pt-[env(safe-area-inset-top,0px)]",
     "[transform:translateY(var(--drawer-swipe-movement-y,0px))]",
     "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-full after:h-[var(--hui-space-12)] after:bg-inherit after:content-['']",
     "motion-safe:data-starting-style:[transform:translateY(-100%)] motion-safe:data-ending-style:[transform:translateY(-100%)]"
@@ -107,7 +109,7 @@ function DrawerHandle({ className, ...props }: React.ComponentProps<"div">) {
       aria-hidden="true"
       data-slot="drawer-handle"
       className={cn(
-        "mx-auto my-[var(--hui-space-3)] h-1 w-10 shrink-0 rounded-[var(--hui-radius-full)] bg-[var(--hui-color-border-base-secondary)] forced-colors:bg-[CanvasText]",
+        "mx-auto my-[var(--hui-space-3)] h-1 w-9 shrink-0 rounded-[var(--hui-radius-full)] bg-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] forced-colors:bg-[CanvasText]",
         className
       )}
       {...props}
@@ -175,7 +177,7 @@ function DrawerPopup({
           </DrawerPrimitive.Content>
           {handle && side === "top" && <DrawerHandle />}
           {closeButton && (
-            <DrawerPrimitive.Close className="absolute end-[10px] top-[14px] z-2 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-2)] border border-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-overlay-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+            <DrawerPrimitive.Close className="absolute end-[14px] top-[18px] z-2 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-2)] border border-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-overlay-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
               <XIcon />
               <span className="sr-only">Close</span>
             </DrawerPrimitive.Close>
@@ -191,7 +193,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex flex-col gap-[var(--hui-space-2)] p-4 in-data-[side=bottom]:pt-1 in-data-[side=bottom]:text-center in-data-close-button:pe-11",
+        "flex flex-col gap-[var(--hui-space-2)] px-[var(--hui-space-5)] pt-[var(--hui-space-6)] pb-[var(--hui-space-5)] in-data-[side=bottom]:pt-[var(--hui-space-3)] in-data-close-button:pe-12",
         className
       )}
       {...props}
@@ -204,7 +206,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-footer"
       className={cn(
-        "sticky bottom-0 z-1 mt-auto flex flex-col gap-2 bg-[var(--hui-color-background-overlay)] p-4 *:w-full sm:flex-row sm:justify-end sm:*:w-auto in-data-[side=bottom]:sm:flex-col in-data-[side=bottom]:sm:*:w-full",
+        "sticky bottom-0 z-1 mt-auto flex flex-col gap-2 bg-[var(--hui-color-background-overlay)] px-[var(--hui-space-5)] pt-[var(--hui-space-4)] pb-[var(--hui-space-5)] *:w-full sm:flex-row sm:justify-end sm:*:w-auto in-data-[side=bottom]:sm:flex-col in-data-[side=bottom]:sm:*:w-full",
         className
       )}
       {...props}

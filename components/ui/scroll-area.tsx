@@ -53,7 +53,7 @@ function ScrollBar({
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_27%,transparent)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-border-base-focus)] active:bg-[var(--hui-color-foreground-base-tertiary)]"
+        className="relative flex-1 rounded-full bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_24%,transparent)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_40%,transparent)] active:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_50%,transparent)]"
       />
     </ScrollAreaPrimitive.Scrollbar>
   )

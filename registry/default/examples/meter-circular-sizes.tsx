@@ -9,7 +9,7 @@ const sizes = [
   {
     label: "48 px",
     trackClassName:
-      "[--hui-meter-size:var(--hui-space-11)] [--hui-meter-track-size:var(--hui-space-1)]",
+      "[--hui-meter-size:var(--hui-space-11)] [--hui-meter-track-size:4px]",
     valueClassName: "[font-size:var(--hui-font-size-mini)]",
   },
   {
@@ -20,7 +20,7 @@ const sizes = [
   {
     label: "120 px",
     trackClassName:
-      "[--hui-meter-size:var(--hui-space-17)] [--hui-meter-track-size:var(--hui-space-3)]",
+      "[--hui-meter-size:var(--hui-space-17)] [--hui-meter-track-size:8px]",
     valueClassName: "[font-size:var(--hui-font-size-regular)]",
   },
 ] as const

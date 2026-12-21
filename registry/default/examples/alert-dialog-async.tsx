@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { LoaderCircle as LoaderCircleIcon } from "honestui/icons"
 
 import { Alert, AlertTitle } from "@/registry/default/ui/alert"
 import {
@@ -81,16 +80,9 @@ export default function AlertDialogAsync() {
             </AlertDialogClose>
             <Button
               variant="destructive"
-              disabled={pending}
-              aria-busy={pending}
+              loading={pending}
               onClick={() => setStatus("pending")}
             >
-              {pending && (
-                <LoaderCircleIcon
-                  className="motion-safe:animate-spin"
-                  aria-hidden="true"
-                />
-              )}
               Remove Dana
             </Button>
           </AlertDialogFooter>

@@ -14,7 +14,7 @@ export abstract class HuiListbox extends HuiPopupElement {
   ]
   protected readonly editable: boolean = false
   protected readonly inline: boolean = false
-  protected readonly placement = { side: "bottom", align: "start", sideOffset: 4 } as const
+  protected readonly placement = { side: "bottom", align: "start", sideOffset: 6 } as const
   #active: HTMLElement | null = null
   #initialValue: string | null | undefined
   #native: HTMLSelectElement | null = null

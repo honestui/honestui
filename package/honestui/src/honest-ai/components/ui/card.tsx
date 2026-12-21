@@ -10,7 +10,7 @@ const cardVariants = cva(
       variant: {
         default:
           "border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-soft)]",
-        soft: "shadow-[inset_0_0_0_1px_var(--hui-alpha-a1)] bg-[var(--hui-color-background-neutral-primary)]",
+        soft: "bg-[var(--hui-color-background-neutral-primary)]",
         mixed:
           "border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)]",
         outline:

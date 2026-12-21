@@ -66,7 +66,7 @@ function BreadcrumbLink({
   const defaultProps = {
     "data-slot": "breadcrumb-link",
     className: cn(
-      "flex cursor-pointer items-center gap-[var(--hui-space-2)] min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] no-underline outline-none motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:rounded-[var(--hui-radius-1)] focus-visible:[outline:var(--hui-focus-ring)] aria-disabled:pointer-events-none aria-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+      "flex cursor-pointer items-center gap-[var(--hui-space-2)] min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] no-underline outline-none motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:rounded-[var(--hui-radius-1)] focus-visible:[outline:var(--hui-focus-ring)] aria-disabled:pointer-events-none aria-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
       className
     ),
   }
@@ -86,7 +86,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       aria-disabled="true"
       aria-current="page"
       className={cn(
-        "flex min-w-0 cursor-default items-center [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)] hover:text-[var(--hui-color-foreground-base-primary)]",
+        "flex min-w-0 cursor-default items-center [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] hover:text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       {...props}
@@ -105,7 +105,7 @@ function BreadcrumbSeparator({
       role="presentation"
       aria-hidden="true"
       className={cn(
-        "flex items-center text-[var(--hui-color-foreground-base-tertiary)] [&>svg]:size-4 rtl:[&>svg]:rotate-180",
+        "flex items-center text-[var(--hui-color-foreground-base-tertiary)] [&>svg]:size-3.5 rtl:[&>svg]:rotate-180",
         className
       )}
       {...props}
@@ -177,7 +177,7 @@ function BreadcrumbDropdownItem({
   const defaultProps = {
     "data-slot": "breadcrumb-dropdown-item",
     className: cn(
-      "block w-full cursor-pointer border-0 bg-transparent p-[var(--hui-space-3)] text-start text-[var(--hui-color-foreground-base-primary)] no-underline [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] rounded-[var(--hui-radius-item,var(--hui-radius-2))] outline-none hover:bg-[var(--hui-color-background-overlay-hover)] data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
+      "block w-full cursor-pointer border-0 bg-transparent px-2.5 py-[var(--hui-space-3)] text-start text-[var(--hui-color-foreground-base-primary)] no-underline [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-control,16px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-2))] outline-none hover:bg-[var(--hui-color-background-overlay-hover)] data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
       className
     ),
   }

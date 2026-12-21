@@ -5,6 +5,9 @@ import { fixture } from "../fixture"
 export default fixture({
   name: "checkbox",
   element: "hui-checkbox-group",
+  parts: {
+    "[data-slot=checkbox-indicator] > svg > path": "checkbox-tick",
+  },
   axes: {
     size: ["large", "small"],
     orientation: { values: ["vertical", "horizontal"], on: "checkbox-group" },

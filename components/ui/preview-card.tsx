@@ -17,7 +17,7 @@ function PreviewCardPopup({
   children,
   align = "center",
   side = "bottom",
-  sideOffset = 4,
+  sideOffset = 6,
   ...props
 }: PreviewCardPrimitive.Popup.Props & {
   align?: PreviewCardPrimitive.Positioner.Props["align"]
@@ -36,7 +36,7 @@ function PreviewCardPopup({
         <PreviewCardPrimitive.Popup
           data-slot="preview-card-content"
           className={cn(
-            "relative box-border h-[var(--popup-height,auto)] w-[var(--popup-width,auto)] max-w-(--available-width) origin-(--transform-origin) rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [transition:opacity_var(--animation-duration)_var(--easing)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--animation-duration)_var(--easing),scale_var(--animation-duration)_var(--easing)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-starting-style:scale-[0.97] motion-safe:has-[[data-slot=preview-card-viewport]]:[transition:width_var(--animation-duration)_var(--easing),height_var(--animation-duration)_var(--easing),opacity_var(--animation-duration)_var(--easing),scale_var(--animation-duration)_var(--easing)]",
+            "relative box-border h-[var(--popup-height,auto)] w-[var(--popup-width,auto)] max-w-(--available-width) origin-(--transform-origin) rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [transition:opacity_var(--animation-duration)_var(--easing)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--animation-duration)_var(--easing),scale_var(--animation-duration)_var(--easing)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-starting-style:scale-[0.97] motion-safe:has-[[data-slot=preview-card-viewport]]:[transition:width_var(--animation-duration)_var(--easing),height_var(--animation-duration)_var(--easing),opacity_var(--animation-duration)_var(--easing),scale_var(--animation-duration)_var(--easing)]",
             className
           )}
           {...props}

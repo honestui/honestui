@@ -1,5 +1,3 @@
-import { LoaderCircle as LoaderCircleIcon } from "honestui/icons"
-
 import { Button } from "@/registry/default/ui/button"
 
 const variants = ["default", "outline", "ghost"] as const
@@ -17,16 +15,7 @@ export default function ButtonStates() {
         <Button key={`${variant}-disabled`} variant={variant} disabled>
           Publish
         </Button>,
-        <Button
-          key={`${variant}-loading`}
-          variant={variant}
-          disabled
-          aria-busy="true"
-        >
-          <LoaderCircleIcon
-            aria-hidden="true"
-            className="motion-safe:animate-spin"
-          />
+        <Button key={`${variant}-loading`} variant={variant} loading>
           Publish
         </Button>,
       ])}
