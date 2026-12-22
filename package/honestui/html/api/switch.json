@@ -20,6 +20,9 @@
   "events": [
     { "name": "change", "detail": "{ checked: boolean, value: string }", "description": "People turned it on or off." }
   ],
+  "partAttributes": [
+    { "part": "switch", "name": "data-size", "type": "\"sm\" | \"default\" | \"lg\"", "default": "default", "description": "Size of the switch." }
+  ],
   "model": {"attribute": "checked", "event": "change", "detail": "checked", "initial": false},
   "parts": ["switch", "switch-thumb"],
   "example": "<label class=\"hui-label\">\n  <hui-switch>\n    <input type=\"checkbox\" name=\"marketing\" checked>\n  </hui-switch>\n  Marketing emails\n</label>"

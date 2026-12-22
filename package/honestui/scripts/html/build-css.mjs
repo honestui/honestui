@@ -132,9 +132,9 @@ function selectorRules(component, part, modifiers) {
   )
   const base = rules.filter((rule) => rule.conditions.length === 0)
   const compound = rules.filter((rule) => rule.conditions.length > 1)
-  // HTML retains toolbar classes as behavior hooks on composed controls.
+  // Composed controls retain the outer part class as a behavior hook.
   // As in React's render prop, the inner control owns the visual styles.
-  const bare = ["toolbar-button", "toolbar-input", "toolbar-link"].includes(part.name)
+  const bare = ["toolbar-button", "toolbar-input", "toolbar-link", "combobox-trigger"].includes(part.name)
     ? ":not(:where(.hui-button, .hui-toggle, .hui-toggle-group-item, .hui-select-trigger, .hui-input, .hui-input-control))"
     : ""
   return [...base, ...groupedRules, ...compound].map((rule) => ({
@@ -484,10 +484,14 @@ function tokensOnly(root) {
 }
 
 function unlayer(root) {
+  // Once the layers are gone, keep the theme's system colors above the
+  // ordinary fills and outlines that can otherwise hide the current state.
+  const systemColors = root.nodes.filter(node => node.name === "media" && node.params.includes("forced-colors"))
   root.walkAtRules("layer", (rule) => {
     if (rule.nodes) rule.replaceWith(rule.nodes)
     else rule.remove()
   })
+  for (const rule of systemColors) root.append(rule)
 }
 
 async function compile(theme) {

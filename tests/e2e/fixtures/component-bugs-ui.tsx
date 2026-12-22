@@ -1,12 +1,33 @@
 import * as React from "react"
 import { createRoot } from "react-dom/client"
+import { DirectionProvider } from "@base-ui/react/direction-provider"
 
+import AutocompleteForm from "@/registry/default/examples/autocomplete-form"
+import MenuScrollable from "@/registry/default/examples/menu-scrollable"
+import MenubarDemo from "@/registry/default/examples/menubar-demo"
+import SelectWithGroups from "@/registry/default/examples/select-with-groups"
+import ToastPersistent from "@/registry/default/examples/toast-persistent"
+import AlertDismissible from "@/registry/default/examples/alert-dismissible"
+import CalendarEvents from "@/registry/default/examples/calendar-events"
+import CalendarRange from "@/registry/default/examples/calendar-range"
+import CardDemo from "@/registry/default/examples/card-demo"
+import ContextMenuSearch from "@/registry/default/examples/context-menu-search"
+import DialogDemo from "@/registry/default/examples/dialog-demo"
+import PopoverAccountSummary from "@/registry/default/examples/popover-account-summary"
+import SelectSearchable from "@/registry/default/examples/select-searchable"
+import ResizableCollapsible from "@/registry/default/examples/resizable-collapsible"
+import TabsScrollable from "@/registry/default/examples/tabs-scrollable"
+import ScrollAreaFade from "@/registry/default/examples/scroll-area-fade"
+import SheetDemo from "@/registry/default/examples/sheet-demo"
+import BadgeRemovable from "@/registry/default/examples/badge-removable"
+import NumberFieldStacked from "@/registry/default/examples/number-field-stacked"
+import PaginationDemo from "@/registry/default/examples/pagination-demo"
 import { Accordion, AccordionItem, AccordionTrigger } from "@/registry/default/ui/accordion"
 import { Avatar, AvatarBadge, AvatarFallback } from "@/registry/default/ui/avatar"
 import { BreadcrumbEllipsis } from "@/registry/default/ui/breadcrumb"
 import { Button } from "@/registry/default/ui/button"
 import { Calendar } from "@/registry/default/ui/calendar"
-import { Carousel, CarouselContent, CarouselDots, CarouselItem, CarouselNext } from "@/registry/default/ui/carousel"
+import { Carousel, CarouselContent, CarouselDots, CarouselItem, CarouselNext, CarouselPlayPause } from "@/registry/default/ui/carousel"
 import { Checkbox } from "@/registry/default/ui/checkbox"
 import { ColorPicker } from "@/registry/default/ui/color-picker"
 import {
@@ -25,6 +46,14 @@ import {
 } from "@/registry/default/ui/context-menu"
 import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogPopup, DialogTitle, DialogTrigger } from "@/registry/default/ui/dialog"
 import { Drawer, DrawerPopup, DrawerTitle, DrawerTrigger } from "@/registry/default/ui/drawer"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/registry/default/ui/dropdown-menu"
 import { Field, FieldControl, FieldError, FieldItem, FieldLabel } from "@/registry/default/ui/field"
 import { Form } from "@/registry/default/ui/form"
 import { Group, GroupSeparator } from "@/registry/default/ui/group"
@@ -35,6 +64,8 @@ import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncreme
 import { Progress, ProgressValue } from "@/registry/default/ui/progress"
 import { Radio, RadioGroup } from "@/registry/default/ui/radio-group"
 import { Separator } from "@/registry/default/ui/separator"
+import { Slider } from "@/registry/default/ui/slider"
+import { Switch } from "@/registry/default/ui/switch"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/default/ui/table"
 import { Textarea } from "@/registry/default/ui/textarea"
 import { ToastProvider, toastManager } from "@/registry/default/ui/toast"
@@ -88,6 +119,118 @@ function LoadingButton() {
 
 const cases: Record<string, () => React.ReactNode> = {
   loadingButton: () => <LoadingButton />,
+  removable: () => <BadgeRemovable />,
+  dismissible: () => <AlertDismissible />,
+  projectCard: () => <CardDemo />,
+  autocompleteForm: () => (
+    <>
+      <AutocompleteForm />
+      <div aria-hidden="true" data-author-hidden=""><button tabIndex={-1}>Hidden</button></div>
+    </>
+  ),
+  menuScrollable: () => <MenuScrollable />,
+  menubarDemo: () => <MenubarDemo />,
+  selectGroups: () => <SelectWithGroups />,
+  toastPersistent: () => <ToastProvider><ToastPersistent /></ToastProvider>,
+  dialogDemo: () => <DialogDemo />,
+  sheetDemo: () => <SheetDemo />,
+  pagination: () => <PaginationDemo />,
+  contextSearch: () => <ContextMenuSearch />,
+  selectSearch: () => <SelectSearchable />,
+  usageSummary: () => <PopoverAccountSummary />,
+  fadedRegion: () => <ScrollAreaFade />,
+  sidebar: () => <ResizableCollapsible />,
+  longTabs: () => (
+    <div dir="rtl" style={{ maxWidth: 268 }}>
+      <DirectionProvider direction="rtl">
+        <TabsScrollable />
+      </DirectionProvider>
+    </div>
+  ),
+  dropdown: () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button />}>Settings</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuCheckboxItem variant="switch" closeOnClick={false}>Sync</DropdownMenuCheckboxItem>
+        <DropdownMenuItem>Print <DropdownMenuShortcut>⌘P</DropdownMenuShortcut></DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+  toastPositions: () => (
+    <ToastProvider>
+      {(["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"] as const)
+        .map(position => (
+          <button key={position} onClick={() => toastManager.add({
+            position,
+            title: "Backup failed",
+            description: "We will try again in 10 minutes.",
+            priority: "high",
+            timeout: 0,
+          })}>
+            {position}
+          </button>
+        ))}
+    </ToastProvider>
+  ),
+  toastGooey: () => (
+    <ToastProvider>
+      <Button onClick={() => toastManager.add({
+        title: "Request to edit Northstar’s project settings approved",
+        description: "Your access to Northstar_Organizational_Settings.pdf is ready.",
+        button: { title: "Open organization settings", onClick: () => {} },
+        variant: "gooey",
+        type: "success",
+        timeout: 0,
+      })}>
+        Notify
+      </Button>
+    </ToastProvider>
+  ),
+  toastAction: () => (
+    <ToastProvider>
+      <Button onClick={() => toastManager.add({
+        title: "Access request approved",
+        description: "You can now manage project settings.",
+        type: "success",
+        actionProps: { children: "Open organization settings" },
+        timeout: 0,
+      })}>
+        Notify
+      </Button>
+    </ToastProvider>
+  ),
+  switches: () => (
+    <div className="flex items-center gap-4">
+      {(["sm", "default", "lg"] as const).map((size) => (
+        <Switch key={size} size={size} aria-label={size} />
+      ))}
+    </div>
+  ),
+  slideshow: () => (
+    <Carousel aria-label="Projects" autoPlay={60_000} ref={React.createRef()}>
+      <CarouselPlayPause />
+      <CarouselContent ref={React.createRef()}>
+        <CarouselItem ref={React.createRef()}>First</CarouselItem>
+        <CarouselItem>Second</CarouselItem>
+        <CarouselItem>Third</CarouselItem>
+      </CarouselContent>
+      <CarouselDots />
+    </Carousel>
+  ),
+  buttonSizes: () => (
+    <>
+      {(["xs", "sm", "default", "lg", "xl", "icon-xs", "icon-sm", "icon", "icon-lg", "icon-xl"] as const).map((size) => (
+        <div key={size} className="flex gap-4">
+          {[false, true].map((loading) => (
+            <Button key={String(loading)} size={size} loading={loading} aria-label="Save">
+              <svg aria-hidden="true" viewBox="0 0 24 24" />
+              {!size.startsWith("icon") && "Save"}
+            </Button>
+          ))}
+        </div>
+      ))}
+    </>
+  ),
   ranges: () => (
     <>
       {Object.entries({ week: 9, day: 5 }).map(([name, last]) => (
@@ -166,6 +309,66 @@ const cases: Record<string, () => React.ReactNode> = {
         <FieldError>That team is taken.</FieldError>
       </Field>
     </Form>
+  ),
+  steppers: () => <NumberFieldStacked />,
+  verticalRanges: () => (
+    <div className="flex h-48 justify-evenly">
+      {(["ltr", "rtl"] as const).map(direction => (
+        <DirectionProvider key={direction} direction={direction}>
+          <Slider
+            dir={direction}
+            orientation="vertical"
+            showValue
+            defaultValue={[50, 68]}
+            getAriaLabel={index => index === 0 ? "Start" : "End"}
+          />
+        </DirectionProvider>
+      ))}
+    </div>
+  ),
+  sliderEdges: () => (
+    <DirectionProvider direction="rtl">
+      <div dir="rtl" className="grid gap-12" style={{ width: 200, paddingTop: 32 }}>
+        <Slider
+          min={0}
+          max={0.75}
+          defaultValue={0.4}
+          step={0.05}
+          showValue
+          format={{ style: "percent" }}
+          aria-label="Discount"
+          marks={[
+            { value: -1, label: "Outside" },
+            { value: 0, label: "Minimum" },
+            { value: 0, label: "Duplicate" },
+            { value: 0.75, label: "Maximum" },
+          ]}
+        />
+        <Slider
+          showValue
+          defaultValue={[49, 51]}
+          getAriaLabel={index => index === 0 ? "Start" : "End"}
+        />
+      </div>
+    </DirectionProvider>
+  ),
+  colorEditor: () => (
+    <ColorPicker defaultValue="#FF000080" style={{ width: 240 }}>
+      <ColorPicker.Swatches colors={[{ value: "#0090FF", label: "Ocean" }, { value: "#FFFFFF", label: "Cloud" }]} />
+      <ColorPicker.Area />
+      <ColorPicker.Hue />
+      <ColorPicker.Alpha />
+      <ColorPicker.Input copyable />
+      <ColorPicker.EyeDropper />
+    </ColorPicker>
+  ),
+  measurementBounds: () => (
+    <>
+      <Progress min={-10} max={0} value={15} aria-label="Reading" />
+      <Progress value={NaN} aria-label="Pending" />
+      <Meter min={0.25} max={0.75} value={0.5} aria-label="Fraction" segments={4} />
+      <Meter value={NaN} segments={-1} aria-label="Missing" />
+    </>
   ),
   progress: () => (
     <>
@@ -419,6 +622,18 @@ const cases: Record<string, () => React.ReactNode> = {
         Update
       </button>
     </ToastProvider>
+  ),
+  calendars: () => (
+    <DirectionProvider direction="rtl">
+      <div dir="rtl">
+        <div id="range" style={{ width: 300 }}>
+          <CalendarRange />
+        </div>
+        <div id="events">
+          <CalendarEvents />
+        </div>
+      </div>
+    </DirectionProvider>
   ),
   labels: () => (
     <>

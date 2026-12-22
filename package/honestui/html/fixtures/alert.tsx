@@ -1,6 +1,7 @@
 import {
   Alert,
   AlertAction,
+  AlertClose,
   AlertDescription,
   AlertDialog,
   AlertDialogBody,
@@ -8,6 +9,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogPopup,
   AlertDialogTitle,
   AlertDialogTrigger,
@@ -34,6 +36,28 @@ export default fixture({
     </Alert>
   ),
   groups: [
+    {
+      parts: { "[data-slot=alert-close] > svg": "alert-close-icon" },
+      render: () => (
+        <Alert>
+          <AlertTitle>Version 2.4 is available</AlertTitle>
+          <AlertDescription>Reload to get the latest fixes.</AlertDescription>
+          <AlertClose />
+        </Alert>
+      ),
+    },
+    {
+      axes: {
+        tone: ["neutral", "info", "success", "warning", "danger"],
+      },
+      render: ({ tone }) => (
+        <AlertDialogMedia tone={tone as never}>
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+          </svg>
+        </AlertDialogMedia>
+      ),
+    },
     {
       parts: {
         "div:has(> div > [data-slot=alert-dialog-popup])": "alert-dialog-viewport",

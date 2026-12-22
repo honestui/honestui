@@ -24,7 +24,7 @@
     { "name": "change", "detail": "{ checked: boolean, value: string }", "description": "People checked or cleared it." }
   ],
   "partAttributes": [
-    { "part": "checkbox", "name": "data-size", "type": "\"large\" | \"small\"", "default": "large", "description": "16px or 12px. Write the `<span class=\"hui-checkbox\">` yourself to set it." }
+    { "part": "checkbox", "name": "data-size", "type": "\"large\" | \"small\"", "default": "large", "description": "16px or 14px. Write the `<span class=\"hui-checkbox\">` yourself to set it." }
   ],
   "model": {"attribute": "checked", "event": "change", "detail": "checked", "initial": false},
   "parts": ["checkbox", "checkbox-indicator"],

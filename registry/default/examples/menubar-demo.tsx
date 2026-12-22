@@ -9,6 +9,7 @@ import {
   MenubarGroup,
   MenubarItem,
   MenubarLabel,
+  MenubarLinkItem,
   MenubarMenu,
   MenubarRadioGroup,
   MenubarRadioItem,
@@ -96,7 +97,7 @@ export default function MenubarDemo() {
         <MenubarTrigger>Help</MenubarTrigger>
         <MenubarContent>
           <MenubarItem>Keyboard shortcuts</MenubarItem>
-          <MenubarItem>Release notes</MenubarItem>
+          <MenubarLinkItem href="/docs/changelog">Release notes</MenubarLinkItem>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>

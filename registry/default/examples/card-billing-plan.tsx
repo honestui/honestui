@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { Button } from "@/registry/default/ui/button"
 import {
   Card,
@@ -25,7 +27,9 @@ export default function CardBillingPlan() {
         </div>
       </CardPanel>
       <CardFooter>
-        <Button className="w-full">Upgrade to Team</Button>
+        <Button className="w-full" render={<Link href="/docs/saas/billing#change-plan" />}>
+          Compare plans
+        </Button>
       </CardFooter>
     </Card>
   )

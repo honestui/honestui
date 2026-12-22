@@ -3,9 +3,11 @@
 import * as React from "react"
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
-import { ChevronRight as ChevronRightIcon } from "honestui/icons"
+import { useDirection } from "@base-ui/react/direction-provider"
+import { Check as CheckIcon, ChevronRight as ChevronRightIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
+import { MenuPortalOutlet, MenuPortalScope, usePopupAccessibility } from "@/registry/default/ui/popup-accessibility"
 import { useDensity } from "@/registry/default/ui/density"
 
 type AutocompleteMode = "auto" | "manual"
@@ -279,10 +281,40 @@ function ContextMenuSub({
 }
 type ContextMenuTriggerProps = ContextMenuPrimitive.Trigger.Props
 
-function ContextMenuTrigger({ className, ...props }: ContextMenuTriggerProps) {
+function ContextMenuTrigger({
+  className,
+  onKeyDown,
+  ...props
+}: ContextMenuTriggerProps) {
+  const direction = useDirection()
+
   return (
     <ContextMenuPrimitive.Trigger
       data-slot="context-menu-trigger"
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        if (
+          event.defaultPrevented || event.baseUIHandlerPrevented ||
+          event.altKey || event.ctrlKey || event.metaKey ||
+          !(event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey))
+        ) return
+
+        // Some platforms never send a contextmenu event for Shift+F10.
+        // Reuse the pointer path, anchored to the focused row or control.
+        const target = event.target
+        if (!(target instanceof Element) || !event.currentTarget.contains(target)) return
+        const rect = target.getBoundingClientRect()
+        const handled = !target.dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            button: 2,
+            clientX: direction === "rtl" ? rect.right : rect.left,
+            clientY: rect.bottom,
+          })
+        )
+        if (handled) event.preventDefault()
+      }}
       className={cn(
         "outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
         className
@@ -385,6 +417,137 @@ function ContextMenuItem({
     </ContextMenuPrimitive.Item>
   )
 }
+
+type ContextMenuCheckboxItemProps = ContextMenuPrimitive.CheckboxItem.Props & {
+  trailingIcon?: React.ReactNode
+  value?: string
+}
+
+function ContextMenuCheckboxItem({
+  children,
+  value,
+  trailingIcon,
+  render,
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  ...props
+}: ContextMenuCheckboxItemProps) {
+  const { autocomplete, inputValue, shouldFilter } = useContextMenuContext()
+
+  if (shouldFilter && !matchesSearch(value, children, inputValue)) {
+    return null
+  }
+
+  const item = (
+    <ContextMenuPrimitive.CheckboxItem
+      data-slot="context-menu-checkbox-item"
+      checked={checked}
+      defaultChecked={defaultChecked}
+      onCheckedChange={onCheckedChange}
+      render={render ?? <ContextMenuCell trailingIcon={trailingIcon} />}
+      {...props}
+    >
+      <ContextMenuIndicatorSlot>
+        <ContextMenuPrimitive.CheckboxItemIndicator className="inline-flex">
+          <CheckIcon />
+        </ContextMenuPrimitive.CheckboxItemIndicator>
+      </ContextMenuIndicatorSlot>
+      {children}
+    </ContextMenuPrimitive.CheckboxItem>
+  )
+
+  if (!autocomplete) return item
+
+  return (
+    <AutocompletePrimitive.Item
+      value={value ?? getTextContent(children)}
+      disabled={props.disabled}
+      render={item}
+    />
+  )
+}
+
+type ContextMenuRadioGroupProps = ContextMenuPrimitive.RadioGroup.Props
+
+function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
+  return (
+    <ContextMenuPrimitive.RadioGroup
+      data-slot="context-menu-radio-group"
+      {...props}
+    />
+  )
+}
+
+type ContextMenuRadioItemProps = ContextMenuPrimitive.RadioItem.Props & {
+  trailingIcon?: React.ReactNode
+  /** Text matched by search. Defaults to the item's own text. */
+  searchValue?: string
+}
+
+function ContextMenuRadioItem({
+  children,
+  value,
+  searchValue,
+  trailingIcon,
+  render,
+  ...props
+}: ContextMenuRadioItemProps) {
+  const { autocomplete, inputValue, shouldFilter } = useContextMenuContext()
+
+  if (shouldFilter && !matchesSearch(searchValue, children, inputValue)) {
+    return null
+  }
+
+  const item = (
+    <ContextMenuPrimitive.RadioItem
+      data-slot="context-menu-radio-item"
+      value={value}
+      render={render ?? <ContextMenuCell trailingIcon={trailingIcon} />}
+      {...props}
+    >
+      <ContextMenuIndicatorSlot>
+        <ContextMenuPrimitive.RadioItemIndicator className="inline-flex">
+          <CheckIcon />
+        </ContextMenuPrimitive.RadioItemIndicator>
+      </ContextMenuIndicatorSlot>
+      {children}
+    </ContextMenuPrimitive.RadioItem>
+  )
+
+  if (!autocomplete) return item
+
+  return (
+    <AutocompletePrimitive.Item
+      value={searchValue ?? getTextContent(children)}
+      disabled={props.disabled}
+      render={item}
+    />
+  )
+}
+
+/** Keeps labels aligned whether or not the item is checked. */
+function ContextMenuIndicatorSlot({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex size-4 shrink-0 items-center justify-center">
+      {children}
+    </span>
+  )
+}
+
+function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="context-menu-shortcut"
+      className={cn(
+        "ms-auto ps-[var(--hui-space-4)] shrink-0 whitespace-nowrap tabular-nums [unicode-bidi:plaintext] text-[var(--hui-color-foreground-base-tertiary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:0.04em] [line-height:var(--hui-line-height-small)]",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 type ContextMenuSubTriggerProps =
   ContextMenuPrimitive.SubmenuTrigger.Props & {
     inset?: boolean
@@ -396,7 +559,7 @@ type ContextMenuSubTriggerProps =
 function ContextMenuSubTrigger({
   children,
   value,
-  trailingIcon = <ChevronRightIcon />,
+  trailingIcon,
   leadingIcon,
   inset,
   ...props
@@ -412,9 +575,10 @@ function ContextMenuSubTrigger({
 
   const cell = (
     <ContextMenuCell
+      className={trailingIcon === undefined ? "rtl:[&>span:last-child>svg]:rotate-180" : undefined}
       inset={inset}
       leadingIcon={leadingIcon}
-      trailingIcon={trailingIcon}
+      trailingIcon={trailingIcon === undefined ? <ChevronRightIcon /> : trailingIcon}
     />
   )
 
@@ -544,6 +708,7 @@ function ContextMenuContent({
     parent,
   } = useContextMenuContext()
   const density = useDensity()
+  const forwardKey = useDirection() === "rtl" ? "ArrowLeft" : "ArrowRight"
   const highlightedItem = React.useRef<
     [index: number, reason: "keyboard" | "pointer" | "none"]
   >([-1, "none"])
@@ -570,9 +735,9 @@ function ContextMenuContent({
     const item = items?.[highlightedItem.current[0]]
 
     if (item && isSubmenuTrigger(item)) {
-      dispatchKeyboardEvent(item, "ArrowRight")
+      dispatchKeyboardEvent(item, forwardKey)
     }
-  }, [])
+  }, [forwardKey])
 
   const closeHighlightedSubmenu = React.useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -599,92 +764,109 @@ function ContextMenuContent({
     item.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }))
   }, [])
 
+  const portalRef = usePopupAccessibility()
   return (
-    <ContextMenuPrimitive.Portal>
-      <ContextMenuPrimitive.Positioner
-        data-slot="context-menu-positioner"
-        className="z-[var(--hui-z-index-portal)]"
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-      >
-        <ContextMenuPrimitive.Popup
-          ref={ref}
-          data-slot="context-menu-content"
-          data-density={density}
-          className={cn(
-            "box-border max-h-(--available-height) min-w-[min(12rem,var(--available-width,100vw))] max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] outline-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] focus:outline-none focus-visible:outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] will-change-[opacity]",
-            className
-          )}
-          role={autocomplete ? "dialog" : "menu"}
-          onFocus={
-            autocomplete || parent?.autocomplete
-              ? (event) => {
-                  focusInput()
-                  event.stopPropagation()
-                  highlightFirstItem()
-                  onFocus?.(event)
-                }
-              : onFocus
-          }
-          {...props}
+    <MenuPortalOutlet>
+      <ContextMenuPrimitive.Portal ref={portalRef}>
+        <ContextMenuPrimitive.Positioner
+          data-slot="context-menu-positioner"
+          className="z-[var(--hui-z-index-portal)]"
+          sideOffset={sideOffset}
+          align={align}
+          alignOffset={alignOffset}
         >
-          {autocomplete ? (
-            <AutocompletePrimitive.Root
-              inline
-              open
-              value={inputValue}
-              onValueChange={(value) => onInputValueChange(value)}
-              autoHighlight={Boolean(inputValue)}
-              mode="none"
-              loopFocus={false}
-              onItemHighlighted={(_, eventDetails) => {
-                if (
-                  highlightedItem.current[1] === "pointer" &&
-                  eventDetails.reason === "keyboard"
-                ) {
-                  closeStaleSubmenu(highlightedItem.current[0])
-                }
-
-                highlightedItem.current = [
-                  eventDetails.index,
-                  eventDetails.reason,
-                ]
-              }}
+          <MenuPortalScope>
+            <ContextMenuPrimitive.Popup
+              ref={ref}
+              data-slot="context-menu-content"
+              data-density={density}
+              className={cn(
+                "box-border max-h-(--available-height) min-w-[min(12rem,var(--available-width,100vw))] max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain scroll-py-[var(--hui-space-2)] rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] outline-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] focus:outline-none focus-visible:outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] will-change-[opacity]",
+                className
+              )}
+              role={autocomplete ? "dialog" : "menu"}
+              {...(autocomplete && {
+                "aria-label": searchLabel,
+                "aria-orientation": undefined,
+              })}
+              onFocus={
+                autocomplete || parent?.autocomplete
+                  ? (event) => {
+                      focusInput()
+                      event.stopPropagation()
+                      highlightFirstItem()
+                      onFocus?.(event)
+                    }
+                  : onFocus
+              }
+              {...props}
             >
-              <AutocompletePrimitive.Input
-                ref={inputRef}
-                data-slot="context-menu-search-input"
-                aria-label={searchLabel}
-                placeholder={searchPlaceholder}
-                className="-mx-[var(--hui-space-2)] -mt-[var(--hui-space-2)] mb-[var(--hui-space-2)] h-9 w-[calc(100%+2*var(--hui-space-2))] border-0 border-b-[0.5px] border-[var(--hui-color-border-overlay)] bg-transparent px-3.5 text-[var(--hui-color-foreground-base-primary)] shadow-none outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] placeholder:text-[var(--hui-color-foreground-base-tertiary)] focus-visible:ring-0 focus-visible:outline-none forced-colors:focus-visible:outline forced-colors:focus-visible:outline-1 forced-colors:focus-visible:outline-offset-[-2px]"
-                onPointerEnter={focusInput}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowLeft") return
-                  if (event.key === "Escape") {
-                    closeHighlightedSubmenu(event)
-                    return
-                  }
-                  if (event.key === "ArrowRight" || event.key === "Enter") {
-                    openHighlightedSubmenu()
-                  }
-                  event.stopPropagation()
-                }}
-                tabIndex={-1}
-              />
-              <AutocompletePrimitive.List
-                ref={listRef}
-                data-slot="context-menu-search-list"
-              >
-                {children}
-              </AutocompletePrimitive.List>
-            </AutocompletePrimitive.Root>
-          ) : (
-            children
-          )}
-        </ContextMenuPrimitive.Popup>
-      </ContextMenuPrimitive.Positioner>
-    </ContextMenuPrimitive.Portal>
+              {autocomplete ? (
+                <AutocompletePrimitive.Root
+                  inline
+                  open
+                  value={inputValue}
+                  onValueChange={(value, eventDetails) => {
+                    // Choosing an item must not write its name into the search
+                    // field: checkbox and radio items keep the menu open.
+                    if (eventDetails.reason === "item-press") return
+                    onInputValueChange(value)
+                  }}
+                  autoHighlight={Boolean(inputValue)}
+                  mode="none"
+                  loopFocus={false}
+                  onItemHighlighted={(_, eventDetails) => {
+                    if (
+                      highlightedItem.current[1] === "pointer" &&
+                      eventDetails.reason === "keyboard"
+                    ) {
+                      closeStaleSubmenu(highlightedItem.current[0])
+                    }
+
+                    highlightedItem.current = [
+                      eventDetails.index,
+                      eventDetails.reason,
+                    ]
+                  }}
+                >
+                  <AutocompletePrimitive.Input
+                    ref={inputRef}
+                    data-slot="context-menu-search-input"
+                    aria-label={searchLabel}
+                    aria-expanded="true"
+                    placeholder={searchPlaceholder}
+                    className="-mx-[var(--hui-space-2)] -mt-[var(--hui-space-2)] mb-[var(--hui-space-2)] h-9 w-[calc(100%+2*var(--hui-space-2))] border-0 border-b-[0.5px] border-[var(--hui-color-border-overlay)] bg-transparent px-3.5 text-[var(--hui-color-foreground-base-primary)] shadow-none outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] placeholder:text-[var(--hui-color-foreground-base-tertiary)] focus-visible:border-b-[var(--hui-color-border-accent-emphasis)] focus-visible:shadow-[inset_0_-1px_var(--hui-color-border-accent-emphasis)] focus-visible:outline-none forced-colors:focus-visible:outline forced-colors:focus-visible:outline-1 forced-colors:focus-visible:outline-offset-[-2px]"
+                    onPointerEnter={focusInput}
+                    onKeyDown={(event) => {
+                      // Search is the dialog's only tab stop. Arrows move the active option.
+                      if (event.key === "Tab") event.preventDefault()
+                      if (event.key === (forwardKey === "ArrowRight" ? "ArrowLeft" : "ArrowRight")) return
+                      if (event.key === "Escape") {
+                        closeHighlightedSubmenu(event)
+                        return
+                      }
+                      if (event.key === forwardKey || event.key === "Enter") {
+                        openHighlightedSubmenu()
+                      }
+                      event.stopPropagation()
+                    }}
+                    tabIndex={-1}
+                  />
+                  <AutocompletePrimitive.List
+                    ref={listRef}
+                    data-slot="context-menu-search-list"
+                  >
+                    {children}
+                  </AutocompletePrimitive.List>
+                </AutocompletePrimitive.Root>
+              ) : (
+                children
+              )}
+            </ContextMenuPrimitive.Popup>
+          </MenuPortalScope>
+        </ContextMenuPrimitive.Positioner>
+      </ContextMenuPrimitive.Portal>
+    </MenuPortalOutlet>
   )
 }
 function ContextMenuSubContent(props: ContextMenuContentProps) {
@@ -693,12 +875,16 @@ function ContextMenuSubContent(props: ContextMenuContentProps) {
 
 export {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuEmptyState,
   ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
+  ContextMenuShortcut,
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
@@ -708,10 +894,13 @@ export {
 export type {
   AutocompleteContextMenuRootProps,
   AutocompleteContextMenuSubProps,
+  ContextMenuCheckboxItemProps,
   ContextMenuContentProps,
   ContextMenuGroupProps,
   ContextMenuItemProps,
   ContextMenuLabelProps,
+  ContextMenuRadioGroupProps,
+  ContextMenuRadioItemProps,
   ContextMenuRootProps,
   ContextMenuSeparatorProps,
   ContextMenuSubProps,

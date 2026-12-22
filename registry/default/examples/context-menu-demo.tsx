@@ -39,7 +39,7 @@ export default function ContextMenuDemo() {
             </span>
           </span>
         </ContextMenuTrigger>
-        <ContextMenuContent>
+        <ContextMenuContent aria-label="Document actions">
           <ContextMenuGroup>
             <ContextMenuLabel>Document</ContextMenuLabel>
             <ContextMenuItem

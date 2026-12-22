@@ -12,10 +12,10 @@ export default function ColorPickerControlled() {
       <div className="flex items-center gap-[var(--hui-space-3)]">
         <span
           aria-hidden="true"
-          className="size-[var(--hui-space-7)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
+          className="size-[var(--hui-space-7)] shrink-0 forced-color-adjust-none rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
           style={{ backgroundColor: color }}
         />
-        <span className="text-[length:var(--hui-font-size-small)] text-[var(--hui-color-foreground-base-secondary)]">
+        <span dir="ltr" className="min-w-0 wrap-anywhere text-[length:var(--hui-font-size-small)] text-[var(--hui-color-foreground-base-secondary)]">
           {color}
         </span>
       </div>

@@ -126,9 +126,15 @@ The range doesn't have to be 0 to 100. Set `min` and `max`, <ForReact>and pass n
 
 ### Status colors
 
-Change the indicator color when parts of the range mean different things. Always say the status in words too.
+<ForReact>`tone`</ForReact><ForHtml>`data-tone`</ForHtml> colors the bar when parts of the range mean different things: `neutral`, `success`, `warning`, or `danger`. Always say the status in words too.
 
 <ComponentPreview name="meter-statuses" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+### Segments
+
+<ForReact>`segments` cuts the bar into equal parts.</ForReact><ForHtml>`data-segments` cuts the bar into equal parts.</ForHtml> Use a whole number of two or more for a score or a quota that people count, such as password strength or seats.
+
+<ComponentPreview name="meter-segments" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Bars in a list
 
@@ -162,7 +168,7 @@ Set `--hui-meter-color` on the ring and include the status in the label.
 
 ### Plan usage
 
-Several meters on a billing card, each with its own maximum.
+Switch between counts and percentages to compare usage across limits of different sizes.
 
 <ComponentPreview name="meter-plan-usage" />
 
@@ -280,6 +286,9 @@ People who can't see the color, or can't see the bar, miss the warning.
 | `min` | number | `0` | Start of the range. |
 | `max` | number | `100` | End of the range. |
 | `variant` | `"linear" \| "circular"` | `"linear"` | Bar or ring. Added by Honest UI. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Thickness of a bar: 4, 6, or 10 px. Added by Honest UI. |
+| `tone` | `"accent" \| "neutral" \| "success" \| "warning" \| "danger"` | `"accent"` | Color of the filled part. Added by Honest UI. |
+| `segments` | number | none | Cuts a bar into this many equal parts. Added by Honest UI. |
 | `format` | `Intl.NumberFormatOptions` | percent of range | How the value is written. |
 | `locale` | `Intl.LocalesArgument` | runtime locale | Language for `format`. |
 | `getAriaValueText` | `(formatted, value) => string` | formatted value | Text for screen readers. |

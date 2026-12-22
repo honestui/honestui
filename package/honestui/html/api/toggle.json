@@ -10,6 +10,7 @@
     { "name": "change", "detail": "{ value: boolean }", "description": "A person turned it on or off." }
   ],
   "partAttributes": [
+    { "part": "toggle", "name": "data-variant", "type": "\"default\" | \"outline\"", "default": "default", "description": "Use outline to keep the edge visible in both states." },
     { "part": "toggle", "name": "disabled", "type": "boolean", "description": "Block changes." }
   ],
   "model": { "attribute": "pressed", "event": "change", "detail": "value", "initial": false },

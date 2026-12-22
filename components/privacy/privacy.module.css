@@ -173,7 +173,7 @@ main .receipt h2 {
 }
 
 .receipt button:active:not(:disabled) {
-  scale: var(--hui-scale-pressed);
+  background: #000;
 }
 
 .receipt button:focus-visible {

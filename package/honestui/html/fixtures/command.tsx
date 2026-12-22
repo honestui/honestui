@@ -7,11 +7,13 @@ import {
   CommandDialogContent,
   CommandDialogTrigger,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandLabel,
   CommandSeparator,
+  CommandShortcut,
 } from "@/registry/default/ui/command"
 
 import { fixture, Root } from "../fixture"
@@ -44,9 +46,13 @@ export default fixture({
         <CommandSeparator />
         <CommandGroup>
           <CommandLabel>Account</CommandLabel>
-          <CommandItem>Open settings</CommandItem>
+          <CommandItem>
+            Open settings
+            <CommandShortcut>⌘,</CommandShortcut>
+          </CommandItem>
         </CommandGroup>
       </CommandContent>
+      <CommandFooter>3 commands</CommandFooter>
     </Command>
   ),
   groups: [

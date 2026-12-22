@@ -43,7 +43,7 @@ export default function TableStickyHeader() {
                   {event.time}
                 </span>
               </TableCell>
-              <TableCell className="whitespace-nowrap font-medium text-foreground">{event.person}</TableCell>
+              <TableCell className="whitespace-nowrap font-medium! text-foreground">{event.person}</TableCell>
               <TableCell>{event.action}</TableCell>
             </TableRow>
           ))}

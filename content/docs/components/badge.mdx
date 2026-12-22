@@ -73,6 +73,12 @@ Choose by meaning. `info` looks like `default`, and `error` looks like `destruct
 
 <ComponentPreview name="badge-variants" previewClassName="h-auto" />
 
+### Category colors
+
+Nine colors for tags and labels, such as teams or topics. They carry no meaning of their own, so use the variants above for a status.
+
+<ComponentPreview name="badge-colors" previewClassName="h-auto" />
+
 ### Sizes
 
 Use small in dense tables and beside other text, and large as a label above a heading.
@@ -118,6 +124,12 @@ Put the `hui-badge` class on an `<a>` to make the badge clickable.
   name="badge-with-link"
   previewClassName="h-auto min-h-[200px]"
 />
+
+### Removable
+
+<ForReact>End the badge with `BadgeClose`</ForReact><ForHtml>End the badge with a `hui-badge-close` button that holds an icon</ForHtml> for a filter or a tag people can take off. Its `aria-label` should name what it removes. After removing one, move focus to the next badge or to the control that adds them.
+
+<ComponentPreview name="badge-removable" previewClassName="h-auto min-h-[200px]" />
 
 ## Anatomy
 
@@ -186,9 +198,10 @@ A plain badge cannot be reached with the keyboard. A real link can, and it opens
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "secondary" \| "outline" \| "info" \| "success" \| "warning" \| "error" \| "destructive"` | `"default"` | Look and meaning. See [Variants](#variants). |
+| | `"purple" \| "iris" \| "sky" \| "cyan" \| "grass" \| "lime" \| "gold" \| "pink" \| "crimson"` | | [Category colors](#category-colors), with no set meaning. |
 | `appearance` | `"soft" \| "outline" \| "plain"` | `"soft"` | Keep the status color with a tinted surface, an outline, or just the text. The plain option removes the horizontal padding. |
 | `dot` | `boolean` | `false` | Draw a decorative dot in the label color. |
-| `size` | `"sm" \| "default" \| "lg"` | `"default"` | 18px, 22px, or 28px tall. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | 19px, 22px, or 28px tall. |
 | `render` | `ReactElement` or function | `span` | The element to render instead, such as a link. |
 
-`Badge` also accepts native `span` props. `badgeVariants` returns the classes for use on another element.
+`Badge` also accepts native `span` props. `BadgeClose` accepts `button` props. `badgeVariants` returns the classes for use on another element.

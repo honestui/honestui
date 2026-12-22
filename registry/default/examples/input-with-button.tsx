@@ -12,7 +12,7 @@ export default function InputWithButton() {
 
   return (
     <form
-      className="grid w-full max-w-sm gap-2"
+      className="@container/invite grid w-full max-w-sm gap-2"
       onSubmit={(event) => {
         event.preventDefault()
         const email = new FormData(event.currentTarget).get("email")
@@ -20,7 +20,7 @@ export default function InputWithButton() {
       }}
     >
       <Label htmlFor={id}>Invite a teammate</Label>
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 @[17rem]/invite:flex-row">
         <Input
           id={id}
           name="email"
@@ -28,9 +28,9 @@ export default function InputWithButton() {
           placeholder="ada@example.com"
           required
         />
-        <Button type="submit">Invite</Button>
+        <Button type="submit" className="@max-[17rem]/invite:w-full">Invite</Button>
       </div>
-      <p className="min-h-5 text-sm text-muted-foreground" role="status">
+      <p className="min-h-5 text-sm text-muted-foreground [overflow-wrap:anywhere]" role="status">
         {status}
       </p>
     </form>

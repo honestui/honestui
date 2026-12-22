@@ -14,7 +14,7 @@ const checkboxVariants = cva(
         large:
           "size-[var(--hui-space-5)] min-h-[var(--hui-space-5)] min-w-[var(--hui-space-5)]",
         small:
-          "size-3.5 min-h-3.5 min-w-3.5 rounded-[min(var(--hui-radius-1),4px)]",
+          "size-3.5 min-h-3.5 min-w-3.5 after:-inset-[5px] rounded-[min(var(--hui-radius-1),4px)]",
       },
     },
     defaultVariants: {

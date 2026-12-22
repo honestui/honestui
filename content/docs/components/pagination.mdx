@@ -106,7 +106,7 @@ For client-side routing, pass your framework's link through `render`:
 
 - The links are plain HTML and CSS. Write them in your template. They work without a script.
 - Set `aria-current="page"` on the link for the current page. It also sets the style.
-- The icons are yours to add, with `hui-pagination-previous-icon` and `hui-pagination-next-icon`. Put the text in a `hui-pagination-link-label`, which is hidden on small screens.
+- The icons are yours to add, with `hui-pagination-previous-icon` and `hui-pagination-next-icon`. Put the text in a `hui-pagination-link-label`, which is hidden in narrow containers.
 - A framework's own link component works too. Put the classes on it.
 
 </ForHtml>
@@ -133,6 +133,12 @@ For a handful of pages.
 
 <ComponentPreview name="pagination-compact" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
+### First and last page
+
+For long lists that people read from both ends. <ForReact>`PaginationFirst` and `PaginationLast` are icon links</ForReact><ForHtml>`hui-pagination-first` and `hui-pagination-last` are icon links</ForHtml> with their own names for screen readers.
+
+<ComponentPreview name="pagination-full" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
 ### Previous and next only
 
 For reading in order, such as a changelog. Each end leaves out the link that leads nowhere.
@@ -145,10 +151,12 @@ For reading in order, such as a changelog. Each end leaves out the link that lea
   <AnatomyItem name="Pagination" description="The nav landmark">
     <AnatomyItem name="PaginationContent" description="The list">
       <AnatomyItem name="PaginationItem" description="One list item, around each part below">
-        <AnatomyItem name="PaginationPrevious" description="Link to the page before. Icon only on small screens" />
+        <AnatomyItem name="PaginationFirst" description="Optional. Link to the first page. Icon only" />
+        <AnatomyItem name="PaginationPrevious" description="Link to the page before. Icon only in narrow containers" />
         <AnatomyItem name="PaginationLink" description="Link to one page" />
         <AnatomyItem name="PaginationEllipsis" description="Dots for skipped pages" />
-        <AnatomyItem name="PaginationNext" description="Link to the page after. Icon only on small screens" />
+        <AnatomyItem name="PaginationNext" description="Link to the page after. Icon only in narrow containers" />
+        <AnatomyItem name="PaginationLast" description="Optional. Link to the last page. Icon only" />
       </AnatomyItem>
     </AnatomyItem>
   </AnatomyItem>
@@ -175,7 +183,7 @@ You must:
 
 - Name the `nav` with `aria-label`, such as "Pagination", or "Invoices" when a page has more than one.
 - Set `aria-current="page"` on the current link.
-- Name Previous and Next with `aria-label`, such as "Go to previous page". Their text is hidden on small screens.
+- Name Previous and Next with `aria-label`, such as "Go to previous page". Their text is hidden in narrow containers.
 - Put a `hui-pagination-ellipsis-label` with "More pages" inside the dots, and `aria-hidden="true"` on the icons.
 - Turn a link off by leaving out its `href` and setting `aria-disabled="true"`.
 
@@ -236,7 +244,7 @@ Screen readers hear a row of numbers and not which one is current.
 
 `Pagination`, `PaginationContent`, `PaginationItem`, and `PaginationEllipsis` accept the props of the `nav`, `ul`, `li`, and `span` they render.
 
-`PaginationLink`, `PaginationPrevious`, and `PaginationNext` accept link props plus:
+`PaginationLink`, `PaginationFirst`, `PaginationPrevious`, `PaginationNext`, and `PaginationLast` accept link props plus:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

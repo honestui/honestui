@@ -64,7 +64,7 @@ export default function PaginationResults() {
         <p className="m-0 ps-1 text-xs text-muted-foreground tabular-nums" aria-live="polite">
           Showing {first + 1} to {first + rows.length} of {invoices.length}
         </p>
-        <Pagination aria-label="Invoices" className="mx-0 w-auto">
+        <Pagination aria-label="Invoices" className="mx-0 max-w-52">
           <PaginationContent>
             <PaginationItem>
               {page === 1 ? (

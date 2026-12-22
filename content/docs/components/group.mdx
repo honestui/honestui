@@ -109,6 +109,12 @@ Each button has its own `aria-label`. One item can be disabled without affecting
 
 <ComponentPreview name="group-toolbar-actions" previewClassName="min-h-56 sm:min-h-56" />
 
+### Vertical
+
+<ForReact>Set `orientation="vertical"` on the group and `orientation="horizontal"` on each separator.</ForReact><ForHtml>Set `data-orientation="vertical"` on the group and `data-orientation="horizontal"` on each separator.</ForHtml> It suits zoom controls over a map or a canvas.
+
+<ComponentPreview name="group-vertical" previewClassName="min-h-56 sm:min-h-56" />
+
 ### Sizes
 
 The group takes the height of its controls. Give them all the same size.
@@ -209,5 +215,7 @@ Plain buttons cannot show or announce which one is active.
 | Part | Prop | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `Group` | `aria-label` | `string` | – | Name read by screen readers. Also accepts `div` props. |
+| `Group` | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Row or column. |
 | `GroupItem` | `render` | `ReactElement` or function | A `div` | The control to show. |
 | `GroupSeparator` | `className` | `string` | – | Classes for the line. |
+| `GroupSeparator` | `orientation` | `"horizontal" \| "vertical"` | `"vertical"` | Direction of the line. Use `"horizontal"` in a vertical group. |

@@ -42,6 +42,8 @@ npm install @base-ui/react
 
 <ComponentSource name="context-menu" title="components/ui/context-menu.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -75,7 +77,7 @@ export function DocumentSurface({
       <ContextMenuTrigger tabIndex={0} className="rounded-md border p-8">
         Launch plan. Right-click or press Shift+F10 for actions.
       </ContextMenuTrigger>
-      <ContextMenuContent>
+      <ContextMenuContent aria-label="Launch plan actions">
         <ContextMenuItem onClick={onRename}>Rename</ContextMenuItem>
         <ContextMenuItem onClick={onDuplicate}>Duplicate</ContextMenuItem>
         <ContextMenuSeparator />
@@ -110,6 +112,12 @@ Each row has its own context menu, and the **More** button opens the same action
 
 <ComponentPreview name="context-menu-file-rows" />
 
+### Settings in the menu
+
+<ForReact>`ContextMenuCheckboxItem` turns a setting on or off, and `ContextMenuRadioGroup` allows one choice. Store the settings outside the popup so they survive closing and reopening the menu.</ForReact><ForHtml>`hui-context-menu-checkbox-item` turns a setting on or off, and `hui-context-menu-radio-group` allows one choice.</ForHtml> The menu stays open for both. <ForReact>`ContextMenuShortcut`</ForReact><ForHtml>`hui-context-menu-shortcut`</ForHtml> prints a keyboard hint at the end of a row.
+
+<ComponentPreview name="context-menu-view-options" />
+
 ### Searchable
 
 <ForReact>
@@ -134,6 +142,11 @@ Add a `hui-context-menu-search-input` when the list is long enough to search, an
     <AnatomyItem name="ContextMenuContent" description="The floating menu">
       <AnatomyItem name="ContextMenuGroup" description="Related items, with a label" />
       <AnatomyItem name="ContextMenuItem" description="One action" />
+      <AnatomyItem name="ContextMenuCheckboxItem" description="A setting that is on or off" />
+      <AnatomyItem name="ContextMenuRadioGroup" description="A set where one option is chosen">
+        <AnatomyItem name="ContextMenuRadioItem" description="One option" />
+      </AnatomyItem>
+      <AnatomyItem name="ContextMenuShortcut" description="A printed keyboard hint, inside an item" />
       <AnatomyItem name="ContextMenuSeparator" description="A line between groups" />
       <AnatomyItem name="ContextMenuSub" html="<hui-menu-submenu>" description="A nested menu">
         <AnatomyItem name="ContextMenuSubTrigger" description="The item that opens it" />
@@ -170,6 +183,7 @@ You need to:
 
 - Make sure the trigger, or something in it, can take focus. Without that, the menu cannot be opened from the keyboard.
 - Mention the menu in visible text, or offer the same actions from a button.
+- Name the menu with `aria-label` on <ForReact>`ContextMenuContent`</ForReact><ForHtml>`.hui-context-menu-content`</ForHtml>. In a list, include the row name so people can tell which item the actions affect.
 
 <ForReact>
 
@@ -191,6 +205,7 @@ You need to:
 | Letters | Jump to a matching item, or search in a searchable menu |
 | <kbd>Enter</kbd> or <kbd>Space</kbd> | Choose the highlighted item |
 | <kbd>ArrowRight</kbd> / <kbd>ArrowLeft</kbd> | Open or close a nested menu |
+| <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd> while searching | <ForReact>Keep focus in the search field. Use the arrows to move between commands</ForReact><ForHtml>Close the menu and move focus out</ForHtml> |
 | <kbd>Escape</kbd> | Close the menu |
 
 ## Don't do this
@@ -306,4 +321,17 @@ The last four need `autocomplete`.
 | `disabled` | `boolean` | `false` | Make the item unavailable. |
 | `closeOnClick` | `boolean` | `true` | Close the menu when chosen. `ContextMenuItem` only. |
 
-`ContextMenuTrigger`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuSeparator`, and `ContextMenuEmptyState` add no props of their own.
+### ContextMenuCheckboxItem and ContextMenuRadioItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` / `defaultChecked` | `boolean` | `false` | Whether the setting is on. `ContextMenuCheckboxItem` only. |
+| `onCheckedChange` | `(checked, details) => void` | – | Called when it changes. `ContextMenuCheckboxItem` only. |
+| `value` | any value | Required | The choice this option stands for. `ContextMenuRadioItem` only. On a checkbox item, `value` is the text the search matches. |
+| `searchValue` | `string` | The visible text | What the search matches on `ContextMenuRadioItem`. |
+| `trailingIcon` | `ReactNode` | – | Icon after the label. |
+| `closeOnClick` | `boolean` | `false` | Close the menu when chosen. |
+
+`ContextMenuRadioGroup` takes `value`, `defaultValue`, and `onValueChange`.
+
+`ContextMenuTrigger`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuSeparator`, `ContextMenuShortcut`, and `ContextMenuEmptyState` add no props of their own.

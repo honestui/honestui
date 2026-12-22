@@ -11,7 +11,7 @@ const zones = [
       { value: "America/Los_Angeles", label: "Pacific Time (Los Angeles)" },
       { value: "America/Denver", label: "Mountain Time (Denver)" },
       { value: "America/Chicago", label: "Central Time (Chicago)" },
-      { value: "America/New_York", label: "Eastern Time (New York)" },
+      { value: "America/New_York", label: "Eastern (New York)" },
       { value: "America/Sao_Paulo", label: "Brasília Time (São Paulo)" },
     ],
   },

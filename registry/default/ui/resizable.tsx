@@ -18,7 +18,10 @@ type PanelConstraints = {
   collapsedSize: number
 }
 
-type PanelEntry = PanelConstraints & { element: HTMLElement }
+type PanelEntry = PanelConstraints & {
+  element: HTMLElement
+  expandedSize: React.RefObject<number | undefined>
+}
 
 type ResizableContextValue = {
   orientation: ResizableOrientation
@@ -59,17 +62,35 @@ function constrain(size: number, constraints: PanelConstraints) {
   return Math.min(constraints.maxSize, Math.max(constraints.minSize, size))
 }
 
-function readStoredLayout(key: string | undefined, count: number) {
+function restoreSize(panel: PanelConstraints, previous: number | undefined, count: number) {
+  const size = previous ?? panel.defaultSize ?? panel.minSize
+  return Math.max(panel.minSize, size > panel.collapsedSize ? size : 100 / count)
+}
+
+// A pane can collapse only when its neighbor can absorb the space.
+function minimumInPair(panel: PanelConstraints, neighbor: PanelConstraints, total: number) {
+  const remaining = total - neighbor.maxSize
+  if (panel.collapsible && remaining <= panel.collapsedSize) return panel.collapsedSize
+  return Math.max(panel.minSize, remaining)
+}
+
+function readStoredLayout(key: string | undefined, panels: (PanelEntry | undefined)[]) {
   if (!key) return null
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(STORAGE_PREFIX + key) ?? "null")
     if (
       Array.isArray(parsed) &&
-      parsed.length === count &&
+      parsed.length === panels.length &&
       parsed.every((value) => typeof value === "number" && Number.isFinite(value) && value >= 0) &&
       parsed.some((value) => value > 0)
     ) {
-      return parsed as number[]
+      const total = parsed.reduce((sum, value) => sum + value, 0)
+      // A previous set of panels may have shared the same key and count.
+      if (parsed.every((value, index) => {
+        const panel = panels[index]
+        const size = (value / total) * 100
+        return panel && Math.abs(constrain(size, panel) - size) < 0.01
+      })) return parsed as number[]
     }
   } catch {
     // Storage can be unavailable or hold stale data; fall back to defaults.
@@ -146,7 +167,7 @@ function ResizablePanelGroup({
   // defaults that adds up to 100 lays out without a shift on hydration.
   React.useEffect(() => {
     if (order.length === 0) return
-    const stored = readStoredLayout(autoSaveId, order.length)
+    const stored = readStoredLayout(autoSaveId, order.map((id) => panels.current.get(id)))
     let layout: number[]
     if (stored) {
       layout = stored
@@ -171,7 +192,7 @@ function ResizablePanelGroup({
       const afterId = order[beforeIndex + 1]
       const before = beforeId ? panels.current.get(beforeId) : undefined
       const after = afterId ? panels.current.get(afterId) : undefined
-      if (!before || !after) return
+      if (!before || !after || !Number.isFinite(nextBeforeSize)) return
       const total = (base[beforeId] ?? 0) + (base[afterId] ?? 0)
       let beforeSize = constrain(nextBeforeSize, before)
       let afterSize = constrain(total - beforeSize, after)
@@ -295,7 +316,7 @@ function ResizablePanel({
   style,
   ...props
 }: ResizablePanelProps) {
-  const { register, update, sizes, resizePanel } = useResizableGroup()
+  const { register, update, sizes, resizePanel, order } = useResizableGroup()
   const generatedId = React.useId()
   const id = idProp ?? generatedId
   const [element, setElement] = React.useState<HTMLDivElement | null>(null)
@@ -310,13 +331,13 @@ function ResizablePanel({
 
   React.useEffect(() => {
     if (!element) return
-    return register(id, { ...constraints, element })
+    return register(id, { ...constraints, element, expandedSize })
     // Constraint changes are synced below without remounting the panel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [element, id, register])
 
   React.useEffect(() => {
-    if (element) update(id, { ...constraints, element })
+    if (element) update(id, { ...constraints, element, expandedSize })
   }, [constraints, element, id, update])
 
   // Remember the last open size so expand() returns to it.
@@ -335,7 +356,8 @@ function ResizablePanel({
     if (previousSize.current !== undefined && previousSize.current !== size) {
       callbacks.current.onResize?.(round(size))
     }
-    if (previousSize.current !== undefined && previousCollapsed.current !== collapsed) {
+    // A saved layout can start collapsed, before the first resize.
+    if (previousCollapsed.current !== collapsed) {
       if (collapsed) callbacks.current.onCollapse?.()
       else callbacks.current.onExpand?.()
     }
@@ -352,11 +374,11 @@ function ResizablePanel({
         if (collapsible) resizePanel(id, collapsedSize)
       },
       expand: () => {
-        if (collapsed) resizePanel(id, Math.max(minSize, expandedSize.current ?? minSize))
+        if (collapsed) resizePanel(id, restoreSize(constraints, expandedSize.current, order.length))
       },
       isCollapsed: () => collapsed,
     }),
-    [size, defaultSize, resizePanel, id, collapsible, collapsedSize, collapsed, minSize]
+    [size, defaultSize, resizePanel, id, collapsible, collapsedSize, collapsed, constraints, order.length]
   )
 
   // Before the group measures, the panel uses its defaultSize directly.
@@ -368,7 +390,7 @@ function ResizablePanel({
       id={id}
       data-slot="resizable-panel"
       data-collapsed={collapsed ? "" : undefined}
-      inert={size === 0 || undefined}
+      inert={grow === 0 || undefined}
       className={cn("min-h-0 min-w-0 overflow-hidden", className)}
       style={{ flexGrow: grow, flexShrink: 1, flexBasis: 0, ...style }}
       {...props}
@@ -391,10 +413,11 @@ function ResizableHandle({
   className,
   onKeyDown,
   onPointerDown,
+  onDoubleClick,
   "aria-label": ariaLabel,
   ...props
 }: ResizableHandleProps) {
-  const { orientation, order, sizes, panels, resizePair, resizePanel, setDragging } =
+  const { orientation, order, sizes, panels, resizePair, setDragging } =
     useResizableGroup()
   const [element, setElement] = React.useState<HTMLDivElement | null>(null)
   const [dragging, setDraggingState] = React.useState(false)
@@ -414,6 +437,12 @@ function ResizableHandle({
   const before = beforeId ? panels.current.get(beforeId) : undefined
   const after = afterId ? panels.current.get(afterId) : undefined
   const beforeSize = beforeId ? sizes[beforeId] : undefined
+  const afterSize = afterId ? sizes[afterId] : undefined
+  const total = (beforeSize ?? 0) + (afterSize ?? 0)
+  // Neighbors share a fixed amount of space. A pane with a 26% minimum
+  // leaves at most 74% for the other pane, even if its own maximum is 100%.
+  const min = before && after ? minimumInPair(before, after, total) : undefined
+  const max = before && after ? total - minimumInPair(after, before, total) : undefined
 
   const isRtl = () =>
     horizontal && element !== null && getComputedStyle(element).direction === "rtl"
@@ -428,18 +457,16 @@ function ResizableHandle({
     let target: number | undefined
     if (event.key === decreaseKey) target = beforeSize - step
     else if (event.key === increaseKey) target = beforeSize + step
-    else if (event.key === "Home") target = before.collapsible ? before.collapsedSize : before.minSize
-    else if (event.key === "End") target = before.maxSize
+    else if (event.key === "Home") target = min
+    else if (event.key === "End") target = max
     else if (event.key === "Enter") {
       const panel = before.collapsible ? before : after.collapsible ? after : undefined
-      const panelId = panel === before ? beforeId : afterId
-      if (panel && panelId) {
-        const current = sizes[panelId] ?? 0
-        const isCollapsed = current <= panel.collapsedSize + 0.01
-        resizePanel(panelId, isCollapsed ? Math.max(panel.minSize, panel.defaultSize ?? panel.minSize) : panel.collapsedSize)
-        event.preventDefault()
-      }
-      return
+      if (!panel) return
+      const current = panel === before ? beforeSize : (afterSize ?? 0)
+      const next = current <= panel.collapsedSize + 0.01
+        ? restoreSize(panel, panel.expandedSize.current, order.length)
+        : panel.collapsedSize
+      target = panel === before ? next : total - next
     }
     if (target === undefined) return
     event.preventDefault()
@@ -448,7 +475,23 @@ function ResizableHandle({
       target = before.collapsedSize
     } else if (before.collapsible && event.key === increaseKey && beforeSize < before.minSize) {
       target = before.minSize
+    } else if (after.collapsible && event.key === increaseKey && (afterSize ?? 0) <= after.minSize + 0.01) {
+      target = total - after.collapsedSize
+    } else if (after.collapsible && event.key === decreaseKey && (afterSize ?? 0) < after.minSize) {
+      target = total - after.minSize
     }
+    resizePair(beforeIndex, target)
+  }
+
+  // Double-clicking puts the two panels back to their starting sizes.
+  const handleDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    onDoubleClick?.(event)
+    if (event.defaultPrevented || disabled || !before || !after || !afterId || beforeSize === undefined) return
+    const pair = beforeSize + (sizes[afterId] ?? 0)
+    const initial = (before.defaultSize ?? 0) + (after.defaultSize ?? 0)
+    const target = before.defaultSize !== undefined && after.defaultSize !== undefined && initial > 0
+      ? pair * (before.defaultSize / initial)
+      : before.defaultSize ?? pair - (after.defaultSize ?? pair / 2)
     resizePair(beforeIndex, target)
   }
 
@@ -523,8 +566,8 @@ function ResizableHandle({
       aria-orientation={horizontal ? "vertical" : "horizontal"}
       aria-controls={beforeId}
       aria-valuenow={beforeSize === undefined ? undefined : Math.round(beforeSize)}
-      aria-valuemin={before ? Math.round(before.collapsible ? before.collapsedSize : before.minSize) : undefined}
-      aria-valuemax={before ? Math.round(before.maxSize) : undefined}
+      aria-valuemin={min === undefined ? undefined : Math.round(min)}
+      aria-valuemax={max === undefined ? undefined : Math.round(max)}
       aria-label={ariaLabel ?? "Resize panels"}
       aria-disabled={disabled || undefined}
       data-slot="resizable-handle"
@@ -533,6 +576,7 @@ function ResizableHandle({
       data-disabled={disabled ? "" : undefined}
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
+      onDoubleClick={handleDoubleClick}
       className={cn(
         // The visible divider is a hairline; an invisible ::after widens the
         // pointer target to 12px (24px for touch) without moving the layout.

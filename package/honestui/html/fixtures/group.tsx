@@ -8,10 +8,13 @@ export default fixture({
     "[data-slot=group] > [data-slot=separator]": "group-separator",
     "[data-slot=group] > :not([data-slot])": "group-item",
   },
-  render: () => (
-    <Group aria-label="Text alignment">
+  axes: {
+    orientation: { values: ["horizontal", "vertical"], on: "group" },
+  },
+  render: ({ orientation }) => (
+    <Group aria-label="Text alignment" orientation={orientation as never}>
       <GroupItem>Left</GroupItem>
-      <GroupSeparator />
+      <GroupSeparator orientation={orientation === "vertical" ? "horizontal" : "vertical"} />
       <GroupItem>Right</GroupItem>
     </Group>
   ),

@@ -1895,7 +1895,11 @@
 .pressMe {
   height: 52px;
   cursor: pointer;
-  transition: scale var(--hui-duration-press) var(--hui-ease-out);
+}
+
+.pressMe:is(:active, [data-key-pressed]),
+.hoverMe:is(:active, [data-key-pressed]) {
+  filter: brightness(0.85);
 }
 
 .hoverMe {
@@ -1909,8 +1913,18 @@
   color: #fff;
 }
 
-.hoverMe:active {
-  transform: scale(0.96);
+@media (prefers-reduced-motion: no-preference) {
+  .pressMe {
+    transition: scale var(--hui-duration-press) var(--hui-ease-out);
+  }
+
+  .pressMe:is(:active, [data-key-pressed]) {
+    scale: var(--press-scale);
+  }
+
+  .hoverMe:is(:active, [data-key-pressed]) {
+    transform: scale(0.96);
+  }
 }
 
 .pressMe:focus-visible,

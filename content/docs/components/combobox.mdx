@@ -46,6 +46,8 @@ npm install @base-ui/react
 
 <ComponentSource name="combobox" title="components/ui/combobox.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -119,6 +121,12 @@ export function AssigneeField() {
 Set `multiple`<ForReact> and wrap the input in `ComboboxChips`</ForReact><ForHtml>. When you write the field yourself, put the input in a `hui-combobox-chips`</ForHtml>. Each choice becomes a chip that people can remove without opening the list.
 
 <ComponentPreview name="combobox-multiple" />
+
+### Search inside the popup
+
+Keep the selected project visible in a compact button. <ForReact>Put `ComboboxValue` in `ComboboxTrigger` and `ComboboxInput` in the popup. Use `startAddon` for a search icon.</ForReact><ForHtml>Put a `hui-combobox-value` span inside the trigger button and move the search field into the popup. Focus returns to the button when the popup closes.</ForHtml>
+
+<ComponentPreview name="combobox-picker" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Grouped options
 
@@ -324,12 +332,14 @@ Every part also accepts the props of the matching [Base UI Combobox](https://bas
 | `showClear` | `boolean` | `false` | Show the clear button when there is a value. Ignored in multiple mode. |
 | `triggerProps` | `ComboboxTrigger` props | – | Props for the open button, such as a translated `aria-label`. |
 | `clearProps` | `ComboboxClear` props | – | Props for the clear button. |
+| `startAddon` | `ReactNode` | – | Icon or short text at the start of the field. |
 
 ### Other parts
 
 | Part | Prop | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `ComboboxPopup` | `sideOffset` | `number` | `6` | Gap between the field and the popup, in pixels. |
+| `ComboboxPopup` | `side`, `align` | As in [Popover](/docs/components/popover#api-reference) | `"bottom"`, `"start"` | Where the popup opens. |
+| `ComboboxPopup` | `sideOffset`, `alignOffset` | `number` | `6`, `0` | Gap from the field and shift along its edge, in pixels. |
 | `ComboboxItem` | `value` | `Item` | – | The item this option selects. |
 | `ComboboxItem` | `disabled` | `boolean` | `false` | Make the option unavailable. |
 | `ComboboxChip` | `removeLabel` | `string` | `"Remove"` | The word read before the chip's label. |

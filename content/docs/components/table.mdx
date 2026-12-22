@@ -96,7 +96,7 @@ import {
 
 ### Linked rows
 
-The invoice number is the link. Amounts line up at the end of the row, and the status is a [Badge](/docs/components/badge).
+Select an invoice number to download its sample CSV. Amounts line up at the end of the row, and the status is a [Badge](/docs/components/badge). When space is tight, the due date moves below the invoice number.
 
 <ComponentPreview name="table-invoice-list" />
 
@@ -105,6 +105,12 @@ The invoice number is the link. Amounts line up at the end of the row, and the s
 A menu at the end of each row holds its actions. Each button names its row for screen readers.
 
 <ComponentPreview name="table-user-roles" />
+
+### Sorting
+
+<ForReact>Pass `sort` and `onSort` to a `TableHead` to turn it into a sort button. It shows the direction and tells screen readers about it.</ForReact><ForHtml>Put a `hui-table-sort` button inside each sortable heading. Keep `aria-sort` on the active column header and update it when the direction changes.</ForHtml> Sort the rows in your event handler.
+
+<ComponentPreview name="table-sortable" />
 
 ### Selecting rows
 
@@ -128,6 +134,12 @@ Set `max-height` on `hui-table-container` to keep the header in view while the r
 
 <ComponentPreview name="table-sticky-header" />
 
+### Fixed column and stripes
+
+<ForReact>`pinned="start"`</ForReact><ForHtml>`data-pinned="start"`</ForHtml> on a header and its cells keeps that column in view while the rest scrolls sideways. <ForReact>`striped`</ForReact><ForHtml>`data-striped`</ForHtml> on the table tints every other row, which helps when a row is wide.
+
+<ComponentPreview name="table-pinned-column" />
+
 ### In a frame
 
 A [Frame](/docs/components/frame) sets the table apart from the page. The footer holds the total.
@@ -136,7 +148,7 @@ A [Frame](/docs/components/frame) sets the table apart from the page. The footer
 
 ### No results
 
-Keep the headers and put the message in one cell that spans every column. For loading, see the [skeleton table](/docs/components/skeleton#table).
+Keep the headers and put the message in one cell that spans every column. If a filter hides every row, offer a way to clear it. For loading, see the [skeleton table](/docs/components/skeleton#table).
 
 <ComponentPreview name="table-empty" />
 
@@ -251,12 +263,12 @@ Each part accepts the props of the element it renders. `Table` also accepts `con
 
 | Part | Renders | Notes |
 | --- | --- | --- |
-| `Table` | `table` | Wrapped in a `div` that scrolls sideways. `className` goes to the `table`, `containerClassName` to the `div` |
+| `Table` | `table` | Wrapped in a `div` that scrolls sideways. `className` goes to the `table`, `containerClassName` to the `div`. `striped` tints every other body row |
 | `TableHeader` | `thead` | Sticks to the top of the wrapper, or of the page when the wrapper does not scroll |
 | `TableBody` | `tbody` | Rows highlight on hover |
 | `TableFooter` | `tfoot` | Medium weight, with a line above |
 | `TableRow` | `tr` | `data-state="selected"` adds the selected background |
-| `TableHead` | `th` | Set `scope` yourself |
-| `TableCell` | `td` | Text wraps by default |
+| `TableHead` | `th` | Set `scope` yourself. `onSort(direction)` adds a sort button, `sort` is `"asc"`, `"desc"`, or `false`, and `pinned` is `"start"` or `"end"` |
+| `TableCell` | `td` | Text wraps by default. `pinned` is `"start"` or `"end"` |
 | `TableSectionHeader` | `tr` | Tinted row for a group name |
 | `TableCaption` | `caption` | Below the table |

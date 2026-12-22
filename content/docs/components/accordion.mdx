@@ -110,6 +110,12 @@ Two attributes decide how many sections can be open:
 
 ## Examples
 
+### Boxed and separate
+
+Default draws lines between sections. <ForReact>`variant="contained"` puts them in one box, and `variant="separated"` makes each one a card. `indicator="plus"` on a trigger swaps the arrow for a plus.</ForReact><ForHtml>`data-variant="contained"` on `hui-accordion` puts them in one box, and `separated` makes each one a card. To use a plus instead of the arrow, put your own icon in the trigger.</ForHtml>
+
+<ComponentPreview name="accordion-variants" />
+
 ### One section always open
 
 With <ForReact>`type="single"`</ForReact><ForHtml>`collapsible="false"`</ForHtml>, opening a section closes the previous one, and the open section cannot be closed on its own. Use it when an empty list would look broken.
@@ -263,5 +269,6 @@ Some people never open the section. Put errors, required fields, and legal terms
 | `disabled` | `boolean` | `false` | Locks every section. |
 | `hiddenUntilFound` | `boolean` | `false` | Lets the browser's find-in-page search closed sections and open a match. |
 | `keepMounted` | `boolean` | `false` | Keeps closed content in the page. |
+| `variant` | `"default" \| "contained" \| "separated"` | `"default"` | Lines between sections, one box, or separate cards. |
 
-`AccordionItem` takes `value` and `disabled`. Every part also accepts the matching [Base UI Accordion](https://base-ui.com/react/components/accordion#api-reference) props. `className` on `AccordionPanel` styles the inner content wrapper.
+`AccordionItem` takes `value` and `disabled`. `AccordionTrigger` takes `indicator`, which is `"chevron"`, `"plus"`, or `"none"`. An icon before the text lines up with it. Every part also accepts the matching [Base UI Accordion](https://base-ui.com/react/components/accordion#api-reference) props. `className` on `AccordionPanel` styles the inner content wrapper.

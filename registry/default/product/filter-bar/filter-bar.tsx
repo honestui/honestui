@@ -440,10 +440,7 @@ function FilterBarDefaultSurface({
           }
         >
           <SheetTrigger render={triggerElement} />
-          <SheetPopup
-            side="bottom"
-            className="flex max-h-[85svh]! w-full! max-w-none! flex-col p-0!"
-          >
+          <SheetPopup side="bottom" className="max-h-[85svh]">
             <FilterBarPanelBody variant="sheet" />
           </SheetPopup>
           {chipsRow}

@@ -5,6 +5,7 @@ import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomple
 import { ChevronsUpDown as ChevronsUpDownIcon, X as XIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
+import { usePopupAccessibility } from "@/registry/default/ui/popup-accessibility"
 import { Input } from "@/registry/default/ui/input"
 import { ScrollArea } from "@/registry/default/ui/scroll-area"
 import { useDensity } from "@/registry/default/ui/density"
@@ -33,6 +34,7 @@ function AutocompleteInput({
   showClear = false,
   triggerProps,
   clearProps,
+  startAddon,
   size,
   ...props
 }: Omit<AutocompletePrimitive.Input.Props, "size"> & {
@@ -42,18 +44,36 @@ function AutocompleteInput({
   triggerProps?: AutocompletePrimitive.Trigger.Props
   /** Props for the built-in clear button, e.g. a translated `aria-label`. */
   clearProps?: AutocompletePrimitive.Clear.Props
+  /** Icon or short text at the start of the field, such as a search icon. */
+  startAddon?: React.ReactNode
   size?: "sm" | "default" | "lg" | number
 }) {
   const sizeValue = (size ?? "default") as "sm" | "default" | "lg" | number
 
   return (
     <div className="group/autocomplete-field relative w-full">
+      {startAddon != null && (
+        <span
+          aria-hidden="true"
+          data-slot="autocomplete-start-addon"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 z-1 flex items-center text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+            sizeValue === "sm" ? "start-2.5" : "start-3"
+          )}
+        >
+          {startAddon}
+        </span>
+      )}
       <AutocompletePrimitive.Input
         data-slot="autocomplete-input"
         className={cn(
           sizeValue === "sm"
             ? "has-[+[data-slot=autocomplete-trigger],+[data-slot=autocomplete-clear]]:*:data-[slot=autocomplete-input]:pe-6.5"
             : "has-[+[data-slot=autocomplete-trigger],+[data-slot=autocomplete-clear]]:*:data-[slot=autocomplete-input]:pe-7",
+          startAddon != null &&
+            (sizeValue === "sm"
+              ? "*:data-[slot=autocomplete-input]:ps-8"
+              : "*:data-[slot=autocomplete-input]:ps-9"),
           className
         )}
         render={
@@ -100,19 +120,28 @@ function AutocompleteInput({
 function AutocompletePopup({
   className,
   children,
+  side,
   sideOffset = 6,
+  align,
+  alignOffset,
   ...props
-}: AutocompletePrimitive.Popup.Props & {
-  sideOffset?: number
-}) {
+}: AutocompletePrimitive.Popup.Props &
+  Pick<
+    AutocompletePrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  >) {
   const density = useDensity()
 
+  const portalRef = usePopupAccessibility(true)
   return (
-    <AutocompletePrimitive.Portal>
+    <AutocompletePrimitive.Portal ref={portalRef}>
       <AutocompletePrimitive.Positioner
         data-slot="autocomplete-positioner"
         className="z-[var(--hui-z-index-portal)] select-none"
+        side={side}
         sideOffset={sideOffset}
+        align={align}
+        alignOffset={alignOffset}
       >
         <span className="relative flex max-h-full origin-(--transform-origin) overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] has-data-starting-style:opacity-0 has-data-ending-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:has-data-starting-style:scale-[0.97] motion-safe:has-data-ending-style:scale-[0.97]">
           <AutocompletePrimitive.Popup
@@ -159,6 +188,7 @@ function AutocompleteSeparator({
     <AutocompletePrimitive.Separator
       className={cn("my-[var(--hui-space-2)] h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] [margin-inline:calc(var(--hui-space-2)*-1)] last:hidden", className)}
       data-slot="autocomplete-separator"
+      aria-hidden="true"
       {...props}
     />
   )
@@ -233,11 +263,11 @@ function AutocompleteList({
   ...props
 }: AutocompletePrimitive.List.Props) {
   return (
-    <ScrollArea className="flex-1">
+    <ScrollArea fade className="flex-1 scroll-py-2 [--scroll-fade:0.5rem]">
       <AutocompletePrimitive.List
         data-slot="autocomplete-list"
         className={cn(
-          "not-empty:scroll-py-1 not-empty:px-1 not-empty:py-1 in-data-has-overflow-y:pe-3",
+          "not-empty:p-1 in-data-has-overflow-y:pe-3",
           className
         )}
         {...props}

@@ -26,7 +26,8 @@
   ],
   "model": { "attribute": "open", "event": "toggle", "detail": "open" },
   "partAttributes": [
-    { "part": "sheet-popup", "name": "autofocus", "type": "boolean", "description": "On any control, or on an element with `tabindex=\"-1\"`, inside it: focus starts here instead of on the first control." }
+    { "part": "sheet-popup", "name": "autofocus", "type": "boolean", "description": "On any control, or on an element with `tabindex=\"-1\"`, inside it: focus starts here instead of on the first control." },
+    { "part": "sheet-popup", "name": "data-size", "type": "\"sm\" | \"default\" | \"lg\" | \"xl\" | \"full\"", "default": "default", "description": "Width of a left or right sheet." }
   ],
   "parts": ["sheet-trigger", "sheet-backdrop", "sheet-popup", "sheet-scroll-viewport", "sheet-header", "sheet-title", "sheet-description", "sheet-footer", "sheet-close", "sheet-dismiss"],
   "example": "<hui-sheet class=\"hui-sheet\">\n  <button class=\"hui-button hui-sheet-trigger\" type=\"button\" data-variant=\"secondary\">View order</button>\n  <div class=\"hui-sheet-popup\">\n    <div class=\"hui-sheet-header\">\n      <h2 class=\"hui-sheet-title\">Order summary</h2>\n      <p class=\"hui-sheet-description\">Pro plan, billed monthly.</p>\n    </div>\n    <div style=\"padding-inline: 1rem\">3 seats, $87.00</div>\n    <div class=\"hui-sheet-footer\">\n      <button class=\"hui-button hui-sheet-close\" type=\"button\">Done</button>\n    </div>\n  </div>\n</hui-sheet>"

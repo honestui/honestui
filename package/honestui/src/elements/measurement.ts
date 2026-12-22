@@ -1,7 +1,7 @@
 import { HuiElement, createPart, define, ensureId, setAttr, setFlag } from "./core"
 
 abstract class HuiMeasurement extends HuiElement {
-  static observedAttributes = ["min", "max", "value", "variant", "value-text", "value-label", "format", "locale", "lang"]
+  static observedAttributes = ["min", "max", "value", "variant", "value-text", "value-label", "format", "locale", "lang", "data-segments"]
   protected abstract readonly family: "progress" | "meter"
 
   #ring() {
@@ -44,8 +44,10 @@ abstract class HuiMeasurement extends HuiElement {
   }
 
   protected sync() {
-    const min = Number(this.getAttribute("min") ?? 0) || 0
-    const max = Math.max(Number(this.getAttribute("max") ?? 100) || 100, min + 1)
+    const lower = Number(this.getAttribute("min") ?? 0)
+    const upper = Number(this.getAttribute("max") ?? 100)
+    const min = Number.isFinite(lower) ? lower : 0
+    const max = Number.isFinite(upper) && upper > min ? upper : min + 1
     const value = this.value === null && this.family === "progress" ? null : Math.min(max, Math.max(min, this.value ?? min))
     const percentage = value === null ? 0 : (value - min) * 100 / (max - min)
     const label = this.find(`${this.family}-label`)
@@ -60,6 +62,15 @@ abstract class HuiMeasurement extends HuiElement {
     const text = value === null ? "" : this.#format(value, percentage / 100)
     setAttr(this, "aria-valuetext", this.getAttribute("value-label") ?? (value === null ? "indeterminate progress" : text))
     this.style.setProperty(`--hui-${this.family}-percentage`, String(percentage))
+    if (this.family === "meter") {
+      const segments = Number(this.dataset.segments)
+      if (Number.isSafeInteger(segments) && segments > 1) {
+        this.style.setProperty("--hui-meter-segments", String(segments))
+      } else {
+        this.style.removeProperty("--hui-meter-segments")
+        this.removeAttribute("data-segments")
+      }
+    }
 
     let track = this.find(`${this.family}-track`)
     if (!track && !circular) {

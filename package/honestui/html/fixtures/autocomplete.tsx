@@ -1,3 +1,5 @@
+import { Search as SearchIcon } from "honestui/icons"
+
 import {
   Autocomplete,
   AutocompleteEmpty,
@@ -25,12 +27,13 @@ export default fixture({
     "[data-slot=autocomplete-popup] [data-slot=scroll-area-viewport]": "autocomplete-viewport",
   },
   axes: {
+    startAddon: { values: [false, true], on: "autocomplete-field", attr: "data-start-addon" },
     size: { values: ["default", "sm", "lg"], on: "autocomplete-field" },
   },
-  render: ({ size }) => (
+  render: ({ startAddon, size }) => (
     <Root name="autocomplete">
       <Autocomplete open defaultValue="Ap">
-        <AutocompleteInput size={size as never} showTrigger showClear placeholder="Search fruit" />
+        <AutocompleteInput size={size as never} startAddon={startAddon ? <SearchIcon /> : undefined} showTrigger showClear placeholder="Search fruit" />
         <AutocompletePopup>
           <AutocompleteStatus>3 results</AutocompleteStatus>
           <AutocompleteEmpty>No fruit found.</AutocompleteEmpty>

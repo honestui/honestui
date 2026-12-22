@@ -32,7 +32,7 @@ export abstract class HuiMenuBase extends HuiPopupElement {
   get #items() { return this.#allItems.filter(item => !item.closest("[hidden]")) }
 
   get #allItems() {
-    const selector = ["item", "checkbox-item", "radio-item", "sub-trigger", "subtrigger"]
+    const selector = ["item", "link-item", "checkbox-item", "radio-item", "sub-trigger", "subtrigger"]
       .map(part => `.hui-${this.#itemPrefix}-${part}`).join(",")
     return [...(this.popup?.querySelectorAll<HTMLElement>(selector) ?? [])]
       .filter(item => item.closest(MENU_TAGS) === this ||
@@ -57,6 +57,12 @@ export abstract class HuiMenuBase extends HuiPopupElement {
     })
     if (this.context) this.#setupContextTrigger()
     else if (!this.submenu) this.#setupHover()
+    // Focus can enter an item directly, without an arrow key or a pointer move.
+    this.listen(this, "focusin", event => {
+      if (!this.open || this.#search) return
+      const item = this.#item(event.target)
+      if (item && item !== this.#current) this.#highlight(isDisabled(item) ? null : item, false)
+    })
     this.listen(this, "pointermove", event => {
       const item = this.#item(event.target)
       if (item && !isDisabled(item) && (item !== this.#current || !this.#pointerHighlight)) {
@@ -101,6 +107,11 @@ export abstract class HuiMenuBase extends HuiPopupElement {
         return
       }
       const search = event.target === this.#search
+      // Leaving a hovered row clears its highlight but can leave keyboard focus on a row.
+      if (!search && !this.#current) {
+        const item = this.#item(event.target)
+        if (item && !isDisabled(item)) this.#highlight(item, false)
+      }
       const next = !search || !["Home", "End"].includes(event.key)
         ? nextByKey(event, this.#items, this.#current, { orientation: "vertical", rtl: isRtl(this) })
         : null
@@ -259,12 +270,15 @@ export abstract class HuiMenuBase extends HuiPopupElement {
   }
 
   protected syncTrigger(popup: HTMLElement, open: boolean) {
-    super.syncTrigger(popup, open)
+    // A context menu may be attached to an ordinary surface. Generic
+    // elements cannot expose aria-expanded like menu buttons do.
+    super.syncTrigger(popup, open, !this.context)
     const search = this.#search
     const list = search ? this.find(this.partName("search-list")) : null
     setAttr(this.trigger, "aria-haspopup", search ? "dialog" : "menu")
     setAttr(popup, "role", search ? "dialog" : "menu")
     if (search && list) {
+      defaultAttr(popup, "aria-label", search.getAttribute("aria-label") ?? "Search menu items")
       setAttr(search, "role", "combobox")
       setAttr(search, "aria-autocomplete", "list")
       setAttr(search, "aria-expanded", String(open))

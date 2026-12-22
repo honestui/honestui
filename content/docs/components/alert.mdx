@@ -45,6 +45,8 @@ npm install @base-ui/react class-variance-authority
 
 <ComponentSource name="alert" title="components/ui/alert.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -145,6 +147,12 @@ The alert appears when the save succeeds and goes away when the value changes ag
 
 <ComponentPreview name="alert-success" previewClassName="h-96 sm:h-96" />
 
+### Dismissible
+
+<ForReact>`AlertClose` adds a close button and removes the alert when pressed. Use `onOpenChange` to remember the choice.</ForReact><ForHtml>Add a `hui-alert-close` button, and remove the alert from the page in your script when it is pressed.</ForHtml> Do not let people dismiss a problem they still have to fix.
+
+<ComponentPreview name="alert-dismissible" previewClassName="h-auto min-h-[200px]" />
+
 ## Anatomy
 
 ```tsx
@@ -153,6 +161,7 @@ The alert appears when the save succeeds and goes away when the value changes ag
   <AlertTitle />
   <AlertDescription />
   <AlertAction />
+  <AlertClose />
 </Alert>
 ```
 
@@ -269,5 +278,8 @@ A screen reader interrupts people to read it, and sighted people learn to ignore
 | --- | --- | --- | --- | --- |
 | `Alert` | `variant` | `"default" \| "info" \| "success" \| "warning" \| "error"` | `"default"` | Sets the color by meaning. |
 | `Alert` | `role` | `string` | `"alert"` | How urgently screen readers announce it. |
+| `Alert` | `open`, `defaultOpen` | `boolean` | `defaultOpen` is `true` | Whether the alert is shown. |
+| `Alert` | `onOpenChange` | `(open: boolean) => void` | None | Runs when `AlertClose` is pressed. |
+| `AlertClose` | `onClick` | `(event) => void` | None | Call `event.preventDefault()` to keep the alert open. |
 
-`Alert`, `AlertTitle`, `AlertDescription`, and `AlertAction` render a `div` and accept native `div` props.
+`Alert`, `AlertTitle`, `AlertDescription`, and `AlertAction` render a `div` and accept native `div` props. `AlertClose` renders a `button` named "Dismiss". Set `aria-label` to translate it.

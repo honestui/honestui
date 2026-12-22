@@ -7,6 +7,20 @@ This page summarizes user-facing changes to Honest UI in reverse chronological o
 
 Entries are maintained by hand alongside each change. Dates refer to changes on the main branch. An entry names the version when it comes with a release of the `honestui` package.
 
+## December 22, 2026
+
+- More sizes and shapes. [Dialog](/docs/components/dialog) and [Sheet](/docs/components/sheet) take a `size` up to full screen, and a dialog can become a bottom sheet on phones. [Switch](/docs/components/switch), [Progress](/docs/components/progress), [Meter](/docs/components/meter), and [Empty](/docs/components/empty) have sizes too. [Button](/docs/components/button) has `icon-xs`, `icon-xl`, and a pill shape.
+- [Table](/docs/components/table) sorts from its headers, keeps a column in view while the rest scrolls, and can tint every other row. [Tabs](/docs/components/tabs) that do not fit fade at the edge, and the selected tab scrolls into view.
+- [Menu](/docs/components/menu) has link items, switches in place of checks, and an `anchor`. [Context Menu](/docs/components/context-menu) has checkbox and radio items and shortcuts. [Command](/docs/components/command) has shortcuts and a footer for key hints.
+- [Carousel](/docs/components/carousel) can move on its own with `autoPlay` and a pause button. It waits on hover, stops on keyboard focus, and starts paused with reduced motion.
+- [Color Picker](/docs/components/color-picker) has brand color swatches and picks a color from the screen in browsers that support it. [Toast](/docs/components/toast) can show a short message beside the button that caused it.
+- [Accordion](/docs/components/accordion) comes boxed or as separate cards, with a plus in place of the arrow. [Field](/docs/components/field) can put its label beside the control. [Group](/docs/components/group) can be vertical.
+- [Badge](/docs/components/badge) has nine category colors and a remove button. [Alert](/docs/components/alert) can be dismissed, and [Alert Dialog](/docs/components/alert-dialog) can show a colored icon.
+- [Slider](/docs/components/slider) has marks, [Meter](/docs/components/meter) has segments, [Number Field](/docs/components/number-field) has stacked buttons, [Pagination](/docs/components/pagination) has first and last links, and [Scroll Area](/docs/components/scroll-area) can fade its edges. Double-click a [Resizable](/docs/components/resizable) handle to restore its starting sizes.
+- [Card](/docs/components/card) has a compact size, and [Radio Group](/docs/components/radio-group) has a small size and a row layout.
+- [Button](/docs/components/button), [Toggle](/docs/components/toggle), and [Tabs](/docs/components/tabs) no longer shrink when pressed, which made their text wobble. The pressed color shows at once and fades on release. To bring the shrink back, set `--hui-scale-pressed` to a number such as `0.97`.
+- Fixed the color area thumb being cut off at the edges, and searchable context menus replacing the search text with the chosen item.
+
 ## December 21, 2026
 
 - Restyled every component. Buttons, tabs, menus, and labels use a medium weight. Tracks, badges, and alerts use light tints instead of borders and inner shadows, and disabled text has [its own token](/docs/theme/colors).

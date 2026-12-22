@@ -26,6 +26,6 @@
     { "part": "command-item", "name": "data-label", "type": "string", "description": "The words to match instead of the text in the command." },
     { "part": "command-item", "name": "data-disabled", "type": "boolean", "default": false, "description": "Keeps the command visible but unavailable." }
   ],
-  "parts": ["command-input-container", "command-input-field", "command-input-leading-icon", "command-input", "command-content", "command-empty", "command-group", "command-label", "command-item", "command-item-leading-icon", "command-item-label", "command-item-trailing-icon", "command-separator"],
+  "parts": ["command-input-container", "command-input-field", "command-input-leading-icon", "command-input", "command-content", "command-empty", "command-group", "command-label", "command-item", "command-item-leading-icon", "command-item-label", "command-item-trailing-icon", "command-separator", "command-shortcut", "command-footer"],
   "example": "<hui-command class=\"hui-command\" placeholder=\"Search commands…\">\n  <div class=\"hui-command-content\">\n    <div class=\"hui-command-empty\">No matching commands.</div>\n    <div class=\"hui-command-group\">\n      <div class=\"hui-command-label\">Workspace</div>\n      <div class=\"hui-command-item\" data-value=\"new-document\">New document</div>\n      <div class=\"hui-command-item\" data-value=\"settings\" data-label=\"workspace settings preferences\">Workspace settings</div>\n    </div>\n  </div>\n</hui-command>"
 }

@@ -9,6 +9,8 @@ export {
   AlertDialogPopup,
   AlertDialogPopup as AlertDialogContent,
   AlertDialogHeader,
+  AlertDialogMedia,
+  type AlertDialogTone,
   AlertDialogBody,
   AlertDialogFooter,
   AlertDialogTitle,

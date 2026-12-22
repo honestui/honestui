@@ -30,6 +30,7 @@ export default function DrawerSnapPoints() {
   const [snapPoint, setSnapPoint] = React.useState<string | number | null>(
     SNAP_POINTS[0]
   )
+  const expanded = snapPoint === SNAP_POINTS[1]
 
   return (
     <Drawer
@@ -46,9 +47,19 @@ export default function DrawerSnapPoints() {
       />
       <DrawerPopup>
         <DrawerHeader>
-          <DrawerTitle>Route 12 · 8 stops</DrawerTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <DrawerTitle>Route 12 · 8 stops</DrawerTitle>
+            <Button
+              size="sm"
+              variant="outline"
+              aria-expanded={expanded}
+              onClick={() => setSnapPoint(SNAP_POINTS[expanded ? 0 : 1])}
+            >
+              {expanded ? "Show summary" : "Show all stops"}
+            </Button>
+          </div>
           <DrawerDescription>
-            {snapPoint === 1
+            {expanded
               ? "Drag down to return to the summary."
               : "Drag up to see every stop."}
           </DrawerDescription>

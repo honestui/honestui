@@ -5,6 +5,7 @@ import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { X as XIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
+import { usePopupAccessibility } from "@/components/ui/popup-accessibility"
 
 type DrawerSide = "top" | "right" | "bottom" | "left"
 
@@ -43,7 +44,8 @@ function DrawerTrigger(props: DrawerPrimitive.Trigger.Props) {
 }
 
 function DrawerPortal(props: DrawerPrimitive.Portal.Props) {
-  return <DrawerPrimitive.Portal {...props} />
+  const portalRef = usePopupAccessibility()
+  return <DrawerPrimitive.Portal ref={portalRef} {...props} />
 }
 
 function DrawerClose(props: DrawerPrimitive.Close.Props) {

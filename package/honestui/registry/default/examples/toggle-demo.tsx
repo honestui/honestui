@@ -9,7 +9,7 @@ import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle"
 export default function ToggleDemo() {
   return (
     <div className="flex flex-wrap items-center gap-6">
-      <Toggle defaultPressed>Show grid</Toggle>
+      <Toggle variant="outline" defaultPressed>Show grid</Toggle>
       <ToggleGroup defaultValue={["bold"]} multiple aria-label="Text style">
         <Toggle value="bold" aria-label="Bold">
           <BoldIcon aria-hidden="true" />

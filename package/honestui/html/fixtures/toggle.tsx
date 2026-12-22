@@ -8,9 +8,10 @@ export default fixture({
   name: "toggle",
   axes: {
     size: { values: sizes, on: "toggle", attr: "data-size" },
+    variant: { values: ["default", "outline"], on: "toggle" },
   },
-  render: ({ size }) => (
-    <Toggle size={size as never} defaultPressed aria-label="Bold">
+  render: ({ size, variant }) => (
+    <Toggle size={size as never} variant={variant as never} defaultPressed aria-label="Bold">
       Bold
     </Toggle>
   ),
@@ -25,6 +26,7 @@ export default fixture({
       axes: {
         // Named apart from the Toggle's own `size`: both select by `data-size`.
         "group-size": { values: sizes, on: "toggle-group", attr: "data-size" },
+        "group-variant": { values: ["default", "outline"], on: "toggle-group", attr: "data-variant" },
         orientation: {
           values: ["horizontal", "vertical"],
           on: "toggle-group",
@@ -40,6 +42,7 @@ export default fixture({
       render: (values) => (
         <ToggleGroup
           size={values["group-size"] as never}
+          variant={values["group-variant"] as never}
           orientation={values.orientation as never}
           defaultValue={["left"]}
         >

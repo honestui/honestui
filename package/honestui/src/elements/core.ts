@@ -299,7 +299,11 @@ export function roveTabindex(items: HTMLElement[], active: HTMLElement | null) {
  * Match items by the characters typed in quick succession, as a native
  * listbox does. Call `handle(event)` from a keydown listener.
  */
-export function createTypeahead<T extends HTMLElement>(getItems: () => T[], onMatch: (item: T) => void) {
+export function createTypeahead<T extends HTMLElement>(
+  getItems: () => T[],
+  onMatch: (item: T) => void,
+  labelOf: (item: T) => string = item => item.dataset.label ?? item.textContent ?? "",
+) {
   let buffer = ""
   let timer = 0
   return {
@@ -316,7 +320,7 @@ export function createTypeahead<T extends HTMLElement>(getItems: () => T[], onMa
       const start = current ? items.indexOf(current) : -1
       // A repeated single letter cycles through the items that start with it.
       const ordered = buffer.length === 1 ? [...items.slice(start + 1), ...items.slice(0, start + 1)] : items
-      const match = ordered.find((item) => (item.dataset.label ?? item.textContent ?? "").trim().toLowerCase().startsWith(buffer))
+      const match = ordered.find((item) => labelOf(item).trim().toLowerCase().startsWith(buffer))
       if (match) onMatch(match)
       return true
     },

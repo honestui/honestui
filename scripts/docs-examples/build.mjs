@@ -113,6 +113,10 @@ for (const [name, entry] of registry) {
     "checkbox-group-nested-parent": ["onValueChange"],
     "calendar-demo": ["onSelect"],
     "calendar-dropdown": ["onSelect"],
+    "context-menu-view-options": ["onCheckedChange", "onValueChange"],
+    "menu-checkbox": ["onCheckedChange"],
+    "menu-demo": ["onCheckedChange", "onValueChange"],
+    "menu-radio-group": ["onValueChange"],
     "menubar-demo": ["onCheckedChange", "onValueChange"],
     "toolbar-density-controls": ["onCheckedChange"],
   })[name] ?? [];
@@ -469,11 +473,13 @@ for (const [name, entry] of registry) {
     rewritten.set(path.join(root, entry.file), code);
   }
   if (name === "color-picker-popover") {
-    code = code.replace("<PopoverTrigger", "<PopoverTrigger data-color-summary")
-      .replace("aria-label={preset.name}", "aria-label={preset.name} data-color-preset={preset.value}");
+    code = code.replace("<PopoverTrigger", "<PopoverTrigger data-color-summary");
     rewritten.set(path.join(root, entry.file), code);
   }
-  if (["calendar-demo", "calendar-disabled-dates", "calendar-dropdown", "calendar-range"].includes(name)) {
+  if (name === "calendar-presets") {
+    code = code.replace('key={label}', 'key={label} data-preset-days={days}');
+  }
+  if (["calendar-demo", "calendar-disabled-dates", "calendar-dropdown", "calendar-range", "calendar-presets"].includes(name)) {
     code = code.replace("<Calendar", `<Calendar data-docs-dates="${name}"`);
     rewritten.set(path.join(root, entry.file), code);
   }
@@ -485,7 +491,9 @@ for (const [name, entry] of registry) {
   }
   if (name === "group-with-input") {
     code = code.replace('{copied ? <CheckIcon /> : <CopyIcon />}', '<CheckIcon data-copy-done hidden /><CopyIcon data-copy-ready />')
-      .replace('{copied ? "Copied" : "Copy"}', '<span className="contents" data-copy-label>Copy</span>');
+      .replace('{copied ? "Copied" : "Copy"}', '<span data-copy-label>Copy</span>')
+      .replace('{result === "manual" ? "Copy the selected link manually." : null}', "")
+      .replace('{copied && <span className="sr-only">Link copied.</span>}', "");
     rewritten.set(path.join(root, entry.file), code);
   }
   if (name === "input-group-buttons") {
@@ -521,11 +529,6 @@ for (const [name, entry] of registry) {
     code = code.replace('<RadioGroup defaultValue="next">', '<RadioGroup defaultValue="next" name="framework">');
     rewritten.set(path.join(root, entry.file), code);
   }
-  if (name === "radio-group-error") {
-    code = code.replace("{invalid ? (", "{(").replace(") : null}", ")}")
-      .replace('<p id="shipping-speed-error"', '<p hidden id="shipping-speed-error"');
-    rewritten.set(path.join(root, entry.file), code);
-  }
   if (name === "menu-close-on-click") {
     code = code.replace("<MenuTrigger render=", "<MenuTrigger data-zoom-label render=")
       .replace("disabled={zoom === 200}", 'data-zoom-action="in"')
@@ -534,7 +537,8 @@ for (const [name, entry] of registry) {
     rewritten.set(path.join(root, entry.file), code);
   }
   if (name === "popover-edit-name") {
-    code = code.replace('{name}\n      <Popover open={open} onOpenChange={setOpen}>', '<span className="contents" data-workspace-label>{name}</span>\n      <Popover>');
+    code = code.replace('title={name}>{name}</span>', 'data-workspace-label title={name}>{name}</span>')
+      .replace("<Popover open={open} onOpenChange={setOpen}>", "<Popover>");
     rewritten.set(path.join(root, entry.file), code);
   }
   if (name === "popover-color-swatch") {
@@ -581,7 +585,7 @@ for (const [name, entry] of registry) {
     code = code.replace("{query && (", "{(").replace('<InputGroupAddon align="inline-end">', '<InputGroupAddon hidden align="inline-end">');
     rewritten.set(path.join(root, entry.file), code);
   }
-  if (["pagination-demo", "pagination-mini", "pagination-results"].includes(name)) {
+  if (["pagination-demo", "pagination-full", "pagination-mini", "pagination-results"].includes(name)) {
     code = code.replace(/onClick: \(event:[^\n]+=> \{[\s\S]+?\n\s*},/, "");
     rewritten.set(path.join(root, entry.file), code);
   }

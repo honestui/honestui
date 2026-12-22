@@ -89,7 +89,7 @@ function OTPFieldGroup({ className, ...props }: React.ComponentProps<"div">) {
         // Joined slots share one hairline: inner corners square off and each
         // slot leaves its starting edge to the neighbour before it. The active
         // or invalid slot draws that edge itself and rises above the others.
-        "flex items-center *:data-[slot=otp-field-input]:rounded-none *:data-[slot=otp-field-input]:not-first:not-focus:not-data-invalid:not-aria-invalid:border-s-transparent *:data-[slot=otp-field-input]:first:rounded-s-[var(--hui-radius-2)] *:data-[slot=otp-field-input]:last:rounded-e-[var(--hui-radius-2)] in-data-[size=lg]:*:data-[slot=otp-field-input]:first:rounded-s-[var(--hui-radius-3)] in-data-[size=lg]:*:data-[slot=otp-field-input]:last:rounded-e-[var(--hui-radius-3)]",
+        "flex min-w-0 items-center *:data-[slot=otp-field-input]:rounded-none *:data-[slot=otp-field-input]:not-first:not-focus:not-data-invalid:not-aria-invalid:border-s-transparent *:data-[slot=otp-field-input]:first:rounded-s-[var(--hui-radius-2)] *:data-[slot=otp-field-input]:last:rounded-e-[var(--hui-radius-2)] in-data-[size=lg]:*:data-[slot=otp-field-input]:first:rounded-s-[var(--hui-radius-3)] in-data-[size=lg]:*:data-[slot=otp-field-input]:last:rounded-e-[var(--hui-radius-3)]",
         className
       )}
       {...props}

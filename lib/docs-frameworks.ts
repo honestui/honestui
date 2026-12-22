@@ -287,6 +287,10 @@ export function getFrameworkExample(framework: HtmlFramework, markup: string, op
         .replace("const update = (count, visible)", "const update = (count: number, visible: number)")
         .replace("let timer;", "let timer: ReturnType<typeof setTimeout> | undefined;")
         .replace("function update(event)", "function update(event: Event)")
+        .replace("const dateFor = (button)", "const dateFor = (button: Element)")
+        .replace("const update = (date)", "const update = (date: Date | undefined)")
+        .replace("onMonthChange: (month)", "onMonthChange: (month: Date)")
+        .replace("labelDayButton: (day, modifiers)", "labelDayButton: (day: Date, modifiers: Record<string, boolean>)")
         .replace("footer: (dates)", "footer: (dates: Date[] | undefined)")
         .replace("footer: (date)", "footer: (date: Date | undefined)");
       const setup = behavior ? `\n${typedBehavior}\n` : "";

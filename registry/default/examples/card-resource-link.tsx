@@ -28,8 +28,8 @@ export default function CardResourceLink() {
             {item.description}
           </p>
           <Link
-            href="/docs/components/card"
-            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            href="/docs/get-started"
+            className="inline-flex min-h-6 items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
             <LinkIcon aria-hidden="true" className="size-2.5 shrink-0" />
             {item.link}

@@ -9,7 +9,7 @@ import { Group, GroupItem, GroupSeparator } from "@/registry/default/ui/group"
 
 export default function GroupDemo() {
   return (
-    <Group aria-label="Add to message">
+    <Group aria-label="Add to message" className="max-sm:[&>button:not([aria-label])]:px-2 max-sm:[&>button:not([aria-label])>svg]:hidden">
       <GroupItem render={<Button variant="ghost" />}>
         <FilesIcon />
         Add files

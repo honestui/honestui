@@ -38,9 +38,10 @@
     { "part": "autocomplete-item", "name": "data-value", "type": "string", "description": "The value to set when it differs from the text. Leave it out to submit the text people see." },
     { "part": "autocomplete-item", "name": "data-label", "type": "string", "description": "The text to put in the field and match, if it differs from the text in the suggestion." },
     { "part": "autocomplete-item", "name": "data-disabled", "type": "boolean", "default": false, "description": "Makes this suggestion unavailable." },
-    { "part": "autocomplete-status", "name": "data-manage-status", "type": "boolean", "default": false, "description": "Lets you write the status yourself. Otherwise the element writes the number of results. The element then adds no empty message." }
+    { "part": "autocomplete-status", "name": "data-manage-status", "type": "boolean", "default": false, "description": "Lets you write the status yourself. Otherwise the element writes the number of results. The element then adds no empty message." },
+    { "part": "autocomplete-field", "name": "data-start-addon", "type": "boolean", "description": "Makes room for a `autocomplete-start-addon` span at the start of the field, such as a search icon." }
   ],
   "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "Lisbon, Portugal" },
-  "parts": ["autocomplete-field", "autocomplete-control", "autocomplete-input", "autocomplete-trigger", "autocomplete-clear", "autocomplete-popup", "autocomplete-status", "autocomplete-empty", "autocomplete-list", "autocomplete-group", "autocomplete-group-label", "autocomplete-item", "autocomplete-separator"],
+  "parts": ["autocomplete-field", "autocomplete-control", "autocomplete-input", "autocomplete-trigger", "autocomplete-clear", "autocomplete-popup", "autocomplete-status", "autocomplete-empty", "autocomplete-list", "autocomplete-group", "autocomplete-group-label", "autocomplete-item", "autocomplete-separator", "autocomplete-start-addon"],
   "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\">Destination city</label>\n  <hui-autocomplete class=\"hui-autocomplete\" name=\"city\" placeholder=\"Enter a city\" auto-highlight=\"false\">\n    <div class=\"hui-autocomplete-empty\">No suggestions. You can still use this city.</div>\n    <div class=\"hui-autocomplete-item\">Amsterdam, Netherlands</div>\n    <div class=\"hui-autocomplete-item\">Berlin, Germany</div>\n    <div class=\"hui-autocomplete-item\">Lisbon, Portugal</div>\n  </hui-autocomplete>\n</hui-field>"
 }

@@ -9,10 +9,16 @@ function closeForm(root, signal) {
 }
 
 function reviewProject(root, signal) {
-  root.addEventListener("submit", (event) => {
+  const form = root.querySelector("form");
+  const status = form?.querySelector('[role="status"]');
+  if (!form || !status) return;
+  form.addEventListener("input", () => { status.textContent = ""; }, { signal });
+  form.addEventListener("change", () => { status.textContent = ""; }, { signal });
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const status = root.querySelector('[role="status"]');
-    if (status) status.textContent = "Project details are ready to deploy.";
+    const name = new FormData(form).get("name");
+    const framework = form.querySelector(".hui-select-value")?.textContent?.trim();
+    status.textContent = `Ready to create ${name} with ${framework}.`;
   }, { signal });
 }
 
@@ -116,10 +122,35 @@ function countCarouselSlides(root, signal) {
 function describeRouteDrawer(root, signal) {
   const drawer = root.querySelector("hui-drawer");
   const description = drawer?.querySelector("[data-route-snap-description]");
-  if (!drawer || !description) return;
-  drawer.addEventListener("snap-point-change", () => {
-    description.textContent = drawer.getAttribute("snap-point") === "1"
+  const toggle = drawer?.querySelector(".hui-drawer-header button");
+  const summary = drawer?.getAttribute("snap-point");
+  if (!drawer || !description || !toggle || !summary) return;
+  const sync = () => {
+    const expanded = drawer.getAttribute("snap-point") === "1";
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.textContent = expanded ? "Show summary" : "Show all stops";
+    description.textContent = expanded
       ? "Drag down to return to the summary." : "Drag up to see every stop.";
+  };
+  drawer.addEventListener("snap-point-change", sync, { signal });
+  toggle.addEventListener("click", () => {
+    drawer.setAttribute("snap-point", drawer.getAttribute("snap-point") === "1" ? summary : "1");
+    sync();
+  }, { signal });
+}
+
+function resizeComparison(root, signal) {
+  const group = root.querySelector("hui-resizable-panel-group");
+  const panel = group?.querySelector(".hui-resizable-panel");
+  const field = root.querySelector("hui-number-field");
+  if (!group || !(panel instanceof HTMLElement) || !field) return;
+  const sync = () => field.setAttribute("value", String(Math.round(group.sizes[0])));
+  group.addEventListener("input", sync, { signal });
+  group.addEventListener("change", sync, { signal });
+  field.addEventListener("change", () => {
+    const value = field.getAttribute("value");
+    if (value) group.resizePanel(panel, Number(value));
+    sync();
   }, { signal });
 }
 
@@ -190,6 +221,26 @@ function navigateCommandPages(root, signal) {
     if (event.key !== "Backspace" || input.value || !command.querySelector('[data-command-page="appearance"]')) return;
     event.preventDefault();
     navigate();
+  }, { signal });
+}
+
+function savePaymentNote(root, signal) {
+  const panel = root.querySelector("hui-dialog");
+  const status = root.querySelector('[role="status"]');
+  const trigger = panel?.querySelector(".hui-dialog-trigger");
+  const form = panel?.querySelector("form");
+  const input = form?.querySelector("input");
+  if (!panel || !status || !trigger || !form || !input) return;
+  panel.addEventListener("toggle", event => {
+    if (event instanceof CustomEvent && event.detail?.open) form.reset();
+  }, { signal });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const note = input.value.trim();
+    input.defaultValue = note;
+    status.textContent = note;
+    trigger.textContent = "Edit payment note";
+    panel.removeAttribute("open");
   }, { signal });
 }
 
@@ -305,8 +356,10 @@ function validateShippingSpeed(root, signal) {
   const form = root.querySelector("form");
   const group = form?.querySelector("hui-radio-group");
   const error = form?.querySelector('[role="alert"]');
-  if (!form || !group || !(error instanceof HTMLElement)) return;
+  const status = form?.querySelector('[role="status"]');
+  if (!form || !group || !(error instanceof HTMLElement) || !status) return;
   const update = () => {
+    status.textContent = "";
     if (signal?.aborted) return;
     const invalid = !group.value;
     error.hidden = !invalid;
@@ -324,6 +377,8 @@ function validateShippingSpeed(root, signal) {
   form.addEventListener("submit", event => {
     event.preventDefault();
     update();
+    if (!group.value) group.querySelector("input")?.focus();
+    else status.textContent = group.value === "express" ? "Express delivery selected." : "Standard delivery selected.";
   }, { signal });
 }
 
@@ -480,6 +535,30 @@ function selectTableFiles(root, signal) {
   }, { signal });
 }
 
+function toggleUsageUnits(root, signal) {
+  const button = root.querySelector("button");
+  if (!button) return;
+  const rows = Array.from(root.querySelectorAll("hui-meter"), meter => ({
+    meter,
+    output: meter.querySelector(".hui-meter-value"),
+    count: meter.getAttribute("value-label") ?? "",
+  }));
+  let percentages = false;
+  button.addEventListener("click", () => {
+    percentages = !percentages;
+    button.textContent = percentages ? "Show counts" : "Show %";
+    for (const { meter, output, count } of rows) {
+      if (percentages) {
+        output?.removeAttribute("data-value-text");
+        meter.removeAttribute("value-label");
+      } else {
+        output?.setAttribute("data-value-text", count);
+        meter.setAttribute("value-label", count);
+      }
+    }
+  }, { signal });
+}
+
 function trackWorkspaceSetup(root, signal) {
   const progress = root.querySelector("hui-progress");
   if (!progress) return;
@@ -545,19 +624,84 @@ function importContacts(root, signal) {
 }
 
 function sendFeedback(root, signal) {
+  const form = root.querySelector("form");
+  const field = form?.querySelector("hui-field");
+  const input = field?.querySelector("textarea");
   const status = root.querySelector('[role="status"]');
-  if (!status) return;
+  if (!form || !field || !input || !status) return;
+  const reset = () => {
+    field.setAttribute("invalid", "false");
+    status.textContent = "Tell us what would make this page better.";
+  };
   root.addEventListener("toggle", (event) => {
-    if (event instanceof CustomEvent && event.detail?.open) status.textContent = "Tell us what would make this page better.";
+    if (event instanceof CustomEvent && event.detail?.open) {
+      form.reset();
+      reset();
+    }
   }, { signal });
-  root.addEventListener("submit", (event) => {
-    if (!(event.target instanceof HTMLFormElement)) return;
+  input.addEventListener("input", reset, { signal });
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    event.target.reset();
-    status.textContent = "Thanks. We read every message.";
+    if (!input.value.trim()) {
+      field.setAttribute("invalid", "true");
+      input.focus();
+      return;
+    }
+    form.reset();
+    status.textContent = "Thanks for trying the demo.";
   }, { signal });
 }
 
+
+function adjustZoom(root, signal) {
+  const [increase, decrease, reset] = root.querySelectorAll("button");
+  const label = root.querySelector("output");
+  if (!increase || !decrease || !reset || !label) return;
+  let zoom = 100;
+  const render = () => {
+    label.value = `${zoom}%`;
+    increase.disabled = zoom === 200;
+    decrease.disabled = zoom === 25;
+  };
+  increase.addEventListener("click", () => { zoom += 25; render(); }, { signal });
+  decrease.addEventListener("click", () => { zoom -= 25; render(); }, { signal });
+  reset.addEventListener("click", () => { zoom = 100; render(); }, { signal });
+}
+
+function addComment(root, signal) {
+  const empty = root.querySelector(".hui-empty");
+  const add = empty?.querySelector("button");
+  const form = root.querySelector("form");
+  const editor = form?.querySelector("textarea");
+  const cancel = form?.querySelector('button[type="button"]');
+  const post = form?.querySelector('button[type="submit"]');
+  const message = root.querySelector('[role="status"]');
+  const saved = message?.parentElement;
+  const remove = saved?.querySelector("button");
+  if (!(empty instanceof HTMLElement) || !add || !form || !editor || !cancel ||
+      !(post instanceof HTMLButtonElement) || !message || !saved || !remove) return;
+  const finish = (text = "") => {
+    message.textContent = text;
+    saved.hidden = !text;
+    form.hidden = true;
+    empty.hidden = Boolean(text);
+    editor.value = "";
+    post.disabled = true;
+    (text ? remove : add).focus();
+  };
+  add.addEventListener("click", () => {
+    empty.hidden = true;
+    form.hidden = false;
+    editor.focus();
+  }, { signal });
+  editor.addEventListener("input", () => { post.disabled = !editor.value.trim(); }, { signal });
+  cancel.addEventListener("click", () => finish(), { signal });
+  remove.addEventListener("click", () => finish(), { signal });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    finish(editor.value.trim());
+  }, { signal });
+}
 
 function changePreviewZoom(root, signal) {
   const label = root.querySelector("[data-zoom-label]");
@@ -597,6 +741,7 @@ function renameWorkspace(root, signal) {
     event.preventDefault();
     const name = input.value.trim();
     label.textContent = name;
+    label.setAttribute("title", name);
     input.defaultValue = name;
     popover.removeAttribute("open");
   }, { signal });
@@ -656,13 +801,22 @@ function copyInviteLink(root, signal) {
   const label = button?.querySelector("[data-copy-label]");
   const ready = button?.querySelector("[data-copy-ready]");
   const done = button?.querySelector("[data-copy-done]");
-  if (!input || !button || !label || !ready || !done) return;
+  const status = root.querySelector('[role="status"]');
+  if (!input || !button || !label || !ready || !done || !status) return;
   button.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(input.value);
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(input.value);
+      copied = true;
+    } catch {
+      if (!signal?.aborted) input.select();
+    }
     if (signal?.aborted) return;
-    ready.setAttribute("hidden", "");
-    done.removeAttribute("hidden");
-    label.textContent = "Copied";
+    ready.toggleAttribute("hidden", copied);
+    done.toggleAttribute("hidden", !copied);
+    label.textContent = copied ? "Copied" : "Copy";
+    status.classList.toggle("sr-only", copied);
+    status.textContent = copied ? "Link copied." : "Copy the selected link manually.";
   }, { signal });
 }
 
@@ -765,11 +919,13 @@ function searchProducts(root, signal) {
 function changePage(root, signal) {
   const pages = root.querySelector(".hui-pagination-content");
   const pageLink = root.querySelector(".hui-pagination-link");
-  const previous = root.querySelector(".hui-pagination-previous");
-  const next = root.querySelector(".hui-pagination-next");
+  const previous = root.querySelector(".hui-pagination-previous, .hui-pagination-first");
+  const next = root.querySelector(".hui-pagination-next, .hui-pagination-last");
   const gap = root.querySelector(".hui-pagination-ellipsis");
   if (!pages || !(pageLink instanceof HTMLAnchorElement) || !(previous instanceof HTMLAnchorElement) || !(next instanceof HTMLAnchorElement) || !gap) return;
-  const lastPage = 12;
+  const jumpToEnds = previous.classList.contains("hui-pagination-first");
+  const lastPage = jumpToEnds ? Number(new URL(next.href).searchParams.get("page")) : 12;
+  const secondaryClass = gap.closest("li")?.className ?? "hui-pagination-item";
   const href = (page) => `?page=${page}`;
   const setLink = (anchor, target) => {
     const disabled = target < 1 || target > lastPage;
@@ -781,14 +937,22 @@ function changePage(root, signal) {
     anchor.setAttribute("aria-disabled", String(disabled));
   };
   const view = (page) => {
-    setLink(previous, page - 1);
-    setLink(next, page + 1);
-    const start = Math.min(Math.max(2, page - 1), lastPage - 3);
-    const visible = [1, ...(start > 2 ? [null] : []), start, start + 1, start + 2, ...(start + 2 < lastPage - 1 ? [null] : []), lastPage];
+    setLink(previous, jumpToEnds && page > 1 ? 1 : page - 1);
+    setLink(next, jumpToEnds && page < lastPage ? lastPage : page + 1);
+    const first = jumpToEnds ? 1 : 2;
+    const last = jumpToEnds ? lastPage : lastPage - 1;
+    const start = Math.min(Math.max(first, page - 1), last - 2);
+    const visible = [
+      ...(jumpToEnds ? [] : [1]),
+      ...(start > first ? [null] : []),
+      start, start + 1, start + 2,
+      ...(start + 2 < last ? [null] : []),
+      ...(jumpToEnds ? [] : [lastPage]),
+    ];
     for (const child of Array.from(pages.children).slice(1, -1)) child.remove();
     for (const entry of visible) {
       const item = document.createElement("li");
-      item.className = "hui-pagination-item";
+      item.className = entry === null || (!jumpToEnds && Math.abs(entry - page) > 1) ? secondaryClass : "hui-pagination-item";
       if (entry === null) item.append(gap.cloneNode(true));
       else {
         const link = pageLink.cloneNode(true);
@@ -933,17 +1097,9 @@ function updateColorExample(root, signal) {
       swatch.style.backgroundColor = value;
       if (swatch.nextElementSibling) swatch.nextElementSibling.textContent = value;
     }
-    for (const preset of root.querySelectorAll("button[data-color-preset]")) {
-      preset.setAttribute("aria-pressed", String(preset.getAttribute("data-color-preset") === value));
-    }
   }
   root.addEventListener("color-ready", update, { signal });
   root.addEventListener("color-change", update, { signal });
-  root.addEventListener("click", (event) => {
-    const button = event.target instanceof Element ? event.target.closest("button[data-color-preset]") : null;
-    const value = button?.getAttribute("data-color-preset");
-    if (value) picker.setAttribute("value", value);
-  }, { signal });
 }
 
 function updateSavedOrder(root, signal) {
@@ -959,6 +1115,60 @@ function updateSavedOrder(root, signal) {
     }
     summary.textContent = `Saved order: ${labels.join(", ")}`;
   }, { signal });
+}
+
+async function chooseCalendarPreset(root, signal) {
+  await customElements.whenDefined("hui-calendar-picker");
+  const calendar = root.querySelector("hui-calendar-picker");
+  if (signal?.aborted || !calendar || !("options" in calendar)) return;
+  const buttons = [...root.querySelectorAll("[data-preset-days]")];
+  const dateFor = (button) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() + Number(button.getAttribute("data-preset-days")));
+    return date;
+  };
+  const update = (date) => {
+    for (const button of buttons) {
+      const active = date instanceof Date && dateFor(button).toDateString() === date.toDateString();
+      button.setAttribute("aria-pressed", String(active));
+      button.setAttribute("data-variant", active ? "secondary" : "ghost");
+    }
+  };
+  const options = calendar.options ?? JSON.parse(calendar.querySelector("script")?.textContent ?? "{}");
+  calendar.options = { ...options, onMonthChange: (month) => {
+    calendar.options = { ...calendar.options, month };
+  } };
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const date = dateFor(button);
+      calendar.options = { ...calendar.options, selected: date, month: date };
+      update(date);
+    }, { signal });
+  }
+  calendar.addEventListener("calendar-select", (event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const selected = event.detail.value;
+    calendar.options = { ...calendar.options, selected };
+    update(selected);
+  }, { signal });
+}
+
+async function labelCalendarEvents(root, signal) {
+  await customElements.whenDefined("hui-calendar-picker");
+  const calendar = root.querySelector("hui-calendar-picker");
+  if (signal?.aborted || !calendar || !("options" in calendar)) return;
+  const options = calendar.options ?? JSON.parse(calendar.querySelector("script")?.textContent ?? "{}");
+  calendar.options = {
+    ...options,
+    labels: {
+      labelDayButton: (day, modifiers) => [
+        day.toLocaleDateString("en-US", { dateStyle: "full" }),
+        modifiers.deadline && "deadline",
+        modifiers.timeOff && "time off",
+      ].filter(Boolean).join(", "),
+    },
+  };
 }
 
 async function updateDeliveryDays(root, signal) {
@@ -1543,13 +1753,15 @@ function saveWithSpinner(root, signal) {
   const duration = Number(button.dataset.saveDuration);
   let timer = 0;
   button.addEventListener("click", () => {
-    button.disabled = true;
+    if (button.getAttribute("aria-busy") === "true") return;
+    // Keep focus on the initiating button while the save is in progress.
+    button.setAttribute("aria-disabled", "true");
     button.setAttribute("aria-busy", "true");
     spinner.removeAttribute("hidden");
     if (label) label.textContent = "Saving changes…";
     status.textContent = label ? "" : "Saving…";
     timer = window.setTimeout(() => {
-      button.disabled = false;
+      button.removeAttribute("aria-disabled");
       button.setAttribute("aria-busy", "false");
       spinner.setAttribute("hidden", "");
       if (label) label.textContent = "Save changes";
@@ -2116,6 +2328,102 @@ function formatWaterfallTotals(root, signal) {
   }
 }
 
+function toggleOverdueInvoices(root, signal) {
+  const table = root.querySelector("table");
+  const button = root.querySelector("button");
+  if (!table || !button) return;
+  const [empty, invoices] = table.tBodies;
+  button.addEventListener("click", () => {
+    const showAll = invoices.hidden;
+    empty.hidden = showAll;
+    invoices.hidden = !showAll;
+    table.setAttribute("aria-label", showAll ? "All invoices" : "Overdue invoices");
+    button.textContent = showAll ? "Show overdue only" : "Show all invoices";
+  }, { signal });
+}
+
+function sortPages(root, signal) {
+  const table = root.querySelector("table");
+  const body = table?.tBodies[0];
+  if (!table || !body) return;
+  const headers = [...table.querySelectorAll("th")];
+  for (const [index, header] of headers.entries()) {
+    header.querySelector("button")?.addEventListener("click", () => {
+      const direction = header.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+      for (const other of headers) {
+        if (other === header) other.setAttribute("aria-sort", direction);
+        else other.removeAttribute("aria-sort");
+        other.querySelector("button")?.toggleAttribute("data-sorted", other === header);
+        const state = other === header ? direction : "none";
+        for (const icon of other.querySelectorAll("[data-direction]")) {
+          icon.toggleAttribute("hidden", icon.getAttribute("data-direction") !== state);
+        }
+      }
+      const rows = [...body.rows].sort((a, b) => {
+        const left = a.cells[index].textContent ?? "";
+        const right = b.cells[index].textContent ?? "";
+        const order = index === 0
+          ? left.localeCompare(right)
+          : parseFloat(left.replaceAll(",", "")) - parseFloat(right.replaceAll(",", ""));
+        return direction === "ascending" ? order : -order;
+      });
+      body.append(...rows);
+    }, { signal });
+  }
+}
+
+function removeBadges(root, signal) {
+  const badges = [...root.querySelectorAll(".hui-badge")];
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "hui-button";
+  reset.dataset.variant = "ghost";
+  reset.dataset.size = "xs";
+  reset.textContent = "Reset";
+  reset.hidden = true;
+  badges.at(-1)?.after(reset);
+  for (const badge of badges) {
+    badge.querySelector(".hui-badge-close")?.addEventListener("click", () => {
+      const visible = badges.filter((item) => !item.hasAttribute("hidden"));
+      const index = visible.indexOf(badge);
+      const next = (visible[index + 1] ?? visible[index - 1])?.querySelector("button");
+      badge.setAttribute("hidden", "");
+      reset.hidden = false;
+      (next ?? reset).focus();
+    }, { signal });
+  }
+  reset.addEventListener("click", () => {
+    for (const badge of badges) badge.removeAttribute("hidden");
+    reset.hidden = true;
+    badges[0]?.querySelector("button")?.focus();
+  }, { signal });
+}
+
+function dismissAlerts(root, signal) {
+  const alerts = [...root.querySelectorAll(".hui-alert")];
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "hui-button justify-self-center";
+  reset.dataset.variant = "outline";
+  reset.dataset.size = "sm";
+  reset.textContent = "Restore alerts";
+  reset.hidden = true;
+  alerts.at(-1)?.after(reset);
+  for (const alert of alerts) {
+    alert.querySelector(".hui-alert-close")?.addEventListener("click", () => {
+      alert.setAttribute("hidden", "");
+      const next = alerts.find((item) => !item.hasAttribute("hidden"))?.querySelector("button");
+      if (!next) reset.hidden = false;
+      (next ?? reset).focus();
+    }, { signal });
+  }
+  reset.addEventListener("click", () => {
+    for (const alert of alerts) alert.removeAttribute("hidden");
+    reset.hidden = true;
+    alerts[0]?.querySelector("button")?.focus();
+  }, { signal });
+}
+
 function togglePixelPreview(root, signal) {
   const shader = root.querySelector("hui-shader");
   const button = root.querySelector("button");
@@ -2376,6 +2684,10 @@ function playbackMenu(root, signal) {
 }
 
 export const behaviors = {
+  "alert-dismissible": { handlers: ["onClick", "onOpenChange"], setup: dismissAlerts },
+  "table-empty": { handlers: ["onClick"], setup: toggleOverdueInvoices },
+  "table-sortable": { setup: sortPages },
+  "badge-removable": { handlers: ["onClick"], setup: removeBadges },
   "button-demo": { handlers: ["onClick"], setup: publishRelease, status: true },
   "aspect-ratio-demo": { handlers: ["onClick"], setup: cropPhoto },
   "input-demo": { handlers: ["onBlur", "onChange"], setup: validateSignInEmail },
@@ -2466,6 +2778,8 @@ export const behaviors = {
   "combobox-form": { handlers: ["onValueChange", "onSubmit"], setup: submitListboxForm },
   "autocomplete-async": { handlers: ["onValueChange"], setup: searchListbox },
   "combobox-async": { handlers: ["onInputValueChange"], setup: searchListbox },
+  "calendar-presets": { handlers: ["onSelect", "onMonthChange", "onClick"], setup: chooseCalendarPreset },
+  "calendar-events": { setup: labelCalendarEvents },
   "calendar-multiple": { handlers: ["onSelect"], setup: updateDeliveryDays },
   "calendar-disabled-dates": { handlers: ["onSelect"], setup: updateAppointment },
   "calendar-range": { handlers: ["onSelect"], setup: updateDateRange },
@@ -2473,11 +2787,15 @@ export const behaviors = {
   "kanban-list-save-moves": { handlers: ["onItemsChange"], setup: updateSavedOrder },
   "color-picker-controlled": { handlers: ["onValueChange"], setup: updateColorExample },
   "color-picker-formats": { handlers: ["onValueChange", "onModeChange"], setup: updateColorExample },
-  "color-picker-popover": { handlers: ["onValueChange", "onClick"], setup: updateColorExample },
+  "color-picker-popover": { handlers: ["onValueChange"], setup: updateColorExample },
   "alert-dialog-demo": { handlers: ["onClick"], setup: confirmWorkspaceDeletion },
   "alert-demo": { handlers: ["onSubmit", "onChange"], setup: inviteTeamMember },
-  "card-demo": { handlers: ["onSubmit"], setup: reviewProject },
+  "card-demo": { handlers: ["onSubmit", "onChange", "onValueChange"], setup: reviewProject },
+  "group-vertical": { handlers: ["onClick"], setup: adjustZoom },
+  "empty-compact": { handlers: ["onClick", "onSubmit", "onChange"], setup: addComment },
   "command-demo": { handlers: ["onClick"], setup: commandStatus, status: true },
+  "command-footer": { handlers: ["onClick"], setup: commandStatus, status: true },
+  "dialog-mobile-sheet": { handlers: ["onSubmit"], setup: savePaymentNote },
   "context-menu-search": { handlers: ["onClick"], setup: commandStatus, status: true },
   "context-menu-file-rows": { handlers: ["onClick"], setup: commandStatus, status: true },
   "menu-close-on-click": { handlers: ["onClick"], setup: changePreviewZoom },
@@ -2507,10 +2825,12 @@ export const behaviors = {
   "form-demo": { handlers: ["onSubmit"], setup: sendMessage },
   "input-group-search": { handlers: ["onChange", "onClick"], setup: searchProducts },
   "pagination-demo": { handlers: [], setup: changePage },
-  "popover-demo": { handlers: ["onSubmit"], setup: sendFeedback },
+  "pagination-full": { handlers: [], setup: changePage },
+  "popover-demo": { handlers: ["onSubmit", "onChange"], setup: sendFeedback },
   "collapsible-advanced-settings": { handlers: ["onSubmit", "onChange"], setup: validateAdvancedSettings },
   "table-user-roles": { handlers: ["onClick"], setup: changeWorkspaceRole },
   "table-selection": { handlers: ["onCheckedChange"], setup: selectTableFiles },
+  "meter-plan-usage": { handlers: ["onClick"], setup: toggleUsageUnits },
   "progress-onboarding": { handlers: ["onCheckedChange"], setup: trackWorkspaceSetup },
   "skeleton-dashboard-card": { handlers: ["onClick"], setup: toggleRevenueSkeleton },
   "progress-demo": { handlers: ["onClick"], setup: importContacts },
@@ -2520,8 +2840,9 @@ export const behaviors = {
   "menubar-editor": { handlers: ["onClick", "onCheckedChange", "onValueChange"], setup: editDocumentView, status: true },
   "carousel-dots": { handlers: [], setup: countCarouselSlides },
   "carousel-thumbnails": { handlers: ["onClick"], setup: chooseCarouselPhoto },
+  "resizable-with-handle": { handlers: ["onValueChange", "onResize"], setup: resizeComparison },
   "resizable-collapsible": { handlers: ["onClick", "onCollapse", "onExpand"], setup: toggleResizableChannels },
-  "drawer-snap-points": { handlers: ["onSnapPointChange"], setup: describeRouteDrawer },
+  "drawer-snap-points": { handlers: ["onSnapPointChange", "onClick"], setup: describeRouteDrawer },
   "command-dialog": { handlers: ["onClick"], setup: runPaletteCommand, status: true },
   "command-pages": { handlers: ["onClick", "onKeyDown", "onValueChange"], setup: navigateCommandPages, status: true },
   "sheet-demo": { handlers: ["onSubmit"], setup: editProfile },

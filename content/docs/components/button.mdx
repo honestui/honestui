@@ -82,7 +82,7 @@ Choose by how important the action is. Save the two destructive variants for act
 
 ### Sizes
 
-Use the same size for buttons that sit next to each other. The default size follows the [density](/docs/components/density) setting.
+Use the same size and shape for buttons that sit next to each other. The default size follows the [density](/docs/components/density) setting. <ForReact>`shape="pill"`</ForReact><ForHtml>`data-shape="pill"`</ForHtml> rounds the ends, which suits a floating action or a marketing page.
 
 <ComponentPreview name="button-sizes" previewClassName="h-auto min-h-[200px]" />
 
@@ -97,7 +97,7 @@ Put the icon before the label, or after it when it points forward. Icons resize 
 
 ### Icon only
 
-Three square sizes fit toolbars and tight spaces. Each needs an `aria-label`, because there is no text to read.
+Five square sizes, from 24 to 48 px, fit table rows, toolbars, and floating actions. Each needs an `aria-label`, because there is no text to read.
 
 <ComponentPreview name="button-icon" previewClassName="h-auto min-h-[200px]" />
 
@@ -156,7 +156,7 @@ A button is one element that holds a label and up to two icons. <ForReact>With `
 
 - Mark icons `aria-hidden="true"` when there is a label.
 - Announce the result of a background action in an `aria-live="polite"` region.
-- On touch screens, leave space around `xs`, `sm`, and `icon-sm` buttons. They look smaller than 44px, but take taps across that size, and the areas of two close buttons overlap.
+- On touch screens, leave space around `xs`, `sm`, `icon-xs`, and `icon-sm` buttons. They look smaller than 44px, but take taps across that size, and the areas of two close buttons overlap.
 - Spacing flips in right-to-left layouts. Arrow icons do not, <ForReact>so add `rtl:rotate-180`.</ForReact><ForHtml>so turn them with `rotate: 180deg` under `[dir="rtl"]` in your CSS.</ForHtml>
 
 ## Don't do this
@@ -221,8 +221,9 @@ The label is what tells people which action is running.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "accent" \| "secondary" \| "outline" \| "ghost" \| "link" \| "destructive" \| "destructive-outline"` | `"default"` | How prominent the button is. |
-| `size` | `"xs" \| "sm" \| "default" \| "lg" \| "xl" \| "icon-sm" \| "icon" \| "icon-lg"` | `"default"` | Height and padding. The `icon` sizes are square. |
+| `size` | `"xs" \| "sm" \| "default" \| "lg" \| "xl" \| "icon-xs" \| "icon-sm" \| "icon" \| "icon-lg" \| "icon-xl"` | `"default"` | Height and padding. The `icon` sizes are square. |
 | `loading` | `boolean` | `false` | Shows a spinner, sets `aria-busy`, and ignores clicks. The button keeps keyboard focus. |
+| `shape` | `"default" \| "pill"` | `"default"` | Rounded corners or fully round ends. An icon button becomes a circle. |
 | `render` | `ReactElement` or function | `button` | The element to render instead, such as a link. |
 | `asChild` | `boolean` | `false` | Uses the single child as the element. Same result as `render`. |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | Not set when you use `render` or `asChild`. |

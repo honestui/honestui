@@ -20,6 +20,8 @@ export default fixture({
     "[data-slot=dialog-popup] > button > span": "dialog-dismiss-label",
   },
   axes: {
+    size: { values: ["default", "sm", "lg", "xl", "full"], on: "dialog-popup" },
+    mobileLayout: { values: ["center", "sheet"], on: "dialog-popup", attr: "data-mobile-layout", modifier: false },
     showCloseButton: { values: [true, false], on: "dialog-popup", attr: "data-close-button", modifier: false },
     // A string axis, because the prop is on by default and turning it off removes classes.
     showNestedAnimation: {
@@ -29,11 +31,13 @@ export default fixture({
       modifier: false,
     },
   },
-  render: ({ showCloseButton, showNestedAnimation }) => (
+  render: ({ size, mobileLayout, showCloseButton, showNestedAnimation }) => (
     <Root name="dialog">
       <Dialog open>
         <DialogTrigger>Delete project</DialogTrigger>
         <DialogPopup
+          size={size as never}
+          mobileLayout={mobileLayout as never}
           showCloseButton={showCloseButton as boolean}
           showNestedAnimation={showNestedAnimation === "true"}
         >

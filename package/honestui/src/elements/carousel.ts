@@ -7,6 +7,8 @@ const LABELS = {
   dot: "Go to slide {position}",
   previous: "Previous slide",
   next: "Next slide",
+  play: "Play slideshow",
+  pause: "Pause slideshow",
 }
 
 function fill(template: string, position: number, count: number) {
@@ -35,7 +37,8 @@ function fill(template: string, position: number, count: number) {
  * keys, and the announcement of the new position.
  *
  * Attributes: `index` (the active slide, from 0), `orientation` (`horizontal`
- * or `vertical`), `loop`, and for translation `previous-label`, `next-label`,
+ * or `vertical`), `loop`, and `autoplay` (milliseconds with a play/pause
+ * button). For translation use `previous-label`, `next-label`, `play-label`, `pause-label`,
  * `status-label`, `slide-label`, and `dot-label`, where `{position}` and
  * `{count}` stand for the numbers. Give the element an `aria-label`. Fires
  * `change` when the active slide changes, with its position in
@@ -46,6 +49,9 @@ export class HuiCarousel extends HuiElement {
     "index",
     "orientation",
     "loop",
+    "autoplay",
+    "play-label",
+    "pause-label",
     "previous-label",
     "next-label",
     "status-label",
@@ -55,6 +61,13 @@ export class HuiCarousel extends HuiElement {
 
   #resize: ResizeObserver | null = null
   #frame = 0
+  #playChoice: boolean | null = null
+  #playing = false
+  #hovered = false
+  #visible = false
+  #playback: AbortController | null = null
+  #timer = 0
+  #interval = 0
   #index = 0
   #previousIndex = 0
   // The `index` the element wrote itself, to tell it from one that was asked for.
@@ -116,7 +129,11 @@ export class HuiCarousel extends HuiElement {
 
   protected setup() {
     this.listen(this, "click", (event) => {
-      if (this.closestPart(event.target, "carousel-previous")) this.#byUser(() => this.previous())
+      if (this.closestPart(event.target, "carousel-play-pause")) {
+        this.#playChoice = !this.#playing
+        if (this.#playChoice && !this.loop && this.#edges.atEnd) this.goTo(0)
+        this.#updatePlayback()
+      } else if (this.closestPart(event.target, "carousel-previous")) this.#byUser(() => this.previous())
       else if (this.closestPart(event.target, "carousel-next")) this.#byUser(() => this.next())
       else {
         const dot = this.closestPart(event.target, "carousel-dot")
@@ -166,6 +183,81 @@ export class HuiCarousel extends HuiElement {
     this.#resize?.disconnect()
     this.#resize = null
     this.#measured = false
+    this.#playback?.abort()
+    this.#playback = null
+    clearTimeout(this.#timer)
+    this.#timer = 0
+  }
+
+  // Add observers only for carousels that actually rotate. Hover and
+  // visibility are temporary holds, while keyboard entry is a lasting stop.
+  #observePlayback() {
+    const { signal } = this.#playback = new AbortController()
+    this.#hovered = this.matches(":hover")
+    this.#visible = typeof IntersectionObserver === "undefined"
+    const update = () => this.#updatePlayback()
+    if (!this.#visible) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (signal.aborted) return
+        this.#visible = entry.isIntersecting
+        update()
+      })
+      observer.observe(this)
+      signal.addEventListener("abort", () => observer.disconnect())
+    }
+    this.addEventListener("pointerenter", event => {
+      if (event.pointerType === "touch") return
+      this.#hovered = true
+      update()
+    }, { signal })
+    this.addEventListener("pointerleave", () => {
+      this.#hovered = false
+      update()
+    }, { signal })
+    this.addEventListener("focusin", event => {
+      if (event.target instanceof Element && event.target.matches(":focus-visible")) {
+        this.#playChoice = false
+        update()
+      }
+    }, { signal })
+    this.ownerDocument.addEventListener("visibilitychange", update, { signal })
+    this.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener("change", update, { signal })
+  }
+
+  #updatePlayback(reset = false) {
+    const controls = this.findAll<HTMLButtonElement>("carousel-play-pause")
+    const delay = Number(this.getAttribute("autoplay"))
+    const enabled = controls.length > 0 && Number.isFinite(delay) && delay > 0
+    if (enabled && !this.#playback) this.#observePlayback()
+    if (!enabled && this.#playback) {
+      this.#playback.abort()
+      this.#playback = null
+      this.#playChoice = null
+    }
+    const canMove = !this.#edges.atStart || !this.#edges.atEnd
+    this.#playing = enabled && canMove && (this.loop || !this.#edges.atEnd) &&
+      (this.#playChoice ?? !prefersReducedMotion())
+    const running = this.#playing && this.#visible && !this.#hovered && !this.ownerDocument.hidden
+    for (const button of controls) {
+      defaultAttr(button, "type", "button")
+      const disabled = !enabled || !canMove
+      if (button.disabled !== disabled) button.disabled = disabled
+      const name = this.#playing ? "pause" : "play"
+      this.#name(button, this.#label(name))
+      this.#drawIcon(button, name, "play-pause")
+    }
+    setAttr(this.find("carousel-status"), "aria-live", running ? "off" : "polite")
+    if (reset || !running || delay !== this.#interval) {
+      clearTimeout(this.#timer)
+      this.#timer = 0
+    }
+    this.#interval = delay
+    if (running && !this.#timer) {
+      this.#timer = window.setTimeout(() => {
+        this.#timer = 0
+        this.next()
+      }, delay)
+    }
   }
 
   #label(name: keyof typeof LABELS, position = 0, count = 0) {
@@ -245,6 +337,7 @@ export class HuiCarousel extends HuiElement {
       this.#written = String(index)
       setAttr(this, "index", index)
     }
+    this.#updatePlayback(changed)
     this.#paint(items)
     if (changed && !first && !this.#quiet) this.emit("change", { index })
   }
@@ -287,8 +380,12 @@ export class HuiCarousel extends HuiElement {
       : part === "previous"
         ? "chevron-left"
         : "chevron-right"
+    this.#drawIcon(button, name, part)
+  }
+
+  #drawIcon(button: HTMLElement, name: IconName, part: string) {
     const drawn = [...button.children].find((child) => this.#icons.has(child))
-    // An empty button gets its chevron, which turns with the orientation.
+    // Keep custom button content. Only replace icons added by the element.
     if (drawn ? this.#icons.get(drawn) !== name : !button.childNodes.length) {
       const next = icon(name, `carousel-${part}-icon`)
       this.#icons.set(next, name)
@@ -342,12 +439,12 @@ export class HuiCarousel extends HuiElement {
       status = createPart("span", "carousel-status")
       this.append(status)
     }
-    setAttr(status, "aria-live", "polite")
     setAttr(status, "aria-atomic", "true")
 
     if (viewport && this.#resize) {
       this.#resize.disconnect()
       this.#resize.observe(viewport)
+      for (const item of items) this.#resize.observe(item)
     }
 
     const first = !this.#measured

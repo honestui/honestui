@@ -548,9 +548,7 @@ main .letter h2 {
 @media (prefers-reduced-motion: no-preference) {
   .action,
   .copy {
-    transition:
-      background-color var(--hui-duration-fast) var(--hui-ease-out),
-      scale var(--hui-duration-fast) var(--hui-ease-out);
+    transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
   }
 
   .stamp {
@@ -572,7 +570,7 @@ main .letter h2 {
 
 .action:active,
 .copy:active {
-  scale: var(--hui-scale-pressed);
+  filter: brightness(0.9);
 }
 
 @keyframes stick {

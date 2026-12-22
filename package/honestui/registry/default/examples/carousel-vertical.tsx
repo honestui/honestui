@@ -21,10 +21,10 @@ export default function CarouselVertical() {
       orientation="vertical"
       className="flex w-full max-w-sm items-center gap-[var(--hui-space-3)]"
     >
-      <CarouselContent className="h-28 flex-1">
+      <CarouselContent className="h-32 flex-1">
         {updates.map((update) => (
           <CarouselItem key={update.time}>
-            <div className="flex h-28 flex-col justify-center gap-2 rounded-xl border bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)] px-[var(--hui-space-4)]">
+            <div className="flex h-full flex-col justify-center gap-2 rounded-xl border bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)] px-[var(--hui-space-4)]">
               <span className="flex items-center gap-2 font-medium text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] tabular-nums">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--hui-color-background-accent-emphasis)]" />
                 {update.time}

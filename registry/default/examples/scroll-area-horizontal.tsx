@@ -11,7 +11,9 @@ export default function ScrollAreaHorizontal() {
   return (
     <ScrollArea
       orientation="horizontal"
-      className="max-w-md rounded-xl border bg-background shadow-[var(--hui-shadow-soft)]"
+      role="region"
+      aria-label="Task board"
+      className="w-full min-w-0 max-w-md rounded-xl border bg-background shadow-[var(--hui-shadow-soft)]"
     >
       <div className="flex w-max gap-3 p-4">
         {columns.map((column) => (

@@ -23,7 +23,7 @@ const Icon = ({
 );
 
 export const ArrowRight = () => (
-	<Icon title="Arrow Right">
+	<Icon title="Arrow Right" data-gooey-icon="arrow">
 		<path d="M5 12h14" />
 		<path d="m12 5 7 7-7 7" />
 	</Icon>

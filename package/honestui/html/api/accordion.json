@@ -9,7 +9,8 @@
     { "name": "collapsible", "type": "boolean", "default": true, "description": "Set to `false` so the open section cannot be closed on its own. Has no effect with `multiple`." },
     { "name": "disabled", "type": "boolean", "default": false, "description": "Lock every section." },
     { "name": "orientation", "type": "\"vertical\" | \"horizontal\"", "default": "vertical", "description": "Which arrow keys move between headings: up and down, or left and right." },
-    { "name": "loop-focus", "type": "boolean", "default": true, "description": "Set to `false` to stop the arrow keys at the first and last heading." }
+    { "name": "loop-focus", "type": "boolean", "default": true, "description": "Set to `false` to stop the arrow keys at the first and last heading." },
+    { "name": "data-variant", "type": "\"default\" | \"contained\" | \"separated\"", "default": "default", "description": "`contained` puts the sections in one box. `separated` makes each one a card." }
   ],
   "properties": [
     { "name": "value", "type": "string | null", "description": "The same as the attribute." },

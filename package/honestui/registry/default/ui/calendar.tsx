@@ -1,8 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { useDirection } from "@base-ui/react/direction-provider"
 import { DayPicker, getDefaultClassNames } from "react-day-picker"
-import type { ChevronProps, DayProps, DropdownProps } from "react-day-picker"
+import type { ChevronProps, DayProps, DropdownProps, WeekNumberProps } from "react-day-picker"
 import {
   ChevronDown as ChevronDownIcon,
   ChevronLeft as ChevronLeftIcon,
@@ -26,7 +27,7 @@ import {
  * up exactly.
  */
 const DAY_BUTTON_CLASS =
-  "relative inline-flex h-full w-full cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-[var(--hui-radius-2)] border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-primary)] tabular-nums [font-size:13px] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-1px] disabled:cursor-not-allowed forced-colors:border forced-colors:border-transparent"
+  "relative inline-flex h-full w-full cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-[var(--hui-radius-2)] border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-primary)] tabular-nums [font-size:13px] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-1px] disabled:cursor-not-allowed forced-colors:forced-color-adjust-none forced-colors:text-[ButtonText] forced-colors:focus-visible:outline-[Highlight]"
 
 /*
  * Day states arrive as class names and data attributes on the grid cell, so
@@ -36,14 +37,14 @@ const DAY_BUTTON_CLASS =
 const DAY_CELL_CLASS = cn(
   "size-(--hui-space-9) p-0 text-center align-middle",
   "[&[data-today]>button]:after:pointer-events-none [&[data-today]>button]:after:absolute [&[data-today]>button]:after:bottom-[3px] [&[data-today]>button]:after:left-1/2 [&[data-today]>button]:after:size-1 [&[data-today]>button]:after:-translate-x-1/2 [&[data-today]>button]:after:rounded-full [&[data-today]>button]:after:bg-current [&[data-today]>button]:after:content-['']",
-  "[&[data-today]:not([data-selected])>button]:text-[var(--hui-accent-11)] [&[data-today]:not([data-selected])>button]:font-semibold",
-  "[&[data-disabled]>button]:pointer-events-none [&[data-disabled]>button]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]! [&[data-disabled]>button]:line-through",
-  "[&[data-outside]:not([data-disabled]):not([data-selected])>button]:text-[var(--hui-color-foreground-base-tertiary)]"
+  "[&[data-today]:not([data-selected])>button]:text-[var(--hui-accent-11)] [&[data-today]:not([data-selected])>button]:font-semibold forced-colors:[&[data-today]:not([data-selected])>button]:text-[CanvasText]",
+  "[&[data-disabled]>button]:pointer-events-none [&[data-disabled]>button]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]! [&[data-disabled]>button]:line-through forced-colors:[&[data-disabled]>button]:text-[GrayText]!",
+  "[&[data-outside]:not([data-disabled]):not([data-selected])>button]:text-[var(--hui-color-foreground-base-tertiary)] forced-colors:[&[data-outside]:not([data-selected])>button]:text-[GrayText]"
 )
 
 // Selected days use the accent fill and its matching contrast color.
 const SELECTED_CLASS =
-  "[&>button]:bg-[var(--hui-color-background-accent-emphasis)] [&>button]:text-[var(--hui-color-foreground-accent-emphasis)] [&>button]:[font-weight:var(--hui-font-weight-medium)] [&>button:hover]:bg-[var(--hui-color-background-accent-emphasis-hover)] forced-colors:[&>button]:bg-[Highlight] forced-colors:[&>button]:text-[HighlightText]"
+  "[&>button]:bg-[var(--hui-color-background-accent-emphasis)] [&>button]:text-[var(--hui-color-foreground-accent-emphasis)] [&>button]:[font-weight:var(--hui-font-weight-medium)] [&>button:hover]:bg-[var(--hui-color-background-accent-emphasis-hover)] [&>button:focus-visible]:outline-[var(--hui-color-foreground-accent-emphasis)] [&>button:focus-visible]:outline-offset-[-4px] forced-colors:[&>button]:bg-[Highlight] forced-colors:[&>button]:text-[HighlightText] forced-colors:[&>button:focus-visible]:outline-[HighlightText]"
 
 // Ranges read as one continuous band. The tint is painted on the grid cells, so
 // neighbouring days meet without a seam, and it stops halfway under each
@@ -54,7 +55,7 @@ const RANGE_START_CLASS =
 const RANGE_END_CLASS =
   "not-data-range-start:[background:linear-gradient(to_left,transparent_50%,color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)_50%)] not-data-range-start:rtl:[background:linear-gradient(to_right,transparent_50%,color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)_50%)]"
 const RANGE_MIDDLE_CLASS =
-  "bg-[color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)] first:rounded-s-[var(--hui-radius-2)] last:rounded-e-[var(--hui-radius-2)] [&>button]:bg-transparent! [&>button]:text-[var(--hui-color-foreground-base-primary)]! [&>button]:shadow-none! [&>button]:[font-weight:var(--hui-font-weight-regular)]! [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-accent-9)_18%,transparent)]!"
+  "bg-[color-mix(in_oklch,var(--hui-accent-9)_13%,transparent)] first:rounded-s-[var(--hui-radius-2)] [[data-slot=calendar-week-number]+&]:rounded-s-[var(--hui-radius-2)] [[data-hidden]+&]:rounded-s-[var(--hui-radius-2)] last:rounded-e-[var(--hui-radius-2)] has-[+_[data-hidden]]:rounded-e-[var(--hui-radius-2)] [&>button]:bg-transparent! [&>button]:text-[var(--hui-color-foreground-base-primary)]! [&>button]:shadow-none! [&>button]:[font-weight:var(--hui-font-weight-regular)]! [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-accent-9)_18%,transparent)]! [&>button:focus-visible]:[outline:var(--hui-focus-ring)]! [&>button:focus-visible]:outline-offset-[-2px]! forced-colors:[&>button]:rounded-none forced-colors:[&>button]:border-y-2 forced-colors:[&>button]:border-[Highlight] forced-colors:[&>button]:text-[CanvasText]! forced-colors:[&>button:focus-visible]:outline-[CanvasText]!"
 
 // Same cell DayPicker renders, plus the day's place in a range as data
 // attributes, so styles can tell a one-day range from the ends of a longer one.
@@ -68,6 +69,11 @@ function CalendarDay({ day, modifiers, ...props }: DayProps) {
       {...props}
     />
   )
+}
+
+function CalendarWeekNumber({ week, ...props }: WeekNumberProps) {
+  void week
+  return <th data-slot="calendar-week-number" {...props} />
 }
 
 function CalendarChevron({ className, orientation, size }: ChevronProps) {
@@ -165,6 +171,7 @@ function Calendar({
   hideNavigation,
   ...props
 }: CalendarProps) {
+  const direction = useDirection()
   const defaults = getDefaultClassNames()
   const navButton = cn(
     buttonVariants({ variant: "ghost", size: "icon-sm" }),
@@ -176,6 +183,7 @@ function Calendar({
   return (
     <DayPicker
       data-slot="calendar"
+      dir={direction === "rtl" ? "rtl" : undefined}
       numberOfMonths={numberOfMonths}
       showOutsideDays={showOutsideDays}
       // Every month renders six weeks, so the calendar keeps one height
@@ -186,8 +194,9 @@ function Calendar({
       className={cn("w-fit max-w-full p-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)]", className)}
       classNames={{
         root: cn(defaults.root, "relative"),
-        months: "relative flex flex-col gap-y-(--hui-space-6) sm:flex-row sm:items-start sm:gap-x-(--hui-space-7)",
-        month: "flex min-w-0 flex-col",
+        // Wrap whole months before the table starts compressing day targets.
+        months: "relative flex flex-wrap items-start justify-center gap-x-(--hui-space-7) gap-y-(--hui-space-6)",
+        month: "flex min-w-0 max-w-full flex-col",
         // The nav overlays the first caption row, so previous and next sit on
         // either side of the month names however many months are shown.
         nav: "pointer-events-none absolute inset-x-0 top-0 z-10 flex h-(--hui-space-9) items-center justify-between",
@@ -207,7 +216,7 @@ function Calendar({
         weeks: "",
         week: "",
         week_number:
-          "w-(--hui-space-9) text-center align-middle text-[var(--hui-color-foreground-base-tertiary)] [font-size:var(--hui-font-size-small)]",
+          "w-(--hui-space-9) text-center align-middle text-[var(--hui-color-foreground-base-tertiary)] tabular-nums [font-weight:var(--hui-font-weight-regular)] [font-size:var(--hui-font-size-mini)]",
         week_number_header: "w-(--hui-space-9)",
         day: DAY_CELL_CLASS,
         day_button: DAY_BUTTON_CLASS,
@@ -227,6 +236,7 @@ function Calendar({
         Chevron: CalendarChevron,
         Day: CalendarDay,
         Dropdown: CalendarDropdown,
+        WeekNumber: CalendarWeekNumber,
         ...components,
       }}
       {...props}

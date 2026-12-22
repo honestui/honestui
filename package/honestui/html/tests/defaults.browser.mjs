@@ -6,6 +6,40 @@ import { chromium } from "playwright-core"
 // Exercise the distributed styles in isolation. A playground or docs page
 // can hide missing base styles, especially on compound components.
 for (const stylesheet of ["html.css", "html.embed.css"]) {
+  test(`${stylesheet} preserves system colors on controls generated without data-slot`, async (t) => {
+    const browser = await chromium.launch()
+    t.after(() => browser.close())
+    const page = await browser.newPage({ forcedColors: "active", reducedMotion: "reduce" })
+    const css = await readFile(new URL(`../../dist/${stylesheet}`, import.meta.url), "utf8")
+    await page.setContent(`<!doctype html><style>${css}</style>
+      <span class="hui-radio" data-checked><span class="hui-radio-indicator" data-checked></span></span>
+      <span class="hui-switch" data-unchecked><span class="hui-switch-thumb" data-unchecked></span></span>
+      <button class="hui-toggle-group-item" data-pressed aria-pressed="true">In review</button>
+      <div class="hui-slider-track"><div class="hui-slider-indicator"></div></div>
+      <span id="palette" style="color: CanvasText; background: Highlight; forced-color-adjust: none"></span>`)
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme, forcedColors: "active" })
+      const colors = await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme
+        const style = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo)
+        return {
+          text: style("#palette").color,
+          highlight: style("#palette").backgroundColor,
+          radioDot: style(".hui-radio-indicator", "::before").backgroundColor,
+          switchThumb: style(".hui-switch-thumb").backgroundColor,
+          pressed: style(".hui-toggle-group-item").outlineStyle,
+          sliderFill: style(".hui-slider-indicator").backgroundColor,
+          sliderBorder: style(".hui-slider-track").borderWidth,
+        }
+      }, colorScheme)
+      assert.equal(colors.radioDot, colors.text)
+      assert.equal(colors.switchThumb, colors.text)
+      assert.equal(colors.pressed, "solid")
+      assert.equal(colors.sliderFill, colors.highlight)
+      assert.equal(colors.sliderBorder, "1px")
+    }
+  })
+
   test(`${stylesheet} works without a reset or example classes`, async (t) => {
     const browser = await chromium.launch()
     t.after(() => browser.close())

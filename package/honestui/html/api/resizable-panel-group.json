@@ -11,11 +11,12 @@
     { "name": "sizes", "type": "number[]", "description": "The size of every panel, in percent. Read only." }
   ],
   "methods": [
+    { "name": "resizePanel(panel, size)", "type": "void", "description": "Set a panel’s size as a percentage, within the limits of both panels." },
     { "name": "togglePanel(panel)", "type": "void", "description": "Collapse a collapsible panel, or return it to its last open size." }
   ],
   "events": [
     { "name": "input", "detail": "{ sizes: number[] }", "description": "A handle is being dragged." },
-    { "name": "change", "detail": "{ sizes: number[] }", "description": "A drag ended, or a key or `togglePanel()` changed the sizes." }
+    { "name": "change", "detail": "{ sizes: number[] }", "description": "A drag ended, or a key, `resizePanel()`, or `togglePanel()` changed the sizes." }
   ],
   "partAttributes": [
     { "part": "resizable-panel", "name": "default-size", "type": "number", "description": "Starting size, in percent. Read once. Without it, an equal share." },

@@ -20,8 +20,9 @@
   ],
   "model": { "attribute": "open", "event": "toggle", "detail": "open" },
   "partAttributes": [
-    { "part": "alert-dialog-popup", "name": "autofocus", "type": "boolean", "description": "On any control, or on an element with `tabindex=\"-1\"`, inside it: focus starts here instead of on the first control." }
+    { "part": "alert-dialog-popup", "name": "autofocus", "type": "boolean", "description": "On any control, or on an element with `tabindex=\"-1\"`, inside it: focus starts here instead of on the first control." },
+    { "part": "alert-dialog-media", "name": "data-tone", "type": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"", "default": "neutral", "description": "Color of the icon above the title." }
   ],
-  "parts": ["alert-dialog-trigger", "alert-dialog-backdrop", "alert-dialog-viewport", "alert-dialog-positioner", "alert-dialog-popup", "alert-dialog-header", "alert-dialog-title", "alert-dialog-description", "alert-dialog-body", "alert-dialog-footer", "alert-dialog-close"],
+  "parts": ["alert-dialog-trigger", "alert-dialog-backdrop", "alert-dialog-viewport", "alert-dialog-positioner", "alert-dialog-popup", "alert-dialog-header", "alert-dialog-title", "alert-dialog-description", "alert-dialog-body", "alert-dialog-footer", "alert-dialog-close", "alert-dialog-media"],
   "example": "<hui-alert-dialog class=\"hui-alert-dialog\">\n  <button class=\"hui-button hui-alert-dialog-trigger\" type=\"button\" data-variant=\"destructive-outline\">Delete workspace</button>\n  <div class=\"hui-alert-dialog-popup\">\n    <div class=\"hui-alert-dialog-header\">\n      <h2 class=\"hui-alert-dialog-title\">Delete Design workspace?</h2>\n      <p class=\"hui-alert-dialog-description\">This deletes the workspace and its 38 files. You cannot undo it.</p>\n    </div>\n    <div class=\"hui-alert-dialog-footer\">\n      <button class=\"hui-button hui-alert-dialog-close\" type=\"button\" data-variant=\"ghost\">Keep workspace</button>\n      <button class=\"hui-button hui-alert-dialog-close\" type=\"button\" data-variant=\"destructive\">Delete workspace</button>\n    </div>\n  </div>\n</hui-alert-dialog>"
 }

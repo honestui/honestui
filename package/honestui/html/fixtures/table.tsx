@@ -14,8 +14,11 @@ import { fixture } from "../fixture"
 
 export default fixture({
   name: "table",
-  render: () => (
-    <Table>
+  axes: {
+    striped: { values: [false, true], on: "table" },
+  },
+  render: ({ striped }) => (
+    <Table striped={striped as boolean}>
       <TableCaption>Project budgets this quarter</TableCaption>
       <TableHeader>
         <TableRow>
@@ -49,4 +52,37 @@ export default fixture({
       </TableFooter>
     </Table>
   ),
+  groups: [
+    {
+      axes: {
+        pinned: { values: ["none", "start", "end"], on: "table-cell" },
+      },
+      render: ({ pinned }) => (
+        <Table>
+          <TableBody>
+            <TableRow>
+              <TableCell pinned={pinned === "none" ? undefined : (pinned as never)}>INV-1042</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      ),
+    },
+    {
+      axes: {
+        headPinned: { values: ["none", "start", "end"], on: "table-head", attr: "data-pinned", modifier: "pinned" as never },
+      },
+      parts: { "[data-slot=table-sort] > svg": "table-sort-icon" },
+      render: ({ headPinned }) => (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col" pinned={headPinned === "none" ? undefined : (headPinned as never)} sort="asc" onSort={() => {}}>
+                Due date
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+        </Table>
+      ),
+    },
+  ],
 })

@@ -21,7 +21,7 @@ export default function CalendarRange() {
       : 0
 
   return (
-    <div className="flex flex-col items-center gap-[var(--hui-space-3)]">
+    <div className="flex w-full min-w-0 flex-col items-center gap-[var(--hui-space-3)]">
       <Calendar
         labels={{ labelNav: () => "Date range navigation" }}
         mode="range"
@@ -33,7 +33,7 @@ export default function CalendarRange() {
       />
       <p
         aria-live="polite"
-        className="m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
+        className="m-0 [unicode-bidi:plaintext] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
       >
         {range?.from && range.to
           ? `${nights} ${nights === 1 ? "night" : "nights"} selected`

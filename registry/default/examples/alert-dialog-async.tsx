@@ -54,7 +54,7 @@ export default function AlertDialogAsync() {
           setOpen(next)
         }}
       >
-        <AlertDialogTrigger render={<Button variant="outline" />}>
+        <AlertDialogTrigger render={<Button variant="outline" className="whitespace-normal text-balance" />}>
           Remove Dana from the workspace
         </AlertDialogTrigger>
         <AlertDialogPopup>

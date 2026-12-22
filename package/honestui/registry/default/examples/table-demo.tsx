@@ -74,7 +74,7 @@ export default function TableDemo() {
               <TableRow key={name}>
                 <TableHead scope="row">
                   <div className="flex items-center gap-3">
-                    <span className="hidden size-8 shrink-0 place-items-center rounded-[var(--hui-radius-2)] border bg-background @sm:grid">
+                    <span className="hidden size-8 shrink-0 place-items-center rounded-[var(--hui-radius-2)] border bg-background @md:grid">
                       <Icon aria-hidden="true" className="size-4" />
                     </span>
                     <span className="min-w-0 [overflow-wrap:anywhere]">
@@ -94,7 +94,7 @@ export default function TableDemo() {
         <TableFooter>
           <TableRow>
             <TableCell colSpan={2}>Total budget</TableCell>
-            <TableCell className="text-end font-medium whitespace-nowrap tabular-nums">{dollars.format(total)}</TableCell>
+            <TableCell className="text-end whitespace-nowrap tabular-nums">{dollars.format(total)}</TableCell>
           </TableRow>
         </TableFooter>
       </Table>

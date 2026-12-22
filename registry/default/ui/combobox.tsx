@@ -9,6 +9,7 @@ import {
 } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
+import { usePopupAccessibility } from "@/registry/default/ui/popup-accessibility"
 import { Input } from "@/registry/default/ui/input"
 import { ScrollArea } from "@/registry/default/ui/scroll-area"
 import { useDensity } from "@/registry/default/ui/density"
@@ -63,6 +64,7 @@ function ComboboxInput({
   showClear = false,
   triggerProps,
   clearProps,
+  startAddon,
   size,
   ...props
 }: Omit<ComboboxPrimitive.Input.Props, "size"> & {
@@ -72,6 +74,8 @@ function ComboboxInput({
   triggerProps?: ComboboxPrimitive.Trigger.Props
   /** Props for the built-in clear button, e.g. a translated `aria-label`. */
   clearProps?: ComboboxPrimitive.Clear.Props
+  /** Icon or short text at the start of the field, such as a search icon. */
+  startAddon?: React.ReactNode
   size?: "sm" | "default" | "lg" | number
 }) {
   const { setAnchor, multiple } = React.useContext(ComboboxContext)
@@ -113,12 +117,28 @@ function ComboboxInput({
       ref={insidePopup ? undefined : setAnchor}
       className="group/combobox-field relative w-full has-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]"
     >
+      {startAddon != null && (
+        <span
+          aria-hidden="true"
+          data-slot="combobox-start-addon"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 z-1 flex items-center text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+            sizeValue === "sm" ? "start-2.5" : "start-3"
+          )}
+        >
+          {startAddon}
+        </span>
+      )}
       <ComboboxPrimitive.Input
         data-slot="combobox-input"
         className={cn(
           sizeValue === "sm"
             ? "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-6.5"
             : "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-7",
+          startAddon != null &&
+            (sizeValue === "sm"
+              ? "*:data-[slot=combobox-input]:ps-8"
+              : "*:data-[slot=combobox-input]:ps-9"),
           className
         )}
         render={
@@ -183,20 +203,29 @@ function ComboboxTrigger({
 function ComboboxPopup({
   className,
   children,
+  side,
   sideOffset = 6,
+  align,
+  alignOffset,
   ...props
-}: ComboboxPrimitive.Popup.Props & {
-  sideOffset?: number
-}) {
+}: ComboboxPrimitive.Popup.Props &
+  Pick<
+    ComboboxPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  >) {
   const { anchor } = React.useContext(ComboboxContext)
   const density = useDensity()
 
+  const portalRef = usePopupAccessibility(true)
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal ref={portalRef}>
       <ComboboxPrimitive.Positioner
         data-slot="combobox-positioner"
         className="z-[var(--hui-z-index-portal)] select-none"
+        side={side}
         sideOffset={sideOffset}
+        align={align}
+        alignOffset={alignOffset}
         anchor={anchor ?? undefined}
       >
         <span className="relative flex max-h-full">
@@ -204,7 +233,7 @@ function ComboboxPopup({
             data-slot="combobox-popup"
             data-density={density}
             className={cn(
-              "box-border flex max-h-[min(var(--available-height),320px)] min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) flex-col overflow-auto rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! data-ending-style:opacity-0 motion-safe:data-starting-style:scale-[0.97] data-starting-style:opacity-0 [&:has([data-slot=combobox-list]:empty):not(:has([data-slot=combobox-empty]:not(:empty)))]:border-0",
+              "box-border flex max-h-[min(var(--available-height),320px)] min-w-[min(var(--anchor-width),var(--available-width))] max-w-(--available-width) origin-(--transform-origin) flex-col overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! data-ending-style:opacity-0 motion-safe:data-starting-style:scale-[0.97] data-starting-style:opacity-0 [&:has([data-slot=combobox-list]:empty):not(:has([data-slot=combobox-empty]:not(:empty)))]:border-0",
               className
             )}
             {...props}
@@ -253,6 +282,7 @@ function ComboboxSeparator({
         className
       )}
       data-slot="combobox-separator"
+      aria-hidden="true"
       {...props}
     />
   )
@@ -313,7 +343,7 @@ function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
 
 function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
   return (
-    <ScrollArea className="flex-1">
+    <ScrollArea fade className="flex-1 scroll-py-2 [--scroll-fade:0.5rem]">
       <ComboboxPrimitive.List
         data-slot="combobox-list"
         className={cn(

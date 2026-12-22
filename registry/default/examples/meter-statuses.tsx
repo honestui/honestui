@@ -10,33 +10,33 @@ const readings = [
     name: "CPU",
     status: "Normal, 38%",
     value: 38,
-    color: "bg-[var(--hui-color-background-success-emphasis)]",
+    tone: "success",
   },
   {
     name: "Memory",
     status: "High, 79%",
     value: 79,
-    color: "bg-[var(--hui-color-background-attention-emphasis)]",
+    tone: "warning",
   },
   {
     name: "Disk",
     status: "Critical, 96%",
     value: 96,
-    color: "bg-[var(--hui-color-background-danger-emphasis)]",
+    tone: "danger",
   },
 ] as const
 
 export default function MeterStatuses() {
   return (
     <div className="grid w-full max-w-xs gap-5">
-      {readings.map(({ name, status, value, color }) => (
-        <Meter key={name} value={value} aria-valuetext={status}>
+      {readings.map(({ name, status, value, tone }) => (
+        <Meter key={name} value={value} tone={tone} aria-valuetext={status}>
           <div className="flex items-center justify-between gap-2 text-xs">
             <MeterLabel>{name}</MeterLabel>
             <span>{status}</span>
           </div>
           <MeterTrack>
-            <MeterIndicator className={color} />
+            <MeterIndicator />
           </MeterTrack>
         </Meter>
       ))}

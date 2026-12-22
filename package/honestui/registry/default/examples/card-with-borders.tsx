@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { Button } from "@/registry/default/ui/button"
 import {
   Card,
@@ -22,8 +24,8 @@ export default function CardWithBorders() {
         <CardTitle>Billing</CardTitle>
         <CardDescription>Northwind workspace</CardDescription>
         <CardAction>
-          <Button variant="outline" size="sm">
-            Edit
+          <Button variant="outline" size="sm" render={<Link href="/docs/saas/billing#change-plan" />}>
+            Plans
           </Button>
         </CardAction>
       </CardHeader>
@@ -38,8 +40,12 @@ export default function CardWithBorders() {
         </dl>
       </CardPanel>
       <CardFooter className="justify-end gap-2 border-t">
-        <Button variant="ghost">Cancel plan</Button>
-        <Button>Add seats</Button>
+        <Button variant="ghost" render={<Link href="/docs/saas/billing#invoice-history" />}>
+          Invoices
+        </Button>
+        <Button render={<Link href="/docs/saas/billing#billing-overview" />}>
+          Add seats
+        </Button>
       </CardFooter>
     </Card>
   )

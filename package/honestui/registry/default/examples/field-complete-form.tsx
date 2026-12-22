@@ -40,11 +40,10 @@ export default function FieldCompleteFormDemo() {
   return (
     <Form onSubmit={onSubmit} className="grid w-full max-w-72 gap-4">
       <Field validationMode="onBlur">
-        <FieldLabel>
-          Full name <span aria-hidden="true">*</span>
-        </FieldLabel>
+        <FieldLabel required>Full name</FieldLabel>
         <FieldControl
           name="fullName"
+          autoComplete="name"
           type="text"
           placeholder="Ada Lovelace"
           required
@@ -53,11 +52,10 @@ export default function FieldCompleteFormDemo() {
       </Field>
 
       <Field validationMode="onBlur">
-        <FieldLabel>
-          Email address <span aria-hidden="true">*</span>
-        </FieldLabel>
+        <FieldLabel required>Email address</FieldLabel>
         <FieldControl
           name="email"
+          autoComplete="email"
           type="email"
           placeholder="ada@example.com"
           required
@@ -98,7 +96,7 @@ export default function FieldCompleteFormDemo() {
       </Field>
 
       <Button type="submit">Save profile</Button>
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="text-sm wrap-anywhere text-muted-foreground empty:sr-only" role="status">
         {status}
       </p>
     </Form>

@@ -9,7 +9,7 @@ import {
 export default function CollapsibleDemo() {
   return (
     <Collapsible className="w-full max-w-xs rounded-xl border bg-background p-4 shadow-[var(--hui-shadow-feather)]">
-      <CollapsibleTrigger className="inline-flex w-full items-center justify-between gap-2 text-sm font-semibold motion-safe:[&_svg]:transition-transform data-panel-open:[&_svg]:rotate-180">
+      <CollapsibleTrigger className="inline-flex w-full items-center justify-between gap-2 text-sm font-semibold! motion-safe:[&_svg]:transition-transform data-panel-open:[&_svg]:rotate-180">
         Recovery keys
         <ChevronDownIcon aria-hidden="true" className="size-4" />
       </CollapsibleTrigger>

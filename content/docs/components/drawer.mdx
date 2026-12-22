@@ -42,6 +42,8 @@ npm install @base-ui/react
 
 <ComponentSource name="drawer" title="components/ui/drawer.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -112,15 +114,17 @@ Choices for one item. The destructive action sits apart from the list so a slopp
 
 ### Rest at preset heights
 
+Choose **Show all stops** or drag the handle up to expand the route. **Show summary** returns it to the shorter height.
+
 <ForReact>
 
-The drawer opens as a short summary. Dragging it up shows every stop. Pass the resting heights to `snapPoints`: a number from 0 to 1 is a fraction of the screen, a larger number is pixels, and a string takes `px` or `rem`. They work on bottom drawers.
+Pass the resting heights to `snapPoints` on a bottom drawer. A number from 0 to 1 is a fraction of the screen, a larger number is pixels, and a string takes `px` or `rem`.
 
 </ForReact>
 
 <ForHtml>
 
-The drawer opens as a short summary. Dragging the handle up shows every stop. Write the resting heights in `snap-points` as JSON, such as `["220px", 1]`: a number from 0 to 1 is a fraction of the screen, a larger number is pixels, and a string takes `px` or `rem`. They work on top and bottom drawers. `snap-point` holds the current one, and `snap-point-change` fires when it changes.
+Write the resting heights in `snap-points` as JSON, such as `["220px", 1]`. A number from 0 to 1 is a fraction of the screen, a larger number is pixels, and a string takes `px` or `rem`. They work on top and bottom drawers. Set `snap-point` to change the height from a button. Listen for `snap-point-change` to update the button after a drag.
 
 </ForHtml>
 
@@ -175,6 +179,7 @@ You need to:
 
 - Include a <ForReact>`DrawerTitle`</ForReact><ForHtml>`hui-drawer-title`</ForHtml>. It is the name screen readers announce.
 - Add a visible close or cancel button to any drawer with a form. The handle is hidden from screen readers.
+- If dragging changes the height, give people a button that does the same thing.
 
 ## Don't do this
 

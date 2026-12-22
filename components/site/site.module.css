@@ -357,7 +357,7 @@
 }
 
 .quietButton:active {
-  scale: var(--hui-scale-pressed);
+  filter: brightness(0.9);
 }
 
 /* ---------------------------------------------------------------- */

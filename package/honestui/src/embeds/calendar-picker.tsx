@@ -1,5 +1,6 @@
 import { createElement, useState, type ElementType } from "react"
-import { define } from "../elements/core"
+import { DirectionProvider } from "@base-ui/react/direction-provider"
+import { define, isRtl } from "../elements/core"
 import { HuiReactEmbed, type EmbedOptions } from "./embed"
 
 function resolveDates(value: unknown): unknown {
@@ -30,6 +31,7 @@ function CalendarSurface({ component, options, select }: {
   const value = selected === undefined ? selection : resolveDates(selected)
   return createElement(component, {
     ...props,
+    modifiers: resolveDates(props.modifiers),
     disabled: resolveDates(disabled),
     hidden: resolveDates(hidden),
     today: resolveDates(today),
@@ -47,6 +49,7 @@ function CalendarSurface({ component, options, select }: {
 }
 
 export class HuiCalendarPicker extends HuiReactEmbed {
+  static observedAttributes = [...HuiReactEmbed.observedAttributes, "dir"]
   protected readonly catalog = {
     calendar: () => import("../../registry/default/ui/calendar").then(module => module.Calendar),
   }
@@ -54,11 +57,13 @@ export class HuiCalendarPicker extends HuiReactEmbed {
   get type() { return "calendar" }
 
   protected async content(component: ElementType, options: EmbedOptions) {
-    return createElement(CalendarSurface, {
+    const direction = options.dir === "rtl" || options.dir === "ltr" ? options.dir : isRtl(this) ? "rtl" : "ltr"
+    const picker = createElement(CalendarSurface, {
       component,
-      options,
+      options: { ...options, dir: direction },
       select: value => this.emit("calendar-select", { value }),
     })
+    return createElement(DirectionProvider, { direction }, picker)
   }
 }
 

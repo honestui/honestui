@@ -105,6 +105,12 @@ With `loop`, the next button on the last slide returns to the first.
 
 <ComponentPreview name="carousel-loop" />
 
+### Automatic playback
+
+<ForReact>`autoPlay`</ForReact><ForHtml>`autoplay`</ForHtml> sets the time between slides in milliseconds. The timer waits while the pointer is over the carousel or the carousel is off screen. Keyboard focus stops playback until someone presses Play. People who prefer reduced motion start with playback paused. Place <ForReact>`CarouselPlayPause`</ForReact><ForHtml>a button with class `hui-carousel-play-pause`</ForHtml> before the slides in the tab order so it is easy to reach.
+
+<ComponentPreview name="carousel-autoplay" />
+
 ### Thumbnails
 
 <ForReact>Build your own controls with `useCarousel`. Call it in a component placed inside `Carousel`.</ForReact><ForHtml>Build your own controls with `goTo()`. Listen for `change` to mark the current one.</ForHtml>
@@ -156,7 +162,7 @@ The carousel is a named region, and each slide is announced by its position, suc
 | <kbd>Home</kbd> / <kbd>End</kbd> | First or last slide |
 | <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> | Previous or next slide in a vertical carousel |
 
-Arrow keys work while focus is inside the carousel, and fields inside a slide keep theirs. The announcement and the names of slides, buttons, and dots are in English. <ForReact>Translate them with `labels` on `Carousel`.</ForReact><ForHtml>Translate them with `previous-label`, `next-label`, `slide-label`, `dot-label`, and `status-label` on the element.</ForHtml>
+Arrow keys work while focus is inside the carousel, and fields inside a slide keep theirs. The announcement and the names of slides, buttons, and dots are in English. <ForReact>Translate them with `labels` on `Carousel`.</ForReact><ForHtml>Translate them with `previous-label`, `next-label`, `slide-label`, `dot-label`, `play-label`, `pause-label`, and `status-label` on the element.</ForHtml>
 
 ## Don't do this
 
@@ -213,7 +219,8 @@ Put anything people need before they decide on the page itself.
 | `aria-label` | `string` | Required | Names the carousel for screen readers. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction the slides move. |
 | `loop` | `boolean` | `false` | Lets the buttons and keys wrap around the ends. |
-| `labels` | `{ status, slide, dot, previous, next }` | English | Translates built-in text. `status`, `slide`, and `dot` are functions of the position and the number of slides. |
+| `autoPlay` | `number` | None | Milliseconds before moving to the next slide. |
+| `labels` | `{ status, slide, dot, previous, next, play, pause }` | English | Translates built-in text. `status`, `slide`, and `dot` are functions of the position and the number of slides. |
 | `setApi` | `(api: CarouselApi) => void` | None | Gives you the carousel state each time it changes. |
 | `onIndexChange` | `(index: number) => void` | None | Runs when the current slide changes. |
 
@@ -228,5 +235,6 @@ Put anything people need before they decide on the page itself.
 | `canScrollPrev` / `canScrollNext` | `boolean` | Whether there is a slide in that direction. |
 | `scrollPrev()` / `scrollNext()` | function | Moves one slide. |
 | `scrollTo(index)` | function | Moves to a slide. |
+| `playing` / `setPlaying(playing)` | `boolean` / function | Whether `autoPlay` is on, and a way to change it. |
 
-`CarouselContent`, `CarouselItem`, and `CarouselDots` accept `div` props. `CarouselPrevious` and `CarouselNext` accept [Button](/docs/components/button) props, with `variant="outline"` and `size="icon-sm"` as defaults.
+`CarouselContent`, `CarouselItem`, and `CarouselDots` accept `div` props. `CarouselPrevious`, `CarouselNext`, and `CarouselPlayPause` accept [Button](/docs/components/button) props, with `variant="outline"` and `size="icon-sm"` as defaults.

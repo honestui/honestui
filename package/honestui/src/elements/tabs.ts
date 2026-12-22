@@ -1,6 +1,7 @@
 import {
   HuiElement,
   createPart,
+  prefersReducedMotion,
   defaultAttr,
   define,
   ensureId,
@@ -45,6 +46,8 @@ export class HuiTabs extends HuiElement {
   static observedAttributes = ["value", "orientation"]
 
   #resize: ResizeObserver | null = null
+  #observed = new Set<HTMLElement>()
+  #revealed = false
 
   get value(): string | null {
     return this.getAttribute("value")
@@ -66,6 +69,12 @@ export class HuiTabs extends HuiElement {
     this.listen(this, "keydown", (event) => {
       const tab = this.closestPart(event.target, "tabs-trigger")
       if (!tab) return
+      // A manual arrow focus does not select. Let Tab leave the whole list
+      // from either side without visiting the selected tab a second time.
+      if (event.key === "Tab" && !event.defaultPrevented && !tab.hasAttribute("data-active")) {
+        roveTabindex(this.findAll("tabs-trigger"), tab)
+        return
+      }
       const next = nextByKey(event, this.findAll("tabs-trigger"), tab, {
         orientation: this.orientation,
         rtl: isRtl(this),
@@ -75,14 +84,62 @@ export class HuiTabs extends HuiElement {
       next.focus()
       if (this.flag("activate-on-focus")) this.#select(next)
     })
+    this.listen(this, "focusin", (event) => {
+      const tab = this.closestPart(event.target, "tabs-trigger")
+      if (!tab) return
+      if (tab.matches(":focus-visible")) this.#revealActive("instant")
+    })
+    this.listen(this, "focusout", (event) => {
+      if (!this.closestPart(event.target, "tabs-trigger") || this.closestPart(event.relatedTarget, "tabs-trigger")) return
+      const tabs = this.findAll("tabs-trigger")
+      roveTabindex(tabs, tabs.find(tab => tab.hasAttribute("data-active")) ?? null)
+    })
+    // `scroll` does not bubble, so it is caught on the way down.
+    this.listen(this, "scroll", (event) => {
+      if (event.target instanceof Element && event.target.matches(".hui-tabs-list")) this.#markEdges()
+    }, { capture: true, passive: true })
     if (typeof ResizeObserver === "function") {
-      this.#resize = new ResizeObserver(() => this.#moveIndicator())
-      this.#resize.observe(this)
+      this.#resize = new ResizeObserver(() => {
+        this.#moveIndicator()
+        this.#revealActive("instant")
+      })
     }
+  }
+
+  /** Fade the edge of a scrolling row that hides more tabs. */
+  #markEdges() {
+    for (const list of this.findAll("tabs-list")) {
+      const hidden = list.scrollWidth - list.clientWidth
+      const scrolled = Math.abs(list.scrollLeft)
+      const start = Math.min(scrolled, 24)
+      const end = Math.min(Math.max(hidden - scrolled, 0), 24)
+      const rtl = isRtl(list)
+      setFlag(list, "data-overflowing", hidden > 1)
+      list.style.setProperty("--tabs-fade-left", `${rtl ? end : start}px`)
+      list.style.setProperty("--tabs-fade-right", `${rtl ? start : end}px`)
+    }
+  }
+
+  /** A manually focused tab takes priority over the selected tab. */
+  #revealActive(behavior: ScrollBehavior) {
+    for (const list of this.findAll("tabs-list")) {
+      const active = list.querySelector<HTMLElement>(":scope > .hui-tabs-trigger:focus-visible")
+        ?? list.querySelector<HTMLElement>(":scope > .hui-tabs-trigger[data-active]")
+      if (!active || list.scrollWidth - list.clientWidth <= 1) continue
+      const row = list.getBoundingClientRect()
+      const tab = active.getBoundingClientRect()
+      const clearance = Math.min(32, Math.max(0, (row.width - tab.width) / 2))
+      const left = tab.left - clearance - row.left
+      const right = tab.right + clearance - row.right
+      if (left < 0) list.scrollBy({ left, behavior })
+      else if (right > 0) list.scrollBy({ left: right, behavior })
+    }
+    this.#markEdges()
   }
 
   protected teardown() {
     this.#resize?.disconnect()
+    this.#observed.clear()
     this.#resize = null
   }
 
@@ -107,6 +164,12 @@ export class HuiTabs extends HuiElement {
     const tabs = this.findAll("tabs-trigger")
     const panels = this.findAll("tabs-content")
     const lists = this.findAll("tabs-list")
+    const observed = new Set([...lists, ...tabs])
+    for (const part of this.#observed) if (!observed.has(part)) this.#resize?.unobserve(part)
+    for (const part of observed) {
+      if (!this.#observed.has(part)) this.#resize?.observe(part, { box: "border-box" })
+    }
+    this.#observed = observed
 
     // With no value, the first tab that is not disabled is selected.
     if (this.value === null && tabs.length) {
@@ -163,6 +226,8 @@ export class HuiTabs extends HuiElement {
     }
 
     this.#moveIndicator()
+    this.#revealActive(this.#revealed && !prefersReducedMotion() ? "smooth" : "instant")
+    this.#revealed = true
   }
 
   /** Write the selected tab's box to the indicator, which the styles animate. */

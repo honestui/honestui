@@ -86,7 +86,7 @@ export default function ContextMenuFileRows() {
                   </MenuPopup>
                 </Menu>
               </ContextMenuTrigger>
-              <ContextMenuContent>
+              <ContextMenuContent aria-label={`Actions for ${file.name}`}>
                 <ContextMenuItem
                   leadingIcon={<CopyIcon />}
                   onClick={() => setStatus(`Copied link to ${file.name}.`)}

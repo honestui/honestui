@@ -5,7 +5,8 @@
   "summary": "A box that scrolls natively and draws its own scrollbars. The element wraps your content in a viewport and adds the scrollbars.",
   "attributes": [
     { "name": "orientation", "type": "\"vertical\" | \"horizontal\" | \"both\"", "default": "vertical", "description": "Which scrollbars to show." },
-    { "name": "overflow-edge-threshold", "type": "number", "default": 0, "description": "Pixels of hidden content before an edge attribute is set." }
+    { "name": "overflow-edge-threshold", "type": "number", "default": 0, "description": "Pixels of hidden content before an edge attribute is set." },
+    { "name": "data-fade", "type": "boolean", "default": false, "description": "Fades the content at an edge while there is more to scroll to that way." }
   ],
   "properties": [
     { "name": "orientation", "type": "string", "description": "Which scrollbars to show." },

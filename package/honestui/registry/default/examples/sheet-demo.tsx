@@ -46,12 +46,12 @@ export default function SheetDemo() {
             </SheetHeader>
             <div className="flex flex-col gap-4 px-4">
               <Field name="name">
-                <FieldLabel>Name</FieldLabel>
-                <FieldControl defaultValue={name} required />
+                <FieldLabel required>Name</FieldLabel>
+                <FieldControl key={name} defaultValue={name} required />
               </Field>
               <Field name="role">
                 <FieldLabel>Role</FieldLabel>
-                <FieldControl defaultValue={role} />
+                <FieldControl key={role} defaultValue={role} />
               </Field>
             </div>
             <SheetFooter>

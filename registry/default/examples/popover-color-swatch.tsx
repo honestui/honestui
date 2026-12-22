@@ -24,12 +24,12 @@ export default function PopoverColorSwatch() {
   return (
     <Popover>
       <PopoverTrigger render={<Button variant="secondary" />}>
-        <span aria-hidden="true" className={`size-3 rounded-full ${selected.className}`} />
+        <span aria-hidden="true" className={`size-3 rounded-full forced-color-adjust-none ${selected.className}`} />
         Label color: {selected.name}
       </PopoverTrigger>
       <PopoverPopup>
         <PopoverTitle className="mb-3">Label color</PopoverTitle>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {colors.map((color) => (
             <button
               key={color.name}
@@ -37,7 +37,7 @@ export default function PopoverColorSwatch() {
               aria-label={color.name}
               aria-pressed={color.name === selected.name}
               onClick={() => setSelected(color)}
-              className={`flex size-8 cursor-pointer items-center justify-center rounded-full border-0 text-white outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 ${color.className}`}
+              className={`flex size-8 cursor-pointer items-center justify-center rounded-full border-0 text-white outline-none forced-color-adjust-none forced-colors:focus-visible:[outline:2px_solid_CanvasText] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 ${color.className}`}
             >
               {color.name === selected.name ? <CheckIcon className="size-4" /> : null}
             </button>

@@ -87,15 +87,21 @@ Keep the real headers, which are already known, and use skeletons for the cells.
 
 <ComponentPreview name="skeleton-table" />
 
+### Animation
+
+<ForReact>`animation`</ForReact><ForHtml>`data-animation`</ForHtml> can be `shimmer`, `pulse`, or `none`. Pulse costs less to draw, so use it for a long table or a whole page.
+
+<ComponentPreview name="skeleton-animations" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
 ## Anatomy
 
-A skeleton is one `div`: a gray surface with a light band that moves across it. The band stands still when people ask for reduced motion.
+A skeleton is one `div`: a gray surface with a light band that moves across it. It stands still when people ask for reduced motion.
 
 ## Accessibility
 
 Screen readers find nothing in a skeleton, so you need to report the loading state yourself:
 
-- Hide the shapes with `aria-hidden="true"`.
+- <ForReact>Skeleton sets `aria-hidden="true"` on each shape. Hide the surrounding group too if it only contains placeholders.</ForReact><ForHtml>Hide the shapes with `aria-hidden="true"`.</ForHtml>
 - Set `aria-busy` on the region while it loads, and remove it when the content arrives.
 - Add one `role="status"` message for the region, such as "Loading invoices". Do not add one per shape.
 
@@ -160,8 +166,9 @@ A skeleton is a stand-in, not a wrapper. Show one or the other.
 
 ## API reference
 
-`Skeleton` renders a `div` and accepts native `div` props. It has no variants.
+`Skeleton` renders a `div` and accepts native `div` props.
 
 | Prop | Values | Default | Description |
 | --- | --- | --- | --- |
 | `className` | string | none | Size and shape, for example `h-4 w-40 rounded-full` |
+| `animation` | `"shimmer"`, `"pulse"`, `"none"` | `"shimmer"` | How it moves while loading |

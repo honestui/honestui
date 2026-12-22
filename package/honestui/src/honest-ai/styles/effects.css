@@ -28,20 +28,17 @@
     box-shadow var(--hui-duration-normal) var(--hui-ease-out),
     opacity var(--hui-duration-normal) var(--hui-ease-out),
     scale var(--hui-duration-press) var(--hui-ease-out);
-  /* Pressed states: acknowledge pointer-down near-instantly. Apply on
-       `:active`; releasing falls back to --hui-transition-interactive (200ms). */
+  /* Pressed states: colors change at once on pointer-down, so even a quick tap
+       shows; only movement is eased. Apply on `:active`; releasing falls back to
+       --hui-transition-interactive (200ms). */
   --hui-transition-pressed:
-    background-color var(--hui-duration-press) var(--hui-ease-out),
-    border-color var(--hui-duration-press) var(--hui-ease-out),
-    color var(--hui-duration-press) var(--hui-ease-out),
-    box-shadow var(--hui-duration-press) var(--hui-ease-out),
-    opacity var(--hui-duration-press) var(--hui-ease-out),
     transform var(--hui-duration-press) var(--hui-ease-out),
     scale var(--hui-duration-press) var(--hui-ease-out);
 
-  /* Pressed scale: a control shrinks slightly under the finger. Smaller
-       targets need a larger delta to read, so there are two steps. */
-  --hui-scale-pressed: 0.98; /* buttons, tabs, larger controls */
+  /* Pressed scale. Controls with a label answer with color alone: shrinking
+       one by a pixel redraws its text between sizes and reads as a stutter. A
+       theme can set a number to opt in. Small marks have no text to blur. */
+  --hui-scale-pressed: none; /* buttons, toggles, tabs */
   --hui-scale-pressed-strong: 0.94; /* checkbox, radio, chip dismiss */
 
   /* Ring offset: rings sit flush (0) by default. A control adds one of these

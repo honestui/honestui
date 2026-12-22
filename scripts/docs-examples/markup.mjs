@@ -1,6 +1,6 @@
 import { aliases } from "./aliases.mjs";
 import { Children, cloneElement, createContext, createElement, isValidElement, useContext, useId } from "react";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, CircleCheck, Ellipsis, GripHorizontal, GripVertical, Laptop, LoaderCircle, Minus, Monitor, Plus, Search, Smartphone, Tablet, X } from "honestui/icons";
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ChevronsUpDown, ChevronUp, CircleCheck, Ellipsis, GripHorizontal, GripVertical, Laptop, Minus, Monitor, Plus, Search, Smartphone, Tablet, X } from "honestui/icons";
 
 const kebab = (name) => name.replace(/([A-Z])([A-Z][a-z])/g, "$1-$2").replace(/([a-z\d])([A-Z])/g, "$1-$2").toLowerCase();
 const tags = new Set(["button", "input", "select", "textarea", "label", "form", "table", "thead", "tbody", "tfoot", "tr", "td", "th", "caption", "fieldset", "legend", "option", "optgroup", "progress", "meter"]);
@@ -11,11 +11,13 @@ const nativeTags = {
   "native-select-option": "option", "native-select-optgroup": "optgroup", "avatar-image": "img",
   "accordion-header": "h3", "field-control": "input", "field-label": "label", "field-description": "p", "fieldset-legend": "div", "empty-description": "p", "breadcrumb": "nav", "breadcrumb-list": "ol", "breadcrumb-item": "li",
   "breadcrumb-link": "a", "pagination": "nav", "pagination-content": "ul", "pagination-item": "li",
-  "pagination-link": "a", "pagination-next": "a", "pagination-previous": "a", "pagination-ellipsis": "span", "breadcrumb-ellipsis": "span", "toolbar-link": "a", "toolbar-input": "input",
+  "pagination-link": "a", "pagination-next": "a", "pagination-previous": "a", "pagination-first": "a", "pagination-last": "a", "pagination-ellipsis": "span", "breadcrumb-ellipsis": "span", "toolbar-link": "a", "toolbar-input": "input",
   "alert-dialog-title": "h2", "alert-dialog-description": "p", "dialog-title": "h2", "dialog-description": "p",
+  "menu-link-item": "a", "dropdown-menu-link-item": "a",
+  "menu-shortcut": "span", "dropdown-menu-shortcut": "span", "context-menu-shortcut": "span", "command-shortcut": "span",
   "progress-label": "span", "meter-label": "span", "progress-value": "span", "meter-value": "span",
   "slider-value": "output", "otp-field-input": "input", "autocomplete-input": "input", "command-input": "input", "combobox-input": "input", "frame-panel-header": "header", "frame-panel-footer": "footer", "breadcrumb-separator": "li", "breadcrumb-page": "span", "breadcrumb-icon": "span", "badge": "span", "avatar-fallback": "span", "avatar-badge": "span", "avatar-group-count": "span", "preview-card-trigger": "a", "spinner": "span", "select-value": "span",
-  "sheet-title": "h2", "sheet-description": "p", "drawer-title": "h2", "drawer-description": "p",
+  "carousel-play-pause": "button", "sheet-title": "h2", "sheet-description": "p", "drawer-title": "h2", "drawer-description": "p",
   "context-menu-trigger": "div", "popover-title": "h2", "number-field-scrub-area": "span", "navigation-menu-link": "a",
   "input-group-control": "input", "input-group-button": "button", "input-group-text": "span", "number-field-input": "input", "label": "label", "native-select-option-group": "optgroup",
 };
@@ -41,8 +43,15 @@ const defaults = {
   "select-trigger": { size: "medium", variant: "outline" },
   "tabs-list": { variant: "default" },
 };
+// Options that the HTML layer reads from a data attribute.
+const dataOptions = {
+  button: ["shape"], "alert-dialog-media": ["tone"], meter: ["tone", "segments"], progress: ["tone"],
+  skeleton: ["animation"], "scroll-area": ["fade"], table: ["striped"], "table-cell": ["pinned"], "table-head": ["pinned"],
+  "dialog-popup": ["mobileLayout"], label: ["required"], "field-label": ["required"],
+  "menu-item": ["inset"], "menu-link-item": ["inset"], "dropdown-menu-item": ["inset"], "dropdown-menu-link-item": ["inset"], "context-menu-item": ["inset"],
+};
 const styledFields = new Set(["combobox-chips", "field-control", "input-group", "native-select", "number-field-group", "textarea", "select-trigger", "select-content"]);
-const blockRoots = new Set(["accordion", "collapsible", "dialog", "drawer", "sheet", "context-menu", "navigation-menu", "scroll-area"]);
+const blockRoots = new Set(["collapsible", "dialog", "drawer", "sheet", "navigation-menu", "scroll-area"]);
 const ToggleGroup = createContext(undefined);
 const LabelContext = createContext(false);
 const CheckedGroup = createContext([]);
@@ -54,6 +63,15 @@ const ContextMenuAutocomplete = createContext(false);
 const ResizableOrientation = createContext("horizontal");
 const partNode = (tag, name, props, ...children) =>
   createElement(tag, { "data-slot": name, ...props, className: ["hui-" + name, props?.className].filter(Boolean).join(" ") }, ...children);
+// Keep the weight and length of the arc in sync with the Spinner component.
+const spinnerMark = () => createElement("svg", {
+  className: "hui-spinner-icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+  strokeWidth: 2.75, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true,
+}, createElement("circle", { cx: 12, cy: 12, r: 9, opacity: 0.18 }), createElement("path", { d: "M12 3a9 9 0 0 1 9 9" }));
+const plusMinus = () => createElement("svg", {
+  className: "hui-accordion-trigger-plus", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor",
+  strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true,
+}, createElement("path", { d: "M3 8h10" }), createElement("path", { d: "M8 3v10", className: "hui-accordion-trigger-plus-bar" }));
 const chevron = (part) => createElement(ChevronDown, { className: "hui-" + part, "aria-hidden": true });
 
 function FieldsetMarkup({ attributes, children }) {
@@ -96,7 +114,8 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
       return createElement(tag, result, partNode(insideLabel ? "span" : "label", part, {
         className: props.className, "data-size": props.size, "aria-invalid": props["aria-invalid"],
         "data-readonly": props.readOnly ? "" : undefined,
-      }, children));
+        ...(props.thumbIcon ? { className: ["group/switch", props.className].filter(Boolean).join(" ") } : {}),
+      }, props.thumbIcon ? partNode("span", "switch-thumb", { "data-icon": "", "aria-hidden": true }, props.thumbIcon) : children));
     }
     case "checkbox-group":
       return createElement(CheckedGroup.Provider, { value: props.value ?? props.defaultValue ?? [] }, createElement(tag, result, children));
@@ -122,6 +141,14 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
       result["aria-label"] ??= next ? "Go to next page" : "Go to previous page";
       return createElement(tag, result, next ? label : icon, next ? icon : label);
     }
+    case "pagination-first":
+    case "pagination-last": {
+      const first = part === "pagination-first";
+      result["data-slot"] = "pagination-link";
+      if (!result.href && result["aria-disabled"]) result.role = "link";
+      result["aria-label"] ??= first ? "Go to first page" : "Go to last page";
+      return createElement(tag, result, createElement(first ? ChevronsLeft : ChevronsRight, { "aria-hidden": true, className: `hui-${part}-icon` }));
+    }
     case "pagination-ellipsis":
       return createElement(tag, { ...result, "aria-hidden": true },
         createElement(Ellipsis, { className: "hui-pagination-ellipsis-icon" }),
@@ -143,16 +170,19 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
       delete result.loading;
       return createElement(tag, { ...result, disabled: true, "aria-busy": true, "data-loading": "" },
         partNode("span", "spinner", { "aria-hidden": true, "data-size": "default" },
-          createElement(LoaderCircle, { className: "hui-spinner-icon", "aria-hidden": true })),
+          spinnerMark()),
         children);
     }
+    case "skeleton":
+      result["aria-hidden"] ??= true;
+      return createElement(tag, result, children);
     case "spinner":
       delete result.label;
       result.role = props.decorative ? undefined : "status";
       result["aria-hidden"] = props.decorative || undefined;
       if (typeof props.size === "number") result.style = { width: props.size, height: props.size, ...props.style };
       return createElement(tag, result,
-        createElement(LoaderCircle, { className: "hui-spinner-icon", "aria-hidden": true }),
+        spinnerMark(),
         props.decorative ? null : partNode("span", "spinner-label", null, props.label ?? "Loading"));
     case "empty-media":
       return createElement(tag, result, children);
@@ -172,19 +202,40 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
       result.className = "hui-field-control";
       return partNode("span", "field-control-wrapper", { className: props.className }, createElement(tag, result));
     case "accordion-trigger":
-      return partNode("h3", "accordion-header", null, createElement(tag, result, children, chevron("accordion-trigger-icon")));
+      return partNode("h3", "accordion-header", null, createElement(tag, result, children,
+        props.indicator === "none" ? null : props.indicator === "plus" ? plusMinus() : chevron("accordion-trigger-icon")));
+    case "alert-close":
+    case "badge-close":
+      if (children == null) result["aria-label"] ??= part === "alert-close" ? "Dismiss" : "Remove";
+      return createElement(tag, result, children ?? createElement(X, { className: `hui-${part}-icon`, "aria-hidden": true }));
+    case "number-field-steppers":
+      return createElement(tag, result, [["up", "Increase", props.incrementLabel, ChevronUp], ["down", "Decrease", props.decrementLabel, ChevronDown]]
+        .map(([way, label, custom, Icon]) => partNode("button", `number-field-step-${way}`, { key: way, type: "button", "aria-label": custom ?? label },
+          createElement(Icon, { "aria-hidden": true }))));
     case "accordion-panel":
       result.className = "hui-accordion-panel";
       return createElement(tag, result, partNode("div", "accordion-panel-content", { className: props.className }, children));
     case "native-select":
       return partNode("span", "native-select-wrapper", { "data-size": result["data-size"], className: props.wrapperClassName },
         createElement(tag, result, children), createElement(ChevronDown, { className: "hui-native-select-icon", "data-slot": "native-select-icon", "aria-hidden": true }));
+    case "table-head": {
+      const direction = props.sort === "asc" ? "ascending" : props.sort === "desc" ? "descending" : "none";
+      if (direction !== "none") result["aria-sort"] = direction;
+      if (!props.onSort) return createElement(tag, result, children);
+      const icons = { none: ChevronsUpDown, ascending: ArrowUp, descending: ArrowDown };
+      return createElement(tag, result, partNode("button", "table-sort", {
+        type: "button", "data-sorted": props.sort ? "" : undefined,
+      }, children, Object.entries(icons).map(([name, Icon]) => createElement(Icon, {
+        key: name, className: "hui-table-sort-icon", "aria-hidden": true,
+        "data-direction": name, hidden: name !== direction,
+      }))));
+    }
     case "table":
       return partNode("div", "table-container", { tabIndex: props.containerTabIndex ?? 0, className: props.containerClassName }, createElement(tag, result, children));
     case "toggle":
       result.className = "contents";
       return createElement(tag, result, partNode("button", "toggle", {
-        ...attributes(props), type: "button", "data-size": result["data-size"],
+        ...attributes(props), type: "button", "data-size": result["data-size"], "data-variant": result["data-variant"],
       }, partNode("span", "toggle-content", null, children)));
     case "toggle-group-item":
       return createElement("button", result, partNode("span", "toggle-content", null, children));
@@ -205,11 +256,12 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
     case "combobox-input": {
       const family = part.split("-")[0];
       const size = props.size ?? "default";
-      const showTrigger = props.showTrigger ?? family === "combobox";
+      const showTrigger = props.showTrigger ?? (family === "combobox" && !listbox.insidePopup);
       result.type ??= "text";
       result.autoComplete ??= "off";
       if (listbox.multiple && family === "combobox") return createElement(tag, result);
-      return partNode("div", family + "-field", { "data-size": size },
+      return partNode("div", family + "-field", { "data-size": size, "data-start-addon": props.startAddon ? "" : undefined },
+        props.startAddon ? partNode("span", family + "-start-addon", { "aria-hidden": true }, props.startAddon) : null,
         partNode("span", family + "-control", { "data-hui": "", "data-variant": "default", "data-slot": "input-control", "data-size": size }, createElement(tag, result)),
         showTrigger ? partNode("button", family + "-trigger", { ...props.triggerProps, type: "button", "aria-label": props.triggerProps?.["aria-label"] ?? "Show options" }, createElement(ChevronsUpDown, { "aria-hidden": true })) : null,
         props.showClear ? partNode("button", family + "-clear", { ...props.clearProps, type: "button", "aria-label": props.clearProps?.["aria-label"] ?? "Clear" }, createElement(X, { "aria-hidden": true })) : null);
@@ -223,7 +275,8 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
     case "combobox-popup": {
       const family = part.split("-")[0];
       return partNode("div", family + "-positioner", { role: "presentation", hidden: true },
-        partNode("span", family + "-popup-frame", null, createElement(tag, result, children)));
+        partNode("span", family + "-popup-frame", null, createElement(tag, result,
+          createElement(ListboxItems.Provider, { value: { ...listbox, insidePopup: true } }, children))));
     }
     case "autocomplete-list":
     case "combobox-list": {
@@ -292,19 +345,40 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
     case "slider":
       if (children) result.className += " h-auto! items-stretch!";
       return createElement(tag, result, children);
-    case "number-field-input": {
-      const width = props.className?.split(/\s+/).find(name => name.startsWith("w-"));
-      return createElement(tag, { ...result, className: result.className + (width ? "" : " w-[11.25rem]") });
-    }
     case "menu-radio-group":
+    case "dropdown-menu-radio-group":
+    case "context-menu-radio-group":
       return createElement(MenuRadioValue.Provider, { value: props.value ?? props.defaultValue }, createElement(tag, result, children));
     case "menu-checkbox-item":
     case "menu-radio-item":
+    case "dropdown-menu-checkbox-item":
+    case "dropdown-menu-radio-item":
+    case "context-menu-checkbox-item":
+    case "context-menu-radio-item":
+      if (props.variant === "switch") {
+        const family = part.replace("-checkbox-item", "");
+        return createElement(tag, result, createElement("span", null, children),
+          partNode("span", `${family}-switch`, { "aria-hidden": true }, partNode("span", `${family}-switch-thumb`)));
+      }
       return createElement(tag, result,
         createElement("span", { "data-menu-check": "", "aria-hidden": true }, createElement(Check)),
-        createElement("span", null, children));
+        part.startsWith("context-menu") ? children : createElement("span", null, children));
+    case "select":
+      if (props.autocomplete) result.autocomplete = "";
+      return createElement(ListboxItems.Provider, { value: { autocomplete: props.autocomplete } },
+        createElement(tag, result, children));
     case "select-content":
-      return createElement(tag, result, partNode("div", "select-list", null, children));
+      return createElement(tag, result,
+        listbox.autocomplete ? partNode("input", "select-search", {
+          "aria-label": props.searchPlaceholder || "Filter options",
+          placeholder: props.searchPlaceholder ?? "Search…",
+          autoComplete: "off",
+          size: 12,
+        }) : null,
+        listbox.autocomplete && props.emptyMessage !== undefined
+          ? partNode("div", "select-empty", { role: "status", hidden: true }, props.emptyMessage)
+          : null,
+        partNode("div", "select-list", null, children));
     case "select-item": {
       const leading = props.leadingIcon ?? props.icon;
       return createElement(tag, result, leading ? partNode("span", "select-item-icon", { "aria-hidden": true }, leading) : null,
@@ -354,9 +428,12 @@ export function ui(family, name, available, elements) {
     if (part === "tooltip-provider") return input.children;
     if (part === "field-validity" && typeof input.children === "function") return input.children({ value: "" });
     if (["autocomplete-collection", "combobox-collection"].includes(part)) return listbox.items?.map(input.children);
-    if (part === "combobox-value" && typeof input.children === "function") return input.children([]);
+    if (part === "combobox-value") {
+      if (typeof input.children === "function") return input.children([]);
+      return partNode("span", part, { className: input.className, "data-placeholder-text": input.placeholder });
+    }
     if (!available.includes(part) && !custom && !["density-scope", "form", "context-menu-sub-content"].includes(part)) throw new Error(`No portable part for ${name}`);
-    checkHandlers(props);
+    checkHandlers(props, part === "table-head" ? new Set(["onSort"]) : passiveCallbacks);
     let { children } = props;
     const { render, asChild } = props;
     if (typeof children === "function" && ["autocomplete-list", "combobox-list"].includes(part)) children = listbox.items?.map(children);
@@ -396,6 +473,10 @@ export function ui(family, name, available, elements) {
         result["data-disabled"] = "";
         if (tag !== "button") delete result.disabled;
       }
+    }
+    for (const key of dataOptions[part] ?? []) {
+      delete result[key];
+      if (props[key] && props[key] !== "default") result[`data-${kebab(key)}`] = props[key] === true ? "" : props[key];
     }
     if (part === "input-group-button") result["data-slot"] = "button";
     if (slug === "input-group-textarea") result["data-control"] = "textarea";
@@ -437,7 +518,7 @@ export function ui(family, name, available, elements) {
       if (props.withHandle) children = partNode("div", "resizable-handle-grip", { "aria-hidden": true },
         createElement(resizableOrientation === "vertical" ? GripHorizontal : GripVertical));
     }
-    if (part === "menu-radio-item" && props.value === menuRadioValue) result["data-checked"] = "";
+    if (part.endsWith("menu-radio-item") && props.value === menuRadioValue) result["data-checked"] = "";
     if (part.endsWith("checkbox-item") && (props.checked ?? props.defaultChecked)) result["data-checked"] = "";
     if ((["input", "textarea", "select"].includes(tag) || part === "input-group-input") && result.value !== undefined) {
       result.defaultValue = result.value;
@@ -471,6 +552,7 @@ export function ui(family, name, available, elements) {
     if (part === "select-item" && props.value === null) result["data-value"] = "";
     if (root) {
       for (const key of ["open", "orientation", "side", "align", "variant", "collapsible", "min", "max", "step", "mode", "multiple", "loop", "index", "length", "size", "modal", "delay", "pressed", "indeterminate", "invalid", "required", "readOnly"]) {
+        if (key === "orientation" && (part === "field" || part === "radio-group")) continue;
         if (props[key] !== undefined) result[key] = props[key];
       }
       if (["dialog", "sheet", "drawer"].includes(part)) {
@@ -480,6 +562,7 @@ export function ui(family, name, available, elements) {
         if (popup?.props.showBackdrop === false) result.backdrop = "false";
         if (popup?.props.showCloseButton === false) result["dismiss-button"] = "false";
       }
+      if (part === "carousel" && props.autoPlay) result.autoplay = String(props.autoPlay);
       if (part === "drawer" && props.snapPoints?.length) {
         result["snap-points"] = JSON.stringify(props.snapPoints);
         result["snap-point"] = props.snapPoint ?? props.defaultSnapPoint;
@@ -498,7 +581,8 @@ export function ui(family, name, available, elements) {
           if (Array.isArray(values)) result["thumb-labels"] = JSON.stringify(values.map((_, index) => props.getAriaLabel(index)));
           else result["aria-label"] ??= props.getAriaLabel(0);
         }
-        if (props.showValue) result["show-value"] = "";
+        if (props.showValue) result["show-value"] = props.showValue === "active" ? "active" : "";
+        if (props.marks) result.marks = JSON.stringify(props.marks);
         if (props.format) result.format = JSON.stringify(props.format);
         result.locale = props.locale;
         result["min-steps-between-values"] = props.minStepsBetweenValues;
@@ -587,7 +671,7 @@ export function ui(family, name, available, elements) {
       return cloneElement(child, { ...result, ...child.props, className, "data-slot": slot }, children ?? child.props.children);
     }
     if (part === "context-menu") {
-      result.className += " block";
+      result.className += " block w-full";
       return createElement(ContextMenuAutocomplete.Provider, { value: Boolean(props.autocomplete) },
         createElement(tag, result, children));
     }
@@ -808,7 +892,7 @@ export const colorPicker = Object.assign(function ColorPicker({
     type: "application/json",
     dangerouslySetInnerHTML: { __html: json({ ...props, defaultValue, defaultMode, parts: collect(children) }) },
   }));
-}, Object.fromEntries(["Area", "Hue", "Alpha", "Input", "Mode"].map(name => [name, chartPart(name)])));
+}, Object.fromEntries(["Area", "Hue", "Alpha", "Input", "Mode", "Swatches", "EyeDropper"].map(name => [name, chartPart(name)])));
 
 export function kanbanList(options) {
   return createElement("hui-kanban-list", { "data-layout": "contents" }, createElement("script", {
@@ -831,6 +915,10 @@ export function calendarPicker({ selected, "data-docs-dates": example, ...option
   options.defaultSelected = selected;
   const today = { daysFromToday: 0 };
   if (example === "calendar-demo") options.defaultSelected = today;
+  if (example === "calendar-presets") {
+    options.defaultSelected = today;
+    options.month = today;
+  }
   if (example === "calendar-range") {
     options.defaultSelected = { from: { daysFromToday: 3 }, to: { daysFromToday: 10 } };
     options.defaultMonth = options.defaultSelected.from;
@@ -842,8 +930,17 @@ export function calendarPicker({ selected, "data-docs-dates": example, ...option
     options.disabled = [{ before: today }, { after: lastBookable }, { dayOfWeek: [0, 6] }];
   }
   if (example === "calendar-dropdown") options.endMonth = today;
-  return createElement("hui-calendar-picker", { "data-layout": "contents" }, createElement("script", {
+  // Static JSX belongs beside the calendar, outside the JSON options.
+  const legend = isValidElement(options.footer) ? options.footer : null;
+  const wrapper = options.className;
+  if (legend) {
+    delete options.className;
+    delete options.footer;
+  }
+  const calendar = createElement("hui-calendar-picker", { "data-layout": "contents" }, createElement("script", {
     type: "application/json",
     dangerouslySetInnerHTML: { __html: json(formatDates(options)) },
   }));
+  return legend ? createElement("div", { className: wrapper }, calendar,
+    createElement("div", { className: "px-2 pb-2 text-xs text-muted-foreground" }, legend)) : calendar;
 }

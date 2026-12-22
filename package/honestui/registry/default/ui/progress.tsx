@@ -9,23 +9,48 @@ import { cn } from "@/lib/utils"
 // `format`, the text is the position between min and max, like Meter's.
 const ProgressTextContext = React.createContext<string | undefined>(undefined)
 
+type ProgressTone = "accent" | "neutral" | "success" | "warning" | "danger"
+type ProgressSize = "sm" | "default" | "lg"
+
+const TONE_CLASSES: Record<ProgressTone, string | undefined> = {
+  accent: undefined,
+  neutral: "[--hui-progress-color:var(--hui-color-background-neutral-emphasis)]",
+  success: "[--hui-progress-color:var(--hui-color-background-success-indicator,var(--hui-color-background-success-emphasis))]",
+  warning: "[--hui-progress-color:var(--hui-color-background-attention-indicator,var(--hui-color-background-attention-emphasis))]",
+  danger: "[--hui-progress-color:var(--hui-color-background-danger-emphasis)]",
+}
+
+const SIZE_CLASSES: Record<ProgressSize, string | undefined> = {
+  sm: "[--hui-track-height:4px]",
+  default: undefined,
+  lg: "[--hui-track-height:10px]",
+}
+
 function Progress({
   className,
   children,
   getAriaValueText,
-  max = 100,
-  min = 0,
+  max: maxProp = 100,
+  min: minProp = 0,
   style,
-  value,
+  value: valueProp,
+  size = "default",
+  tone = "accent",
   variant = "linear",
   ...props
 }: ProgressPrimitive.Root.Props & {
+  /** Thickness of a linear track. A circular track sizes itself. */
+  size?: ProgressSize
+  /** The color of the filled part. Say what it means in text as well. */
+  tone?: ProgressTone
   variant?: "linear" | "circular"
 }) {
-  const percentage =
-    value !== null && Number.isFinite(value) && max > min
-      ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
-      : 0
+  const min = Number.isFinite(minProp) ? minProp : 0
+  const max = Number.isFinite(maxProp) && maxProp > min ? maxProp : min + 1
+  const value = valueProp !== null && Number.isFinite(valueProp)
+    ? Math.min(max, Math.max(min, valueProp))
+    : null
+  const percentage = value === null ? 0 : ((value - min) / (max - min)) * 100
   const text =
     value === null || props.format
       ? undefined
@@ -37,6 +62,8 @@ function Progress({
     <ProgressPrimitive.Root
       data-slot="progress"
       data-variant={variant}
+      data-size={size}
+      data-tone={tone}
       className={cn(
         "group/progress flex w-full min-w-0 flex-col gap-[var(--hui-space-3)]",
         // Direct labels and values share one line above a linear track.
@@ -44,6 +71,8 @@ function Progress({
         variant === "linear" &&
           "has-[>[data-slot=progress-label]]:grid has-[>[data-slot=progress-label]]:grid-cols-[minmax(0,1fr)_auto] has-[>[data-slot=progress-label]]:items-baseline has-[>[data-slot=progress-label]]:[&>[data-slot=progress-track]]:col-span-full has-[>[data-slot=progress-label]]:[&>[data-slot=progress-track]]:order-last",
         variant === "circular" && "relative items-center justify-center",
+        TONE_CLASSES[tone],
+        variant === "linear" && SIZE_CLASSES[size],
         className
       )}
       max={max}
@@ -117,7 +146,7 @@ function ProgressIndicator({
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
       className={cn(
-        "h-full rounded-[inherit] bg-[var(--hui-progress-color,var(--hui-color-background-accent-emphasis))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-progress-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-progress-percentage,0))*1%))] data-indeterminate:origin-center data-indeterminate:opacity-60 data-indeterminate:[transform:none] data-indeterminate:[clip-path:inset(0_30%_round_999px)] motion-safe:data-indeterminate:[clip-path:none] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:data-indeterminate:origin-left rtl:motion-safe:data-indeterminate:origin-right rtl:motion-safe:data-indeterminate:[animation-direction:reverse] motion-safe:data-indeterminate:opacity-100 motion-safe:data-indeterminate:[animation:progress-indeterminate-sweep_1.2s_var(--hui-ease-in-out)_infinite] motion-safe:data-indeterminate:[transition:none]",
+        "h-full rounded-[inherit] bg-[var(--hui-progress-color,var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis)))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-progress-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-progress-percentage,0))*1%))] data-indeterminate:origin-center data-indeterminate:opacity-60 data-indeterminate:[transform:none] data-indeterminate:[clip-path:inset(0_30%_round_999px)] motion-safe:data-indeterminate:[clip-path:none] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:data-indeterminate:origin-left rtl:motion-safe:data-indeterminate:origin-right rtl:motion-safe:data-indeterminate:[animation-direction:reverse] motion-safe:data-indeterminate:opacity-100 motion-safe:data-indeterminate:[animation:progress-indeterminate-sweep_1.2s_var(--hui-ease-in-out)_infinite] motion-safe:data-indeterminate:[transition:none]",
         className
       )}
       style={(state) => ({
@@ -187,7 +216,7 @@ function ProgressCircularTrack({
         pathLength="100"
         r="32"
         strokeDasharray="100"
-        className="fill-none stroke-[var(--hui-progress-color,var(--hui-color-background-accent-emphasis))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-progress-percentage,0))] [stroke-linecap:round] [stroke-opacity:min(1,var(--hui-progress-percentage,0))] [stroke-width:var(--hui-progress-track-size)] group-data-[indeterminate]/progress:[stroke-opacity:1] group-data-[indeterminate]/progress:opacity-60 group-data-[indeterminate]/progress:[stroke-dashoffset:75] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:group-data-[indeterminate]/progress:opacity-100"
+        className="fill-none stroke-[var(--hui-progress-color,var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis)))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-progress-percentage,0))] [stroke-linecap:round] [stroke-opacity:min(1,var(--hui-progress-percentage,0))] [stroke-width:var(--hui-progress-track-size)] group-data-[indeterminate]/progress:[stroke-opacity:1] group-data-[indeterminate]/progress:opacity-60 group-data-[indeterminate]/progress:[stroke-dashoffset:75] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:group-data-[indeterminate]/progress:opacity-100"
       />
     </svg>
   )
@@ -201,4 +230,6 @@ export {
   ProgressIndicator,
   ProgressValue,
   ProgressCircularTrack,
+  type ProgressSize,
+  type ProgressTone,
 }

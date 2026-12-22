@@ -8,12 +8,31 @@ import { cn } from "@/lib/utils"
 // Set while the Field's own `invalid` prop is on, so FieldError can show.
 const FieldInvalidContext = React.createContext(false)
 
+type FieldOrientation = "vertical" | "horizontal" | "responsive"
+
+// Beside its control, the label and description share the first column and
+// everything else takes the second. Small controls sit at the end of the row.
+const HORIZONTAL_FIELD =
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-start gap-x-6 gap-y-1 [&>*]:col-start-2 [&>:is([data-slot=field-label],[data-slot=field-description])]:col-start-1 [&>:not([data-slot=field-label],[data-slot=field-description],[data-slot=field-error],[data-slot=field-helper-slot])]:row-start-1 [&:has(>[data-slot=field-description])>:not([data-slot=field-label],[data-slot=field-description],[data-slot=field-error],[data-slot=field-helper-slot])]:row-end-3 [&>[data-slot=field-label]]:min-h-[var(--hui-density-control-height,36px)] [&:has(>[data-slot=field-description])>[data-slot=field-label]]:min-h-0 has-[>:is([data-slot=switch],[data-slot=checkbox])]:grid-cols-[minmax(0,1fr)_auto] [&>:is([data-slot=switch],[data-slot=checkbox])]:self-center"
+
+// The same classes behind a container query. Written out, because Tailwind only
+// finds class names that appear whole in the source.
+const RESPONSIVE_FIELD =
+  "@lg/field-group:grid @lg/field-group:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] @lg/field-group:items-start @lg/field-group:gap-x-6 @lg/field-group:gap-y-1 @lg/field-group:[&>*]:col-start-2 @lg/field-group:[&>:is([data-slot=field-label],[data-slot=field-description])]:col-start-1 @lg/field-group:[&>:not([data-slot=field-label],[data-slot=field-description],[data-slot=field-error],[data-slot=field-helper-slot])]:row-start-1 @lg/field-group:[&:has(>[data-slot=field-description])>:not([data-slot=field-label],[data-slot=field-description],[data-slot=field-error],[data-slot=field-helper-slot])]:row-end-3 @lg/field-group:[&>[data-slot=field-label]]:min-h-[var(--hui-density-control-height,36px)] @lg/field-group:[&:has(>[data-slot=field-description])>[data-slot=field-label]]:min-h-0 @lg/field-group:has-[>:is([data-slot=switch],[data-slot=checkbox])]:grid-cols-[minmax(0,1fr)_auto] @lg/field-group:[&>:is([data-slot=switch],[data-slot=checkbox])]:self-center"
+
 function Field({
   className,
   actionsRef,
   onInvalidCapture,
+  orientation = "vertical",
   ...props
-}: FieldPrimitive.Root.Props) {
+}: FieldPrimitive.Root.Props & {
+  /**
+   * `horizontal` puts the label beside the control, as in settings.
+   * `responsive` does so once the parent `FieldGroup` is wide enough.
+   */
+  orientation?: FieldOrientation
+}) {
   const ownActionsRef = React.useRef<FieldPrimitive.Root.Actions | null>(null)
   const actions = actionsRef ?? ownActionsRef
 
@@ -21,6 +40,7 @@ function Field({
     <FieldInvalidContext.Provider value={!!props.invalid && !props.disabled}>
       <FieldPrimitive.Root
         data-slot="field"
+        data-orientation={orientation}
         actionsRef={actions}
         // The browser fires `invalid` on the control when it stops a submit.
         // Checking the field then shows FieldError in a plain form too.
@@ -29,7 +49,9 @@ function Field({
           actions.current?.validate()
         }}
         className={cn(
-          "flex w-full min-w-0 flex-col gap-[var(--hui-field-gap,6px)]",
+          "flex w-full min-w-0 max-w-full flex-col gap-[var(--hui-field-gap,6px)]",
+          orientation === "horizontal" && HORIZONTAL_FIELD,
+          orientation === "responsive" && RESPONSIVE_FIELD,
           className
         )}
         {...props}
@@ -49,12 +71,23 @@ function FieldItem({ className, ...props }: FieldPrimitive.Item.Props) {
   )
 }
 
-function FieldLabel({ className, ...props }: FieldPrimitive.Label.Props) {
+function FieldLabel({
+  className,
+  required,
+  ...props
+}: FieldPrimitive.Label.Props & {
+  /**
+   * Adds a red asterisk. It is only a visual mark, so set `required` on the
+   * control too.
+   */
+  required?: boolean
+}) {
   return (
     <FieldPrimitive.Label
       data-slot="field-label"
+      data-required={required || undefined}
       className={cn(
-        "inline-flex items-center gap-[var(--hui-space-3)] [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-regular)] data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
+        "inline-flex items-center gap-[var(--hui-space-3)] [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-regular)] data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-required:after:-ms-[calc(var(--hui-space-3)-3px)] data-required:after:text-[var(--hui-color-foreground-danger-primary)] data-required:after:[content:'*'_/_'']",
         className
       )}
       {...props}
@@ -159,7 +192,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-group"
-      className={cn("flex flex-col gap-4", className)}
+      className={cn("@container/field-group flex flex-col gap-4", className)}
       {...props}
     />
   )
@@ -196,4 +229,5 @@ export {
   FieldValidity,
   FieldGroup,
   FieldSeparator,
+  type FieldOrientation,
 }

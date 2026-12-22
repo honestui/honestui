@@ -91,8 +91,8 @@ export default function ToolbarDemo() {
           type="search"
         />
         <ToolbarLink
-          className="rounded-md px-2 py-1.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          href="/docs/components/toolbar"
+          className="rounded-md px-2 py-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          href="/docs/components/toolbar#accessibility"
         >
           Help
         </ToolbarLink>

@@ -3,6 +3,7 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 
 import { cn } from "@/lib/utils"
+import { usePopupAccessibility } from "@/registry/default/ui/popup-accessibility"
 
 const Popover = PopoverPrimitive.Root
 
@@ -16,17 +17,23 @@ function PopoverPopup({
   side = "bottom",
   align = "center",
   sideOffset = 6,
+  alignOffset = 0,
+  anchor,
   sticky,
   ...props
 }: PopoverPrimitive.Popup.Props & {
   side?: PopoverPrimitive.Positioner.Props["side"]
   align?: PopoverPrimitive.Positioner.Props["align"]
   sideOffset?: PopoverPrimitive.Positioner.Props["sideOffset"]
+  alignOffset?: PopoverPrimitive.Positioner.Props["alignOffset"]
+  /** Position against another element, a ref or a virtual point instead of the trigger. */
+  anchor?: PopoverPrimitive.Positioner.Props["anchor"]
   /** Keep the popup visible if its trigger scrolls out of the viewport. */
   sticky?: PopoverPrimitive.Positioner.Props["sticky"]
 }) {
+  const portalRef = usePopupAccessibility()
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal ref={portalRef}>
       <PopoverPrimitive.Positioner
         sticky={sticky}
         data-slot="popover-positioner"
@@ -34,11 +41,15 @@ function PopoverPopup({
         side={side}
         sideOffset={sideOffset}
         align={align}
+        alignOffset={alignOffset}
+        anchor={anchor}
       >
         <PopoverPrimitive.Popup
+          // Let Base UI give text-only popups a tab stop without adding one to forms.
+          tabIndex={undefined}
           data-slot="popover-content"
           className={cn(
-            "box-border max-h-(--available-height) min-w-[min(12rem,var(--available-width,100vw))] max-w-[min(20rem,var(--available-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] outline-0 [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out),scale_var(--hui-duration-normal)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] will-change-[opacity]",
+            "box-border max-h-(--available-height) min-w-[min(12rem,var(--available-width,100vw))] max-w-[min(20rem,var(--available-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain scroll-py-2 [overflow-wrap:anywhere] rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] outline-0 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out),scale_var(--hui-duration-normal)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] will-change-[opacity]",
             className
           )}
           {...props}
@@ -84,8 +95,8 @@ function PopoverDescription({
 }
 /**
  * @deprecated Kept so existing imports keep working. It renders a plain `div`
- * and does not change where the popup opens; the popup positions against its
- * trigger.
+ * and does not change where the popup opens. To position against another
+ * element, pass `anchor` to `PopoverPopup`.
  */
 function PopoverAnchor({ ...props }: React.ComponentProps<"div">) {
   return <div data-slot="popover-anchor" {...props} />

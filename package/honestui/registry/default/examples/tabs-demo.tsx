@@ -16,7 +16,7 @@ export default function TabsDemo() {
 
   return (
     <Tabs defaultValue="profile" className="w-full max-w-sm">
-      <TabsList className="w-full">
+      <TabsList aria-label="Account settings">
         <TabsTab value="profile">Profile</TabsTab>
         <TabsTab value="notifications">Notifications</TabsTab>
         <TabsTab value="billing">Billing</TabsTab>

@@ -2,7 +2,9 @@ import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
+  PaginationFirst,
   PaginationItem,
+  PaginationLast,
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
@@ -29,6 +31,28 @@ export default fixture({
       on: "pagination-link",
     },
   },
+  groups: [
+    {
+      parts: {
+        "[data-slot=pagination-link][aria-label='Go to first page']": "pagination-first",
+        "[data-slot=pagination-link][aria-label='Go to last page']": "pagination-last",
+        "[data-slot=pagination-link][aria-label='Go to first page'] > svg": "pagination-first-icon",
+        "[data-slot=pagination-link][aria-label='Go to last page'] > svg": "pagination-last-icon",
+      },
+      render: () => (
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationFirst href="?page=1" />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLast href="?page=12" />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      ),
+    },
+  ],
   render: ({ active, size }) => (
     <Pagination>
       <PaginationContent>

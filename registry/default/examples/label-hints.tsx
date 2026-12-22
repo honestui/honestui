@@ -8,12 +8,10 @@ export default function LabelHints() {
   const id = useId()
 
   return (
-    <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-3">
+    <div className="grid w-full max-w-2xl items-end gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]">
       <div className="grid gap-2">
-        <Label htmlFor={`${id}-name`}>
-          <span>
-            Name <span aria-hidden="true">*</span>
-          </span>
+        <Label htmlFor={`${id}-name`} required>
+          Name
         </Label>
         <Input id={`${id}-name`} autoComplete="name" required />
       </div>

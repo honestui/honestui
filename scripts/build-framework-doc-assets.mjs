@@ -27,6 +27,9 @@ await Promise.all([
       const source = postcss.parse(await readFile(path.join(cache, "html.min.css"), "utf8"));
       const components = source.nodes.find(node => node.name === "layer" && node.params === "components");
       if (!components) throw new Error("The HTML preview stylesheet has no component rules");
+      // Parts created by the HTML elements have class names in place of
+      // React's data slots. Keep their unlayered high-contrast rules too.
+      const systemColors = source.nodes.filter(node => node.name === "media" && node.params.includes("forced-colors"));
       const keyframes = [];
       components.walkAtRules("keyframes", (node) => {
         keyframes.push(node.toString());
@@ -63,7 +66,8 @@ await Promise.all([
       });
       const scoped = (rules) => `@scope ([data-framework-preview]){${rules}}`;
       const styles = `@layer components{${scoped(components.nodes.join("") + popupTypography)}}${keyframes.join("")}` +
-        `@layer utilities{${scoped(fieldFocus.join("") + toolbarBorders.join("") + inputGroupKbd.join(""))}}`;
+        `@layer utilities{${scoped(fieldFocus.join("") + toolbarBorders.join("") + inputGroupKbd.join(""))}}` +
+        scoped(systemColors.join(""));
       await writeFile(path.join(output, "preview.css"), styles);
     }),
   generate("html/build-embeds.mjs", output),

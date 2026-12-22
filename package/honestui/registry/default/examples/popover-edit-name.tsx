@@ -20,8 +20,8 @@ export default function PopoverEditName() {
   const [name, setName] = React.useState("Northstar")
 
   return (
-    <div className="flex items-center gap-3 text-sm font-semibold text-foreground">
-      {name}
+    <div className="flex min-w-0 max-w-full items-center gap-3 text-sm font-semibold text-foreground">
+      <span className="min-w-0 truncate" title={name}>{name}</span>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           aria-label="Rename workspace"
@@ -42,11 +42,11 @@ export default function PopoverEditName() {
             }}
           >
             <Field name="workspaceName">
-              <FieldLabel>Name</FieldLabel>
+              <FieldLabel required>Name</FieldLabel>
               <Input key={name} required pattern={".*\\S.*"} defaultValue={name} />
               <FieldError>Enter a name.</FieldError>
             </Field>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <PopoverClose render={<Button variant="ghost" />}>Cancel</PopoverClose>
               <Button type="submit">Save</Button>
             </div>

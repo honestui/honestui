@@ -29,7 +29,7 @@ export default function CheckboxGroupFormDemo() {
         className="gap-4"
         render={(props) => <Fieldset {...props} />}
       >
-        <FieldsetLegend className="text-sm font-medium">
+        <FieldsetLegend>
           Send me emails about
         </FieldsetLegend>
         <CheckboxGroup defaultValue={["comments"]}>

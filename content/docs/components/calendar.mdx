@@ -156,6 +156,12 @@ The calendar opens in a popover and closes once a date is chosen.
   previewClassName="h-auto min-h-[200px]"
 />
 
+### Quick dates
+
+Buttons for the dates people choose most. Each one moves the calendar to its month.
+
+<ComponentPreview name="calendar-presets" previewClassName="h-auto" />
+
 ### Several dates
 
 People can choose up to five days here. Use `min` and `max` to limit how many.
@@ -173,6 +179,12 @@ Show two months when a range often crosses from one to the next, such as a hotel
 Weekends, past days, and days after the last bookable one cannot be chosen. The line under the grid says why.
 
 <ComponentPreview name="calendar-disabled-dates" previewClassName="h-auto" />
+
+### Marked days and week numbers
+
+Mark days with `modifiers` and `modifiersClassNames`. Explain the marks in <ForReact>the `footer`</ForReact><ForHtml>a legend below the calendar</ForHtml>. Add their meaning to each day’s accessible name with `labels`. Set `showWeekNumber` to add a week column.
+
+<ComponentPreview name="calendar-events" previewClassName="h-auto" />
 
 ### Month and year menus
 
@@ -316,7 +328,7 @@ Say why dates are unavailable, so people know which ones to try.
 | `disabled` | `Matcher \| Matcher[]` | None | Dates that cannot be chosen. |
 | `defaultMonth` | `Date` | Current month | The month shown first. It does not follow `selected`. |
 | `startMonth` / `endMonth` | `Date` | None | The first and last month people can reach. |
-| `numberOfMonths` | `number` | `1` | Months shown side by side. They stack on small screens. |
+| `numberOfMonths` | `number` | `1` | Months wrap onto a new row when the container is too narrow. |
 | `captionLayout` | `"label" \| "dropdown" \| "dropdown-months" \| "dropdown-years"` | `"label"` | Shows the month title as text or menus. |
 | `hideNavigation` | `boolean` | `false` | Hides the previous and next buttons. |
 | `showOutsideDays` | `boolean` | One month only | Shows days from the months before and after. With several months, each date appears once. |
@@ -343,7 +355,7 @@ See the [React DayPicker API](https://daypicker.dev/api/interfaces/PropsBase) fo
 | `disabled` | a rule, or a list of rules | None | Dates that cannot be chosen: a date, `{ "from", "to" }`, `{ "before" }`, `{ "after" }`, or `{ "dayOfWeek": [0, 6] }`. |
 | `defaultMonth` | date | Current month | The month shown first. It does not follow the selection. |
 | `startMonth` / `endMonth` | date | None | The first and last month people can reach. |
-| `numberOfMonths` | `number` | `1` | Months shown side by side. They stack on small screens. |
+| `numberOfMonths` | `number` | `1` | Months wrap onto a new row when the container is too narrow. |
 | `captionLayout` | `"label" \| "dropdown" \| "dropdown-months" \| "dropdown-years"` | `"label"` | Shows the month title as text or menus. |
 | `hideNavigation` | `boolean` | `false` | Hides the previous and next buttons. |
 | `showOutsideDays` | `boolean` | One month only | Shows days from the months before and after. With several months, each date appears once. |

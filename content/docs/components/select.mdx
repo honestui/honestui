@@ -49,6 +49,8 @@ npm install @base-ui/react class-variance-authority honestui
 
 <ComponentSource name="select" title="components/ui/select.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Add [Checkbox](/docs/components/checkbox) and [Density](/docs/components/density), which Select uses.</Step>
 
 <Step>Update the import paths to match your project setup.</Step>
@@ -193,6 +195,7 @@ Moving through the open list changes the highlight, not the value. Focus returns
 | Letters in the list | Jump to an option that starts with them |
 | Letters on the closed trigger | Choose a matching option (single select only) |
 | <kbd>Enter</kbd> | Choose the highlighted option |
+| <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd> while searching | <ForReact>Keep focus in the search field. Use the arrows to move between options</ForReact><ForHtml>Close the list and move to the next or previous control</ForHtml> |
 | <kbd>Escape</kbd> | Close without changing the value |
 
 <ForReact>
@@ -207,6 +210,7 @@ Moving through the open list changes the highlight, not the value. Focus returns
 
 </ForHtml>
 
+- When the list has a search field, name the dialog with `aria-label` on <ForReact>`SelectPopup`</ForReact><ForHtml>`.hui-select-content`</ForHtml>. “Choose a time zone” tells people what their choice will change.
 - Start labels with the word people will type. "United States" is found under U.
 
 ## Don't do this
@@ -333,7 +337,8 @@ Accepts Base UI Select root props such as `open`, `name`, `required`, `disabled`
 | `align` | `"start"`, `"center"`, `"end"` | `"start"` | Alignment with the trigger |
 | `sideOffset` | number | `6` | Pixels between the trigger and the list |
 | `alignItemWithTrigger` | boolean | `false` | Opens with the selected option on top of the trigger |
-| `searchPlaceholder` | string | `"Search..."` | Placeholder of the search field when `autocomplete` is set |
+| `searchPlaceholder` | string | `"Search…"` | Placeholder of the search field when `autocomplete` is set |
+| `emptyMessage` | node | `"No options found."` | Announced when a search returns no matches |
 
 ### `SelectItem`
 

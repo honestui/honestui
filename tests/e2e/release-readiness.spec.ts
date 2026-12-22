@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { wcagContrast } from "culori";
 
 const analyticsPreferenceStorageKey = "honestui.analytics-enabled.v1";
 
@@ -581,6 +582,27 @@ test("landing edit switches change the component and its source", async ({
     .toBeGreaterThan(before);
 });
 
+test("landing switch edits resize the actual track and thumb together", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const tabs = page.getByRole("tablist", { name: "Component", exact: true });
+  await tabs.getByRole("tab", { name: "Switch", exact: true }).click();
+  const edits = page.getByRole("group", { name: "Edits to Switch" });
+  const source = page.getByRole("region", { name: "Source of Switch" });
+  const track = page.getByRole("switch", { name: "Notifications on" });
+  const thumb = track.locator('[data-slot="switch-thumb"]');
+  const rail = source.locator("ins", { hasText: "[--switch-rail:44px]" });
+  await expect(rail).toBeVisible();
+  await expect(track).toHaveCSS("width", "48px");
+  await expect(thumb).toHaveCSS("width", "24px");
+  await edits.getByText("Square it off").click();
+  await expect(thumb).toHaveCSS("border-top-left-radius", "5px");
+  await edits.getByText("Make it bigger").click();
+  await expect(rail).toBeHidden();
+  await expect(track).toHaveCSS("width", "34px");
+  await expect(thumb).toHaveCSS("width", "16px");
+});
+
 test("landing edits are wired to the lines they change", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -944,6 +966,146 @@ test("blur token previews compare sharp and blurred halves", async ({
   ]);
 });
 
+// Sample beside the top of the letters. The composited fill includes sheen
+// and translucent badge colors that backgroundColor alone cannot measure.
+async function renderedLabelContrast(control: Locator) {
+  const png = await control.screenshot({ animations: "disabled", scale: "css" });
+  const [label, background] = await control.evaluate(async (element, src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d")!;
+    const pixel = (x: number, y: number) => {
+      const [r, g, b] = context.getImageData(x, y, 1, 1).data;
+      return `rgb(${r} ${g} ${b})`;
+    };
+    context.drawImage(image, 0, 0);
+    const fill = pixel(6, Math.floor(image.height * 0.3));
+    const pseudo = element.matches(":placeholder-shown") ? "::placeholder" : null;
+    context.fillStyle = getComputedStyle(element, pseudo).color;
+    context.fillRect(0, 0, 1, 1);
+    return [pixel(0, 0), fill];
+  }, `data:image/png;base64,${png.toString("base64")}`);
+  return wcagContrast(label, background);
+}
+
+for (const [component, example, selector] of [
+  ["calendar", "calendar-multiple", "[data-outside] > button"],
+  ["textarea", "textarea-sizes", 'textarea[placeholder="Borderless"]'],
+] as const) {
+  test(`${component} muted text stays legible over a hover fill`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.goto(`/docs/components/${component}`);
+    const preview = page.locator(`[data-component-preview="${example}"]`);
+    await preview.scrollIntoViewIfNeeded();
+    const control = preview.locator(`[data-slot="preview"] ${selector}`).first();
+    await control.hover();
+    expect(await renderedLabelContrast(control)).toBeGreaterThanOrEqual(4.5);
+  });
+}
+
+for (const [colorScheme, accent, component, example, text] of [
+  ["light", "Red", "badge", "badge-demo", "In review"],
+  ["dark", "Red", "toggle", "toggle-group-multiple", "Open"],
+  ["light", "Amber", "toggle", "toggle-demo", "Show grid"],
+] as const) {
+  test(`${accent} accent text stays legible on a ${colorScheme} ${component}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto(`/docs/components/${component}`);
+    const preview = page.locator(`[data-component-preview="${example}"]`);
+    await preview.scrollIntoViewIfNeeded();
+    const label = preview
+      .locator(`[data-slot="preview"] [data-slot="${component}"]`)
+      .filter({ hasText: text });
+    await expect(label).toBeVisible();
+    await page.getByRole("button", { name: "Customize" }).click();
+    await chooseCustomizerOption(page, "Accent color", accent);
+    await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+    await label.hover();
+    expect(await renderedLabelContrast(label)).toBeGreaterThanOrEqual(4.5);
+  });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`notifications keep readable titles and actions in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/docs/components/toast");
+    const demo = async (example: string, name: string) => {
+      const preview = page.locator(`[data-component-preview="gooey-toast-${example}"] [data-slot="preview"]`);
+      await preview.scrollIntoViewIfNeeded();
+      return preview.getByRole("button", { name });
+    };
+    const loading = await demo("promise", "Publish album");
+    await loading.press("Enter");
+    const toast = page.locator("[data-gooey-toast]");
+    const title = toast.locator('[data-gooey-title][data-state="loading"]');
+    await expect(title).toBeVisible();
+    const [label, pill] = await toast.evaluate((node) => [
+      getComputedStyle(node.querySelector("[data-gooey-title]")!).color,
+      getComputedStyle(node.querySelector("[data-gooey-pill]")!).fill,
+    ]);
+    expect(wcagContrast(label, pill)).toBeGreaterThanOrEqual(4.5);
+    await expect(toast).toContainText("Album published");
+
+    const trigger = await demo("with-button", "Delete photo");
+    await trigger.press("Enter");
+    await expect(toast).toContainText("Photo deleted");
+    await toast.getByRole("button", { name: "Dismiss notification" }).focus();
+    await page.keyboard.press("Tab");
+    const undo = toast.getByRole("button", { name: "Undo" });
+    await expect(undo).toBeFocused();
+    expect(await renderedLabelContrast(undo)).toBeGreaterThanOrEqual(4.5);
+    await undo.hover();
+    expect(await renderedLabelContrast(undo)).toBeGreaterThanOrEqual(4.5);
+    await page.keyboard.press("Enter");
+    await expect(toast).toContainText("Photo restored");
+    await expect(trigger).toBeFocused();
+  });
+
+  test(`searchable select placeholders stay legible in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/docs/components/select");
+    const preview = page.locator('[data-component-preview="select-searchable"] [data-slot="preview"]');
+    await preview.scrollIntoViewIfNeeded();
+    await preview.getByRole("combobox", { name: "Time zone" }).press("Space");
+    const input = page.getByRole("combobox", { name: "Search cities…" });
+    await expect(input).toBeFocused();
+    expect(await renderedLabelContrast(input)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test(`accent labels keep enough contrast in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.goto("/docs/components/button");
+    const preview = page.locator(
+      '[data-component-preview="button-variants"] [data-slot="preview"]',
+    );
+    await preview.scrollIntoViewIfNeeded();
+    const upgrade = preview.locator("button").filter({ hasText: "Upgrade" });
+    await expect(upgrade).toBeVisible();
+    await page.getByRole("button", { name: "Customize" }).click();
+
+    const backgrounds = new Set<string>();
+    for (const accent of ["Red", "Green", "Amber", "Mint", "Orange", "Blue"]) {
+      await chooseCustomizerOption(page, "Accent color", accent);
+      const [color, background] = await upgrade.evaluate((button) => {
+        const style = getComputedStyle(button);
+        return [style.color, style.backgroundColor];
+      });
+      expect(wcagContrast(color, background), accent).toBeGreaterThanOrEqual(4.5);
+      backgrounds.add(background);
+    }
+    expect(backgrounds.size).toBe(6);
+
+    // Blue is selected last. Check the highlight behind the white label.
+    await page.getByRole("button", { name: "Done" }).click();
+    await upgrade.hover();
+    expect(await renderedLabelContrast(upgrade)).toBeGreaterThanOrEqual(4.5);
+  });
+}
+
 test("every theme customizer dimension updates previews and persists", async ({
   page,
 }) => {
@@ -1045,5 +1207,33 @@ test("every landing source edit remains available and points to code", async ({ 
     for (let index = 0; index < count; index++) {
       await expect(source.locator(`[data-edit="${index}"] ins`).first()).toBeAttached();
     }
+  }
+});
+
+test("pressed token previews respond to Space and respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/docs/theme/effects");
+  const buttons = page.getByRole("button", { name: "Press me", exact: true });
+  await expect(buttons).toHaveCount(2);
+  const compact = buttons.last();
+  await compact.focus();
+  await page.keyboard.down("Space");
+  try {
+    await expect(compact).not.toHaveCSS("scale", "none");
+  } finally {
+    await page.keyboard.up("Space");
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const button of await buttons.all()) {
+    await button.focus();
+    await page.keyboard.down("Space");
+    try {
+      await expect(button).not.toHaveCSS("filter", "none");
+      await expect(button).toHaveCSS("scale", "none");
+    } finally {
+      await page.keyboard.up("Space");
+    }
+    await expect(button).toHaveCSS("filter", "none");
   }
 });

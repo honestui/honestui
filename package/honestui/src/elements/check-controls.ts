@@ -144,7 +144,7 @@ function groupDisabled() {
 }
 
 export class HuiRadioGroup extends HuiElement {
-  static observedAttributes = ["name", "value", "disabled", "required"]
+  static observedAttributes = ["name", "value", "disabled", "required", "data-orientation"]
   #disable = groupDisabled()
 
   get value() { return this.getAttribute("value") ?? "" }
@@ -188,6 +188,7 @@ export class HuiRadioGroup extends HuiElement {
 
   protected sync() {
     setAttr(this, "role", "radiogroup")
+    setAttr(this, "aria-orientation", this.dataset.orientation === "horizontal" ? "horizontal" : "vertical")
     this.classList.add("hui-radio-group")
     const radios = this.#radios
     if (!this.hasAttribute("data-initial-value")) {

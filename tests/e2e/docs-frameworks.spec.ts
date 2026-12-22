@@ -302,6 +302,21 @@ test("portable checkboxes keep their control size and underline tabs keep their 
   await expect(underline.locator(".hui-tab-indicator")).toHaveCSS("height", "2px");
 });
 
+test("the HTML select excludes decorative initials from its value and typeahead", async ({ page }) => {
+  await page.goto("/docs/components/select");
+  await chooseFramework(page, "HTML");
+  const preview = await revealPreview(page, "select-demo");
+  const select = preview.getByRole("combobox", { name: "Framework", exact: true });
+  await expect(select).toMatchAriaSnapshot('- combobox "Framework": Next.js');
+  await expect(select.locator('[data-slot="select-value-icon"]')).toHaveAttribute("aria-hidden", "true");
+  await select.press("v");
+  await select.press("i");
+  await expect(select).toMatchAriaSnapshot('- combobox "Framework": Vite');
+  await select.click();
+  await page.getByRole("option", { name: "Astro", exact: true }).click();
+  await expect(select).toMatchAriaSnapshot('- combobox "Framework": Astro');
+});
+
 test("framework Select keeps the selected chips interactive", async ({ page }) => {
   await page.goto("/docs/components/select");
   await chooseFramework(page, "HTML");
@@ -348,6 +363,24 @@ test("shader playgrounds keep their controls and generate code for the selected 
   await demo.getByRole("tab", { name: "Code", exact: true }).click();
   await expect(demo.locator("pre")).toContainText('<hui-shader name="light-rays"');
   await expect(demo.locator('[data-language="html"] pre span[style*="--shiki-light"]').first()).toBeVisible();
+});
+
+test("the HTML color picker mirrors its gradients with its sliders", async ({ page }) => {
+  await page.goto("/docs/components/color-picker");
+  await chooseFramework(page, "HTML");
+  const demo = await revealPreview(page, "color-picker-demo");
+  const picker = demo.locator("hui-color-picker-panel");
+  const hue = picker.locator('[data-slot="color-picker-hue"] [data-slot="color-picker-slider-track"]');
+  const alpha = picker.locator('[data-slot="color-picker-alpha-gradient"]');
+  await expect(alpha).toBeVisible();
+  await picker.evaluate(el => el.setAttribute("dir", "rtl"));
+  for (const track of [hue, alpha]) await expect(track).toHaveCSS("background-image", /270deg|to left/);
+  const thumb = picker.locator('[data-slot="color-picker-alpha"] [data-slot="color-picker-slider-thumb"]');
+  const left = (await thumb.boundingBox())!.x;
+  await picker.getByRole("slider", { name: "Alpha", exact: true }).press("Home");
+  await expect.poll(async () => (await thumb.boundingBox())!.x).toBeGreaterThan(left + 100);
+  await picker.evaluate(el => el.setAttribute("dir", "ltr"));
+  for (const track of [hue, alpha]) await expect(track).toHaveCSS("background-image", /90deg|to right/);
 });
 
 test("Color Picker keeps its controls, geometry, and editing across framework selections", async ({ page }) => {
@@ -1382,8 +1415,12 @@ test("Portable button and spinner demos finish their save actions and reset form
 
   const asyncButton = await revealPreview(page, "button-async-action");
   const save = asyncButton.getByRole("button", { name: "Save changes" });
-  await save.click();
+  const fill = await save.evaluate(el => getComputedStyle(el).backgroundColor);
+  await save.press("Enter");
   await expect(save).toBeDisabled();
+  await expect(save).toBeFocused();
+  await expect(save).toHaveCSS("background-color", fill);
+  await page.keyboard.press("Enter");
   await expect(asyncButton.getByText("Saving…", { exact: true })).toBeVisible();
   await expect(asyncButton.getByText("Changes saved.", { exact: true })).toBeVisible();
   await expect(save).toBeEnabled();
@@ -1989,7 +2026,7 @@ test("portable context menus search command values and keep file actions distinc
   await page.getByRole("menuitem", { name: "Copy link" }).click();
   await expect(files.getByText("Copied link to Signed contract.pdf.")).toBeVisible();
   await files.getByText("Pricing notes.docx", { exact: true }).click({ button: "right" });
-  await files.locator('[data-slot="context-menu-content"]').getByRole("menuitem", { name: "Rename" }).click();
+  await files.getByRole("menu", { name: "Actions for Pricing notes.docx" }).getByRole("menuitem", { name: "Rename" }).click();
   await expect(files.getByText("Renaming Pricing notes.docx.")).toBeVisible();
 });
 
@@ -2365,9 +2402,11 @@ test("portable drawer snaps between the route summary and full route", async ({ 
   await expect.poll(top).toBe(750);
   await drag(-590);
   await expect(dialog).toHaveAccessibleDescription("Drag down to return to the summary.");
+  await expect(dialog.getByRole("button", { name: "Show summary" })).toHaveAttribute("aria-expanded", "true");
   await expect.poll(top).toBeLessThan(400);
   await drag(430);
   await expect(dialog).toHaveAccessibleDescription("Drag up to see every stop.");
+  await expect(dialog.getByRole("button", { name: "Show all stops" })).toHaveAttribute("aria-expanded", "false");
   await expect.poll(top).toBe(750);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -2762,3 +2801,606 @@ test("member roles stay on one line and actions remain in view at phone widths",
     }
   }
 });
+
+test("portable calendar presets update the displayed month and event names describe the marks", async ({ page }) => {
+  await page.goto("/docs/components/calendar");
+  await chooseFramework(page, "HTML");
+  const presets = await revealPreview(page, "calendar-presets");
+  await presets.getByRole("button", { name: "In 2 weeks" }).click();
+  await expect(presets.getByRole("button", { name: "In 2 weeks" })).toHaveAttribute("aria-pressed", "true");
+  const target = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 14);
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  });
+  await expect(presets.locator(`[data-day="${target}"][data-selected]`)).toBeVisible();
+  const events = await revealPreview(page, "calendar-events");
+  await expect(events.getByRole("button", { name: /deadline/i })).toHaveCount(3);
+  await expect(events.getByRole("button", { name: /time off/i })).toHaveCount(3);
+});
+
+test("portable sorting moves rows and only the sorted header announces its direction", async ({ page }) => {
+  await page.goto("/docs/components/table");
+  await chooseFramework(page, "Vue");
+  const table = await revealPreview(page, "table-sortable");
+  const sort = table.getByRole("button", { name: "Visits" });
+  await sort.click();
+  await expect(sort).toBeFocused();
+  await expect(table.locator('th[aria-sort="ascending"]')).toHaveText("Visits");
+  await expect(table.locator("tbody td:first-child")).toHaveText(["Changelog", "Integrations", "Pricing", "Home"]);
+  await table.getByRole("button", { name: "Conversion" }).press("Enter");
+  await expect(table.locator("th[aria-sort]")).toHaveCount(1);
+  await expect(table.locator("th[aria-sort]")).toHaveText("Conversion");
+  await expect(table.locator("tbody td:first-child")).toHaveText(["Changelog", "Home", "Integrations", "Pricing"]);
+});
+
+test("portable combobox search keeps the chosen label in its trigger", async ({ page }) => {
+  await page.goto("/docs/components/combobox");
+  await chooseFramework(page, "HTML");
+  const picker = await revealPreview(page, "combobox-picker");
+  const trigger = picker.getByRole("button", { name: "Project" });
+  await expect(trigger).toContainText("Website redesign");
+  await trigger.press("Enter");
+  const search = picker.getByRole("combobox", { name: "Search projects" });
+  await expect(search).toBeFocused();
+  await search.fill("migr");
+  await expect(picker.getByRole("option")).toHaveText(["Billing migration"]);
+  await search.press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText("Billing migration");
+  await trigger.click();
+  await expect(search).toHaveValue("");
+  await expect(picker.getByRole("option")).toHaveCount(5);
+  await search.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("portable carousel supports explicit playback with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/components/carousel");
+  await chooseFramework(page, "HTML");
+  const carousel = await revealPreview(page, "carousel-autoplay");
+  const play = carousel.getByRole("button", { name: "Play slideshow" });
+  await expect(play).toBeEnabled();
+  await play.press("Space");
+  await expect(carousel.getByRole("button", { name: "Pause slideshow" })).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(play).toBeVisible();
+  await carousel.getByRole("button", { name: "Go to slide 3" }).click();
+  await expect(carousel.locator('[aria-current="true"]')).toHaveAccessibleName("Go to slide 3");
+});
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} comparison accepts resizing without a drag`, async ({ page }) => {
+    await page.goto("/docs/components/resizable");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "resizable-with-handle");
+    const handle = preview.getByRole("separator", { name: "Resize comparison" });
+    const width = preview.getByLabel("Original width (%)", { exact: true });
+    await expect(handle).toHaveAttribute("aria-valuemax", "75");
+    await width.focus();
+    await width.press("ControlOrMeta+a");
+    await width.pressSequentially("61");
+    await width.press("Tab");
+    await expect(handle).toHaveAttribute("aria-valuenow", "61");
+    await preview.locator('[data-slot="number-field-increment"]').click();
+    await expect(handle).toHaveAttribute("aria-valuenow", "62");
+    await handle.press("End");
+    await expect(width).toHaveValue("75");
+    await handle.dblclick();
+    await expect(width).toHaveValue("50");
+  });
+}
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} meter card switches the displayed and announced units`, async ({ page }) => {
+    await page.goto("/docs/components/meter");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "meter-plan-usage");
+    const seats = preview.getByRole("meter", { name: "Seats" });
+    const label = seats.locator('[data-slot="meter-value"]');
+    await expect(label).toHaveText("8 of 10");
+    await preview.getByRole("button", { name: "Show %" }).click();
+    await expect(label).toHaveText("80%");
+    await expect(seats).toHaveAttribute("aria-valuetext", "80%");
+    await preview.getByRole("button", { name: "Show counts" }).click();
+    await expect(label).toHaveText("8 of 10");
+    await expect(seats).toHaveAttribute("aria-valuetext", "8 of 10");
+  });
+}
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} field layouts respond to their container and keep switches centered`, async ({ page }) => {
+    await page.goto("/docs/components/field");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "field-horizontal");
+    const group = preview.locator('[data-slot="field-group"]');
+    const control = preview.getByRole("switch", { name: "Public profile" });
+    await expect(control).toBeChecked();
+    for (const width of [544, 275]) {
+      await group.evaluate((el, size) => { el.style.width = `${size}px`; }, width);
+      await expect(group.locator('[data-slot="field"]').first()).toHaveCSS("display", width > 512 ? "grid" : "flex");
+      const field = group.locator('[data-slot="field"]').last();
+      const toggle = field.locator('[role="switch"][data-slot="switch"], .hui-switch').first();
+      await expect.poll(async () => {
+        const a = (await field.boundingBox())!;
+        const b = (await toggle.boundingBox())!;
+        return Math.abs((a.y + a.height / 2) - (b.y + b.height / 2));
+      }).toBeLessThan(1);
+    }
+    await preview.getByText("Public profile", { exact: true }).click();
+    await expect(control).not.toBeChecked();
+    const states = await revealPreview(page, "field-states");
+    const required = states.getByRole("textbox", { name: "Full name", exact: true });
+    await expect(required).toHaveAttribute("required");
+    const label = states.locator('[data-slot="field-label"][data-required]');
+    await expect(label).toHaveText("Full name");
+    expect(await label.evaluate(el => getComputedStyle(el, "::after").content)).toContain("*");
+  });
+
+  test(`${framework} invalid radio submissions return focus and confirm a corrected choice`, async ({ page }) => {
+    await page.goto("/docs/components/radio-group");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "radio-group-error");
+    const group = preview.getByRole("radiogroup", { name: "Shipping speed" });
+    const button = preview.getByRole("button", { name: "Continue" });
+    const first = group.getByRole("radio", { name: /Standard/ });
+    const before = await group.boundingBox();
+    await button.click();
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAccessibleDescription("Choose a shipping speed before continuing.");
+    expect((await group.boundingBox())!.width).toBe(before!.width);
+    await page.keyboard.press("ArrowDown");
+    await expect(group.getByRole("radio", { name: /Express/ })).toBeChecked();
+    await expect(preview.getByRole("alert")).toBeHidden();
+    await button.click();
+    await expect(preview.getByRole("status")).toHaveText("Express delivery selected.");
+  });
+}
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} sorting works across the heading and stops at its bottom edge`, async ({ page }) => {
+    await page.goto("/docs/components/table");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "table-sortable");
+    const table = preview.getByRole("table", { name: "Page performance" });
+    const pageHeader = table.getByRole("columnheader", { name: "Page" });
+    const visits = table.getByRole("columnheader", { name: "Visits" });
+    await expect(visits).toHaveAttribute("aria-sort", "descending");
+    // The blank space to the left of right-aligned text also belongs to its sort button.
+    await visits.click({ position: { x: 3, y: 3 } });
+    await expect(visits).toHaveAttribute("aria-sort", "ascending");
+    await expect(visits.locator("svg:visible")).toHaveCount(1);
+    const firstRow = table.locator("tbody tr").first();
+    await expect(firstRow.locator("td").first()).toHaveText("Changelog");
+    await firstRow.locator("td").nth(1).click({ position: { x: 3, y: 2 } });
+    await expect(visits).toHaveAttribute("aria-sort", "ascending");
+    await pageHeader.getByRole("button").press("Space");
+    await expect(pageHeader).toHaveAttribute("aria-sort", "ascending");
+    await expect(table.locator("th[aria-sort]")).toHaveCount(1);
+    await expect(table.locator("tbody td:first-child")).toHaveText(["Changelog", "Home", "Integrations", "Pricing"]);
+  });
+
+  test(`${framework} the empty table lets people clear and reapply the overdue filter`, async ({ page }) => {
+    await page.goto("/docs/components/table");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "table-empty");
+    const all = preview.getByRole("button", { name: "Show all invoices" });
+    await expect(preview.getByRole("table", { name: "Overdue invoices" })).toBeVisible();
+    await all.press("Enter");
+    const invoices = preview.getByRole("table", { name: "All invoices" });
+    await expect(invoices.getByRole("row")).toHaveCount(4);
+    await expect(invoices.getByText("No overdue invoices.")).toBeHidden();
+    const overdue = preview.getByRole("button", { name: "Show overdue only" });
+    await expect(overdue).toBeFocused();
+    await overdue.press("Space");
+    await expect(all).toBeFocused();
+    await expect(preview.getByText("No overdue invoices.")).toBeVisible();
+  });
+}
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} the feedback popover labels, validates, and resets the message`, async ({ page }) => {
+    await page.goto("/docs/components/popover");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "popover-demo");
+    const trigger = preview.getByRole("button", { name: "Give feedback" });
+    await trigger.click();
+    const popup = page.getByRole("dialog", { name: "Send us feedback" });
+    const input = popup.getByRole("textbox", { name: "Message", exact: true });
+    await expect(input).toHaveAttribute("required");
+    await input.fill("  ");
+    const send = popup.getByRole("button", { name: "Send feedback" });
+    await send.click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveAccessibleDescription("Write a message before sending.");
+    await input.fill("Make the legend easier to read.");
+    await expect(popup.getByText("Write a message before sending.")).toBeHidden();
+    await send.click();
+    await expect(popup.getByRole("status")).toHaveText("Thanks for trying the demo.");
+    await expect(input).toHaveValue("");
+    await input.press("Escape");
+    await expect(trigger).toBeFocused();
+    await trigger.press("Space");
+    await expect(popup.getByRole("status")).toContainText("Tell us");
+  });
+}
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} comments move focus through compose, cancel, post, and removal`, async ({ page }) => {
+    await page.goto("/docs/components/empty");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "empty-compact");
+    const add = preview.getByRole("button", { name: "Add a comment" });
+    const input = preview.getByRole("textbox", { name: "Comment" });
+    await add.press("Enter");
+    await expect(input).toBeFocused();
+    await expect(add).toBeHidden();
+    await input.fill("Draft");
+    await preview.getByRole("button", { name: "Cancel" }).click();
+    await expect(add).toBeFocused();
+    await add.click();
+    await expect(input).toHaveValue("");
+    const post = preview.getByRole("button", { name: "Post comment" });
+    await input.fill("   ");
+    await expect(post).toBeDisabled();
+    await input.fill("  Can we review this?  ");
+    await post.press("Enter");
+    await expect(preview.getByRole("status")).toHaveText("Can we review this?");
+    const remove = preview.getByRole("button", { name: "Remove comment" });
+    await expect(remove).toBeFocused();
+    await remove.press("Space");
+    await expect(add).toBeFocused();
+    await expect(preview.getByText("No comments yet")).toBeVisible();
+  });
+
+  test(`${framework} the vertical group adjusts zoom and stops at each limit`, async ({ page }) => {
+    await page.goto("/docs/components/group");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "group-vertical");
+    const level = preview.locator("output");
+    const increase = preview.getByRole("button", { name: "Zoom in" });
+    const decrease = preview.getByRole("button", { name: "Zoom out" });
+    for (let i = 0; i < 4; i++) await increase.click();
+    await expect(level).toHaveText("200%");
+    await expect(increase).toBeDisabled();
+    await preview.getByRole("button", { name: "Reset zoom" }).press("Enter");
+    await expect(level).toHaveText("100%");
+    for (let i = 0; i < 3; i++) await decrease.press("Space");
+    await expect(level).toHaveText("25%");
+    await expect(decrease).toBeDisabled();
+  });
+
+  test(`${framework} the payment sheet retains the saved value and discards canceled edits`, async ({ page }) => {
+    await page.goto("/docs/components/dialog");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "dialog-mobile-sheet");
+    await preview.getByRole("button", { name: "Add a payment note" }).click();
+    const dialog = page.getByRole("dialog", { name: "Payment note" });
+    const note = dialog.getByRole("textbox", { name: "Note" });
+    await note.fill("   ");
+    await dialog.getByRole("button", { name: "Save note" }).click();
+    await expect(dialog.getByText("Enter a payment note.")).toBeVisible();
+    await note.fill("  Partial payment  ");
+    await note.press("Enter");
+    await expect(preview.getByRole("status")).toHaveText("Partial payment");
+    const edit = preview.getByRole("button", { name: "Edit payment note" });
+    await expect(edit).toBeFocused();
+    await edit.press("Enter");
+    await note.fill("Discard this");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await edit.press("Enter");
+    await expect(note).toHaveValue("Partial payment");
+  });
+
+  test(`${framework} the command footer reflects pointer and keyboard choices`, async ({ page }) => {
+    await page.goto("/docs/components/command");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "command-footer");
+    const status = preview.locator('[data-slot="command-footer"] [aria-live="polite"]');
+    await preview.getByText("New document", { exact: true }).click();
+    await expect(status).toHaveText("New document");
+    const input = preview.getByRole("combobox", { name: "Search commands" });
+    await input.fill("team");
+    await input.press("Enter");
+    await expect(status).toHaveText("Invite a teammate");
+  });
+}
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} forced colors keep slider controls and their marks visible`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    await page.goto("/docs/components/slider");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const example = await revealPreview(page, "slider-marks");
+    const speed = example.getByRole("slider", { name: "Playback speed" });
+    await expect(speed).toBeVisible();
+    const part = (name: string) => example.locator(`[data-slot="slider-${name}"], .hui-slider-${name}`).first();
+    await expect(part("track")).toHaveCSS("border-width", "1px");
+    await expect(part("thumb-visual")).toHaveCSS("border-width", "1px");
+    await expect(part("indicator")).toHaveCSS("forced-color-adjust", "none");
+    const marks = example.locator('[data-slot="slider-mark"], .hui-slider-mark');
+    const filled = marks.and(page.locator("[data-filled]"));
+    const empty = marks.and(page.locator(":not([data-filled])"));
+    for (const key of ["ArrowLeft", "ArrowRight"]) {
+      await speed.press(key);
+      const fill = await filled.first().evaluate(el => getComputedStyle(el).backgroundColor);
+      await expect(empty.first()).not.toHaveCSS("background-color", fill);
+    }
+  });
+
+  test(`${framework} forced colors keep the command shortcut readable in the highlighted row`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/docs/components/command");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const example = await revealPreview(page, "command-demo");
+    const row = example.getByRole("option", { name: /Open documents/ });
+    await row.hover();
+    await expect(row).toHaveAttribute("data-highlighted", "");
+    const shortcut = row.locator("kbd");
+    await expect(shortcut).toHaveCSS("color", await row.evaluate(el => getComputedStyle(el).color));
+    await expect(shortcut).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+
+  test(`${framework} button states keep their icon width and fit with increased text spacing`, async ({ page }) => {
+    await page.goto("/docs/components/button");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    await page.setViewportSize({ width: 320, height: 720 });
+    const preview = await revealPreview(page, "button-states");
+    await page.addStyleTag({ content: `
+      [data-component-preview="button-states"] [data-slot="preview"] * {
+        letter-spacing: 0.12em !important;
+        word-spacing: 0.16em !important;
+        line-height: 1.5 !important;
+      }
+    ` });
+    const ready = preview.getByRole("group", { name: "Ready" }).getByRole("button");
+    const loading = preview.getByRole("group", { name: "Loading" }).getByRole("button");
+    await expect(ready).toHaveCount(3);
+    await expect(loading).toHaveCount(3);
+    await expect(preview.locator('button[aria-busy="true"]')).toHaveCount(3);
+    await expect.poll(() => preview.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    for (let i = 0; i < 3; i++) {
+      const [normal, busy] = await Promise.all([ready.nth(i).boundingBox(), loading.nth(i).boundingBox()]);
+      expect(Math.abs(normal!.width - busy!.width)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test(`${framework} the Invite link stays selectable if clipboard access is unavailable`, async ({ page }) => {
+    await page.goto("/docs/components/group");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "group-with-input");
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+    await preview.getByRole("button", { name: "Copy", exact: true }).click();
+    await expect(preview.getByRole("status")).toHaveText("Copy the selected link manually.");
+    const input = preview.getByRole("textbox", { name: "Invite link" });
+    expect(await input.evaluate((el: HTMLInputElement) =>
+      el.selectionStart === 0 && el.selectionEnd === el.value.length)).toBe(true);
+  });
+
+  test(`${framework} each invoice link downloads the matching CSV`, async ({ page }) => {
+    await page.goto("/docs/components/table");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "table-invoice-list");
+    const links = preview.getByRole("link", { name: /Download INV-/ });
+    await expect(links).toHaveCount(4);
+    const pending = page.waitForEvent("download");
+    await preview.getByRole("link", { name: "Download INV-1042 as CSV" }).click();
+    const download = await pending;
+    expect(download.suggestedFilename()).toBe("INV-1042.csv");
+    let content = "";
+    for await (const chunk of await download.createReadStream()) content += chunk;
+    expect(content).toBe('Invoice,Status,Due,Amount\r\nINV-1042,Paid,Mar 4,"$1,240.00"\r\n');
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expect(preview.getByText("Due Mar 4", { exact: true })).toBeVisible();
+    await expect(preview.getByRole("columnheader", { name: "Due", exact: true })).toBeHidden();
+    const area = preview.locator('[data-slot="table-container"]');
+    await expect.poll(() => area.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test(`${framework} switch rows have distinct labels and descriptions and toggle once`, async ({ page }) => {
+    await page.goto("/docs/components/switch");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "switch-settings-list");
+    await expect(preview.locator("label label")).toHaveCount(0);
+    const summary = preview.getByRole("switch", { name: "Weekly summary", exact: true });
+    await expect(summary).toHaveAccessibleDescription("What changed in your projects, every Monday.");
+    await expect(summary).not.toBeChecked();
+    await preview.getByText("Weekly summary", { exact: true }).click();
+    await expect(summary).toBeChecked();
+    await summary.press("Space");
+    await expect(summary).not.toBeChecked();
+    await expect(preview.getByRole("switch", { name: "Mentions", exact: true })).toBeChecked();
+  });
+
+  test(`${framework} narrow scroll areas keep the first column in view and scroll internally`, async ({ page }) => {
+    await page.goto("/docs/components/scroll-area");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    await page.setViewportSize({ width: 360, height: 768 });
+    for (const name of ["scroll-area-horizontal", "scroll-area-both"]) {
+      const preview = await revealPreview(page, name);
+      const viewport = preview.locator('[data-slot="scroll-area-viewport"], .hui-scroll-area-viewport');
+      await expect(viewport).toBeVisible();
+      const frame = (await preview.boundingBox())!;
+      const area = (await viewport.boundingBox())!;
+      expect(area.x).toBeGreaterThanOrEqual(frame.x);
+      expect(area.x + area.width).toBeLessThanOrEqual(frame.x + frame.width);
+      await viewport.evaluate(el => { el.scrollLeft = 100; });
+      await expect.poll(() => viewport.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    }
+  });
+
+  test(`${framework} the separated accordion leaves space between panels`, async ({ page }) => {
+    await page.goto("/docs/components/accordion");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "accordion-variants");
+    const items = preview.locator('[data-variant="separated"] > [data-slot="accordion-item"]');
+    await expect(items).toHaveCount(3);
+    const gap = await items.evaluateAll(([first, second]) =>
+      second.getBoundingClientRect().top - first.getBoundingClientRect().bottom);
+    expect(gap).toBeGreaterThanOrEqual(4);
+  });
+
+  test(`${framework} route stops can be expanded and collapsed without a drag`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 970 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/components/drawer");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "drawer-snap-points");
+    const trigger = preview.getByRole("button", { name: "View route" });
+    await trigger.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Route 12 · 8 stops" });
+    const popup = page.locator('[data-slot="drawer-popup"]:visible');
+    const top = async () => Math.round((await popup.boundingBox())?.y ?? -1);
+    const toggle = dialog.getByRole("button", { name: /Show all stops|Show summary/ });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect.poll(top).toBe(750);
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAccessibleName("Show summary");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect.poll(top).toBeLessThan(400);
+    await expect(toggle).toBeFocused();
+    await toggle.press("Space");
+    await expect(toggle).toHaveAccessibleName("Show all stops");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect.poll(top).toBe(750);
+    await toggle.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+
+  test(`${framework} menu checks, switches and radio selections survive reopening`, async ({ page }) => {
+    await page.goto("/docs/components/menu");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    for (const [example, label, option, role, selected] of [
+      ["menu-checkbox", "View options", "Show sidebar", "menuitemcheckbox", false],
+      ["menu-checkbox", "Editor", "Live preview", "menuitemcheckbox", false],
+      ["menu-radio-group", "Theme", "Dark", "menuitemradio", true],
+    ] as const) {
+      const preview = await revealPreview(page, example);
+      const trigger = preview.getByRole("button", { name: label, exact: true });
+      const item = page.getByRole(role, { name: option, exact: true });
+      await trigger.click();
+      await expect(item).toHaveAttribute("aria-checked", String(!selected));
+      await item.press("Space");
+      await expect(item).toHaveAttribute("aria-checked", String(selected));
+      await page.keyboard.press("Escape");
+      await expect(item).toBeHidden();
+      await trigger.click();
+      await expect(item).toHaveAttribute("aria-checked", String(selected));
+      await page.keyboard.press("Escape");
+      await expect(item).toBeHidden();
+    }
+  });
+
+  test(`${framework} searchable selects filter, commit and reopen with the full list`, async ({ page }) => {
+    await page.goto("/docs/components/select");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "select-searchable");
+    const trigger = preview.getByRole("combobox", { name: "Time zone" });
+    const popup = page.getByRole("dialog", { name: "Choose a time zone" });
+    const search = popup.getByRole("combobox", { name: "Search cities…" });
+    await trigger.press("Space");
+    await expect(search).toBeFocused();
+    if (framework === "React") {
+      await page.keyboard.press("Tab");
+      await expect(search).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
+      await expect(search).toBeFocused();
+    }
+    // The available space can shrink when a virtual keyboard appears.
+    await popup.evaluate(el => { el.style.maxHeight = "172px"; });
+    const selected = popup.getByRole("option", { name: "Toronto" });
+    await expect.poll(async () => {
+      const [box, row] = await Promise.all([popup.boundingBox(), selected.boundingBox()]);
+      return box!.y + box!.height - row!.y - row!.height;
+    }).toBeGreaterThanOrEqual(-1);
+
+    // With Toronto selected, Auckland starts out above the scroll window.
+    for (let i = 0; i < 13; i++) await search.press("ArrowUp");
+    const first = popup.getByRole("option", { name: "Auckland" });
+    await expect(first).toHaveAttribute("data-highlighted");
+    await expect.poll(async () => {
+      const [box, row] = await Promise.all([search.boundingBox(), first.boundingBox()]);
+      return row!.y - (box!.y + box!.height);
+    }).toBeGreaterThanOrEqual(-1);
+    await search.fill("zzzz");
+    await expect(popup.getByRole("option")).toHaveCount(0);
+    await expect(popup.getByText("No options found.")).toBeVisible();
+    await expect(search).not.toHaveAttribute("aria-activedescendant");
+    await search.press("Enter");
+    await expect(search).toBeFocused();
+    await search.fill("york");
+    await expect(popup.getByRole("option")).toHaveCount(1);
+    await expect(popup.getByRole("option", { name: "New York" })).toBeVisible();
+    await expect(popup.getByText("No options found.")).toBeHidden();
+    await expect(search).toHaveAttribute("aria-activedescendant", /.+/);
+    await search.press("Enter");
+    await expect(trigger).toHaveText("New York");
+    await expect(trigger).toBeFocused();
+    await trigger.press("Space");
+    await expect(search).toHaveValue("");
+    await expect(popup.getByRole("option", { name: "Toronto" })).toBeVisible();
+    await search.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+
+  test(`${framework} canvas options retain both visibility and zoom after dismissal`, async ({ page }) => {
+    await page.goto("/docs/components/context-menu");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "context-menu-view-options");
+    const trigger = preview.locator('[data-slot="context-menu-trigger"]');
+    const grid = page.getByRole("menuitemcheckbox", { name: /Pixel grid/ });
+    const zoom = page.getByRole("menuitemradio", { name: "200%" });
+    await trigger.press("Shift+F10");
+    await expect(page.getByRole("menu", { name: "Canvas options" })).toBeVisible();
+    await expect(grid).toHaveAttribute("aria-checked", "false");
+    await grid.click();
+    await zoom.click();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await trigger.press("Shift+F10");
+    await expect(grid).toHaveAttribute("aria-checked", "true");
+    await expect(zoom).toHaveAttribute("aria-checked", "true");
+  });
+
+  test(`${framework} a focused context area opens with Shift+F10 and receives focus back on Escape`, async ({ page }) => {
+    await page.goto("/docs/components/context-menu");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "context-menu-demo");
+    const trigger = preview.locator('[data-slot="context-menu-trigger"]');
+    await trigger.press("Shift+F10");
+    await expect(page.getByRole("menu", { name: "Document actions" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Copy link" })).toBeVisible();
+    await expect(trigger).not.toHaveAttribute("aria-expanded");
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+
+  test(`${framework} first and last page links update the window and move focus to the chosen page`, async ({ page }) => {
+    await page.goto("/docs/components/pagination");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const demo = await revealPreview(page, "pagination-full");
+    const nav = demo.getByRole("navigation", { name: "Report pages" });
+    const first = nav.getByRole("link", { name: "Go to first page" });
+    const last = nav.getByRole("link", { name: "Go to last page" });
+    const current = nav.locator('[aria-current="page"]');
+    await expect(current).toHaveText("12");
+    const url = page.url();
+    await first.press("Enter");
+    await expect(current).toHaveText("1");
+    await expect(current).toBeFocused();
+    await expect(first).toBeDisabled();
+    await expect(first).not.toHaveAttribute("href");
+    await last.click();
+    await expect(current).toHaveText("48");
+    await expect(current).toBeFocused();
+    await expect(last).toBeDisabled();
+    await expect(last).not.toHaveAttribute("href");
+    await nav.getByRole("link", { name: "Page 47" }).press("Enter");
+    await expect(current).toHaveText("47");
+    await expect(last).toHaveAttribute("href", "?page=48");
+    await expect(first).toHaveAttribute("href", "?page=1");
+    await expect(page).toHaveURL(url);
+  });
+}

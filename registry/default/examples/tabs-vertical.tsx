@@ -16,7 +16,7 @@ const sections = [
 
 export default function TabsVertical() {
   return (
-    <div className="grid w-full max-w-2xl gap-8 sm:grid-cols-2">
+    <div className="grid w-full max-w-2xl grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-8">
       {(["default", "underline"] as const).map((variant) => (
         <Tabs
           key={variant}
@@ -27,9 +27,6 @@ export default function TabsVertical() {
           <TabsList
             variant={variant}
             aria-label={`Workspace settings, ${variant}`}
-            className={
-              variant === "underline" ? "self-start border-s" : "self-start"
-            }
           >
             {sections.map((section) => (
               <TabsTab key={section.value} value={section.value}>

@@ -42,6 +42,8 @@ npm install @base-ui/react
 
 <ComponentSource name="autocomplete" title="components/ui/autocomplete.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Make sure these components are installed:</Step>
 
 <CliBlock commands={["input", "scroll-area", "density"]} />
@@ -297,5 +299,6 @@ Autocomplete tells people they can type anything. If only listed values are vali
 | `showClear` | `boolean` | `false` | Shows a clear button when there is text. |
 | `triggerProps` | Trigger props | None | Props for the arrow button. |
 | `clearProps` | Clear props | None | Props for the clear button. |
+| `startAddon` | `ReactNode` | None | Icon or short text at the start of the field. |
 
-`AutocompletePopup` takes `sideOffset` (default `6`), the gap below the field in pixels. Every part also accepts the matching [Base UI Autocomplete](https://base-ui.com/react/components/autocomplete#api-reference) props. `AutocompleteTrigger`, `AutocompleteClear`, `AutocompleteValue`, and `AutocompleteRow` are exported for custom layouts.
+`AutocompletePopup` takes `sideOffset` (default `6`), the gap below the field in pixels, and `side`, `align`, and `alignOffset`. Every part also accepts the matching [Base UI Autocomplete](https://base-ui.com/react/components/autocomplete#api-reference) props. `AutocompleteTrigger`, `AutocompleteClear`, `AutocompleteValue`, and `AutocompleteRow` are exported for custom layouts.

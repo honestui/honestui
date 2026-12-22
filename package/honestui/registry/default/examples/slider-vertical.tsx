@@ -16,6 +16,7 @@ export default function SliderVertical() {
           <div className="h-40">
             <Slider
               orientation="vertical"
+              showValue="active"
               defaultValue={band.value}
               getAriaLabel={() => band.name}
             />

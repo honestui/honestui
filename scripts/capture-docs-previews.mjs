@@ -76,6 +76,15 @@ async function settle(surface) {
   });
 }
 
+// Extend the preview's own background where a full form or table needs space.
+async function fitPreview(shot, file) {
+  const [r, g, b] = await sharp(shot).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer();
+  await sharp(shot)
+    .resize(WIDTH * 1.5, HEIGHT * 1.5, { fit: "contain", background: { r, g, b } })
+    .webp({ quality: 84 })
+    .toFile(file);
+}
+
 // Keep the composer, footer and controls on a card in the picture. The
 // shorter demos need space above and below, the taller ones at the sides.
 async function captureAI(page, stage, slug, file) {
@@ -118,11 +127,83 @@ async function captureAI(page, stage, slug, file) {
     };
   });
   const shot = await page.screenshot({ clip, fullPage: true });
-  const [r, g, b] = await sharp(shot).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer();
-  await sharp(shot)
-    .resize(WIDTH * 1.5, HEIGHT * 1.5, { fit: "contain", background: { r, g, b } })
-    .webp({ quality: 84 })
-    .toFile(file);
+  await fitPreview(shot, file);
+}
+
+// Show what opens, including its trigger when it helps explain the interaction.
+// Crop real, settled controls so the gallery stays current with both themes.
+const componentPopups = {
+  "components/alert-dialog": "alert-dialog-popup",
+  "components/autocomplete": "autocomplete-positioner",
+  "components/combobox": "combobox-popup",
+  "components/context-menu": "context-menu-content",
+  "components/dialog": "dialog-popup",
+  "components/menu": "menu-popup",
+  "components/menubar": "menubar-content",
+  "components/popover": "popover-content",
+  "components/select": "select-content",
+  "components/sheet": "sheet-popup",
+  "components/toast": "toast-viewport",
+};
+
+async function capturePopup(page, stage, slug, file) {
+  const original = page.viewportSize();
+  const sheet = slug === "components/sheet";
+  const part = componentPopups[slug];
+  const popup = page.locator(part === "toast-viewport"
+    ? '[data-slot="toast-viewport"] > [data-position]'
+    : `[data-slot="${part}"]`).first();
+  try {
+    if (sheet) await page.setViewportSize({ ...original, height: 364 });
+    await stage.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const targets = [popup];
+    if (slug === "components/autocomplete" || slug === "components/combobox") {
+      const input = stage.getByRole("combobox");
+      const combo = slug === "components/combobox";
+      await input.fill(combo ? "ar" : "me");
+      await input.press("ArrowDown");
+      targets.push(stage.locator(combo ? '[data-slot="field"]' : '[data-slot="input-control"]').first());
+    } else if (slug === "components/context-menu") {
+      const canvas = stage.locator('[data-slot="context-menu-trigger"]');
+      await canvas.click({ button: "right", position: { x: 128, y: 16 } });
+      targets.push(canvas);
+    } else {
+      const button = stage.locator("button").first();
+      await button.click();
+      if (slug === "components/select") targets.push(stage.locator('[data-slot="field"]').first());
+      if (slug === "components/menubar") targets.push(stage.locator('[data-slot="menubar"]'));
+      if (slug === "components/menu") targets.push(button.locator(".."));
+    }
+    await page.mouse.move(0, 0);
+    await popup.waitFor({ state: "visible", timeout: 6000 });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await settle(popup);
+    for (const target of targets) await target.evaluate(el => el.setAttribute("data-preview-surface", ""));
+    // Dialog portals sit outside the example stage. Isolate them from the docs
+    // chrome without moving or copying the controls themselves.
+    await page.addStyleTag({ content: `
+      body * { visibility: hidden !important; }
+      [data-preview-surface], [data-preview-surface] * { visibility: visible !important; caret-color: transparent !important; }
+      body { background: var(--background) !important; }
+      [data-slot="context-menu-trigger"] > span { opacity: 0 !important; }
+      [data-slot="sheet-backdrop"] { visibility: visible !important; }
+      [data-slot="toast-viewport"] { right: calc(50% - 180px) !important; bottom: 50% !important; }
+    ` });
+    const clip = await page.evaluate(({ sheet }) => {
+      const rects = [...document.querySelectorAll("[data-preview-surface]")].map(el => el.getBoundingClientRect());
+      const left = Math.min(...rects.map(r => r.left));
+      const right = Math.max(...rects.map(r => r.right));
+      const top = Math.min(...rects.map(r => r.top));
+      const bottom = Math.max(...rects.map(r => r.bottom));
+      const width = Math.ceil(Math.max(right - left + 64, (bottom - top + 48) * 1.6));
+      if (sheet) return { x: innerWidth - innerHeight * 1.6, y: 0, width: innerHeight * 1.6, height: innerHeight };
+      return { x: (left + right - width) / 2, y: (top + bottom - width / 1.6) / 2, width, height: width / 1.6 };
+    }, { sheet });
+    const shot = await page.screenshot({ clip, caret: "hide", animations: "disabled" });
+    await sharp(shot).resize(WIDTH * 1.5, HEIGHT * 1.5).webp({ quality: 86 }).toFile(file);
+  } finally {
+    if (sheet) await page.setViewportSize(original);
+  }
 }
 
 async function capture(page, slug, theme) {
@@ -147,13 +228,18 @@ async function capture(page, slug, theme) {
   if (!(await stage.count())) return false;
   await stage.scrollIntoViewIfNeeded();
   await page.waitForTimeout(3500);
+  if (Object.hasOwn(componentPopups, slug)) {
+    await capturePopup(page, stage, slug, file);
+    return true;
+  }
   if (slug.startsWith("ai/")) {
     await captureAI(page, stage, slug, file);
     return true;
   }
   const popup = slug.startsWith("product/") ? await showProductState(page, stage, slug) : null;
   if (slug.startsWith("product/")) await settle(popup ?? stage);
-  const clip = await (popup ?? stage).evaluate((element) => {
+  const component = slug.startsWith("components/");
+  const clip = await (popup ?? stage).evaluate((element, component) => {
     const box = element.getBoundingClientRect();
     if (element.dataset.slot === "popover-content") {
       const width = Math.max(box.width + 56, (box.height + 48) * 1.6);
@@ -177,8 +263,8 @@ async function capture(page, slug, theme) {
       bottom = Math.max(bottom, Math.min(rect.bottom, box.bottom));
     }
     if (left === Infinity) [left, top, right, bottom] = [box.left, box.top, box.right, box.bottom];
-    const width = Math.min(box.width, box.height * 1.6, Math.max(400, right - left + 72, Math.min((bottom - top + 48) * 1.6, 560)));
-    const height = Math.min(box.height, width / 1.6);
+    const width = Math.min(box.width, box.height * 1.6, Math.max(400, right - left + 72, Math.min((bottom - top + 48) * 1.6, component ? box.width : 560)));
+    const height = Math.min(box.height, Math.max(width / 1.6, component ? bottom - top + 48 : 0));
     const fits = bottom - top + 32 <= height;
     const x = (left + right) / 2 - width / 2;
     const y = fits ? (top + bottom) / 2 - height / 2 : top - 24;
@@ -188,8 +274,12 @@ async function capture(page, slug, theme) {
       width,
       height,
     };
-  });
+  }, component);
   const shot = await page.screenshot({ clip, fullPage: true });
+  if (component && clip.height > clip.width / 1.6) {
+    await fitPreview(shot, file);
+    return true;
+  }
   await sharp(shot)
     .resize(WIDTH * 1.5, HEIGHT * 1.5, { fit: "cover", position: "top" })
     .webp({ quality: 74 })

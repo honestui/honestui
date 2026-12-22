@@ -207,9 +207,25 @@ const COLOR_PROPERTIES: Record<ColorChoice, Record<string, string>> = {
   blue: {},
   orange: {},
   mint: {},
-  red: semanticAccentProperties("danger"),
-  green: semanticAccentProperties("success"),
-  amber: semanticAccentProperties("attention"),
+  // Status colors can be too light for a white label when used as a button fill.
+  red: {
+    ...semanticAccentProperties("danger"),
+    // Small red labels sit on tinted badges and raised toggle groups.
+    "--hui-accent-11": "color-mix(in oklch, var(--hui-danger-11) 75%, var(--hui-danger-12))",
+    "--hui-color-background-accent-emphasis": "color-mix(in oklch, var(--hui-danger-9) 90%, black)",
+    "--hui-color-background-accent-emphasis-hover": "color-mix(in oklch, var(--hui-danger-9) 80%, black)",
+  },
+  green: {
+    ...semanticAccentProperties("success"),
+    "--hui-color-background-accent-emphasis": "color-mix(in oklch, var(--hui-success-9) 83%, black)",
+    "--hui-color-background-accent-emphasis-hover": "color-mix(in oklch, var(--hui-success-9) 75%, black)",
+    "--hui-color-border-accent-emphasis": "var(--hui-success-11)",
+  },
+  amber: {
+    ...semanticAccentProperties("attention"),
+    "--hui-accent-11": "color-mix(in oklch, var(--hui-attention-11) 90%, var(--hui-attention-12))",
+    "--hui-color-border-accent-emphasis": "var(--hui-attention-11)",
+  },
 };
 
 const TYPOGRAPHY_PROPERTIES: Record<
@@ -373,7 +389,6 @@ const EFFECTS_PROPERTIES: Record<EffectsChoice, Record<string, string>> = {
     "--hui-shadow-floating": "none",
     "--hui-blur-lg": "blur(0)",
     "--hui-blur-xl": "blur(0)",
-    "--hui-scale-pressed": "1",
     "--hui-scale-pressed-strong": "1",
   },
   minimal: {
@@ -385,7 +400,6 @@ const EFFECTS_PROPERTIES: Record<EffectsChoice, Record<string, string>> = {
       "0 0 0 0.5px var(--hui-color-border-base-primary), 0 4px 16px oklch(0 0 0 / 0.12)",
     "--hui-blur-lg": "blur(0)",
     "--hui-blur-xl": "blur(0)",
-    "--hui-scale-pressed": "0.99",
     "--hui-scale-pressed-strong": "0.97",
   },
   balanced: {},
@@ -400,7 +414,6 @@ const EFFECTS_PROPERTIES: Record<EffectsChoice, Record<string, string>> = {
       "0 6px 16px oklch(0 0 0 / 0.18), 0 20px 44px oklch(0 0 0 / 0.14)",
     "--hui-blur-lg": "blur(3px)",
     "--hui-blur-xl": "blur(6px)",
-    "--hui-scale-pressed": "0.975",
     "--hui-scale-pressed-strong": "0.93",
   },
   expressive: {
@@ -414,7 +427,6 @@ const EFFECTS_PROPERTIES: Record<EffectsChoice, Record<string, string>> = {
       "0 8px 20px oklch(0 0 0 / 0.2), 0 24px 56px oklch(0 0 0 / 0.18)",
     "--hui-blur-lg": "blur(4px)",
     "--hui-blur-xl": "blur(8px)",
-    "--hui-scale-pressed": "0.97",
     "--hui-scale-pressed-strong": "0.92",
   },
 };

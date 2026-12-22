@@ -38,9 +38,10 @@
     { "part": "combobox-item", "name": "data-value", "type": "string", "description": "The value this option sets. Its text is used when you leave this out." },
     { "part": "combobox-item", "name": "data-label", "type": "string", "description": "The text to show and search, if it differs from the text in the option." },
     { "part": "combobox-item", "name": "data-disabled", "type": "boolean", "default": false, "description": "Makes this option unavailable." },
-    { "part": "combobox-status", "name": "data-manage-status", "type": "boolean", "default": false, "description": "Lets you write the status yourself. Otherwise the element writes the number of results. The element then adds no empty message." }
+    { "part": "combobox-status", "name": "data-manage-status", "type": "boolean", "default": false, "description": "Lets you write the status yourself. Otherwise the element writes the number of results. The element then adds no empty message." },
+    { "part": "combobox-field", "name": "data-start-addon", "type": "boolean", "description": "Makes room for a `combobox-start-addon` span at the start of the field, such as a search icon." }
   ],
   "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "riya-patel" },
-  "parts": ["combobox-field", "combobox-control", "combobox-input", "combobox-trigger", "combobox-clear", "combobox-chips", "combobox-chip", "combobox-popup", "combobox-status", "combobox-empty", "combobox-list", "combobox-group", "combobox-group-label", "combobox-item", "combobox-separator"],
+  "parts": ["combobox-field", "combobox-control", "combobox-input", "combobox-trigger", "combobox-value", "combobox-start-addon", "combobox-clear", "combobox-chips", "combobox-chip", "combobox-popup", "combobox-status", "combobox-empty", "combobox-list", "combobox-group", "combobox-group-label", "combobox-item", "combobox-separator"],
   "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\">Assignee</label>\n  <hui-combobox class=\"hui-combobox\" name=\"assignee\" placeholder=\"Search teammates…\">\n    <div class=\"hui-combobox-empty\">No teammates match.</div>\n    <div class=\"hui-combobox-item\" data-value=\"amara-okafor\">Amara Okafor</div>\n    <div class=\"hui-combobox-item\" data-value=\"ben-castillo\">Ben Castillo</div>\n    <div class=\"hui-combobox-item\" data-value=\"riya-patel\">Riya Patel</div>\n  </hui-combobox>\n</hui-field>"
 }

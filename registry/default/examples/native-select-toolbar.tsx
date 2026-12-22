@@ -24,12 +24,12 @@ export default function NativeSelectToolbar() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="flex items-center justify-between gap-2 border-b-[0.5px] border-border pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-[0.5px] border-border pb-2">
         <NativeSelect
           variant="text"
           size="sm"
           aria-label="Filter by status"
-          wrapperClassName="w-36"
+          wrapperClassName="w-36 max-w-full"
           value={status}
           onChange={(event) => setStatus(event.target.value)}
         >
@@ -42,7 +42,7 @@ export default function NativeSelectToolbar() {
           variant="text"
           size="sm"
           aria-label="Sort by due date"
-          wrapperClassName="w-36"
+          wrapperClassName="w-36 max-w-full"
           value={sort}
           onChange={(event) => setSort(event.target.value)}
         >
@@ -57,7 +57,7 @@ export default function NativeSelectToolbar() {
             className="flex justify-between gap-4 px-2 py-2 text-sm text-foreground"
           >
             {task.title}
-            <span className="text-muted-foreground">{task.due}</span>
+            <span className="shrink-0 text-muted-foreground">{task.due}</span>
           </li>
         ))}
       </ul>

@@ -37,6 +37,6 @@
     { "part": "select-value", "name": "data-manage-value", "type": "boolean", "description": "Lets the element fill a value part you wrote yourself." }
   ],
   "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "us-east" },
-  "parts": ["select-trigger", "select-value", "select-trigger-icon", "select-content", "select-list", "select-group", "select-label", "select-item", "select-item-icon", "select-item-text", "select-separator", "select-search"],
+  "parts": ["select-trigger", "select-value", "select-trigger-icon", "select-content", "select-list", "select-group", "select-label", "select-item", "select-item-icon", "select-item-text", "select-separator", "select-search", "select-empty"],
   "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\" for=\"region\">Region</label>\n  <hui-select class=\"hui-select\">\n    <select id=\"region\" name=\"region\">\n      <option value=\"us-east\">US East</option>\n      <option value=\"eu-west\">EU West</option>\n      <option value=\"ap-south\">Asia Pacific</option>\n    </select>\n  </hui-select>\n</hui-field>"
 }

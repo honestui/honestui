@@ -1076,9 +1076,9 @@
   outline-offset: 2px;
 }
 
-.seaButton:active,
-.inkButton:active {
-  scale: var(--hui-scale-pressed);
+/* The press shows at once and without moving: shrinking a label blurs it. */
+:is(.seaButton, .inkButton, .headerCta a, .menu .menuCta):active {
+  filter: brightness(0.9);
 }
 
 /* The tide comes in over a button as the pointer does, and goes out with it.
@@ -1161,20 +1161,16 @@
   /* No color here: a label with its own transition falls behind when its ink is
      already moving, and the tide brings its own label anyway. */
   :is(.seaButton, .inkButton, .headerCta a, .menu .menuCta, .runButton) {
-    transition: scale var(--hui-duration-fast) var(--hui-ease-out);
+    transition: none;
   }
 
   .heroBar .seaButton {
-    transition:
-      color 0ms 470ms,
-      scale var(--hui-duration-fast) var(--hui-ease-out);
+    transition: color 0ms 470ms;
   }
 
   /* This one has no second label, so it turns as the tide arrives. */
   .runButton {
-    transition:
-      color 120ms linear 60ms,
-      scale var(--hui-duration-fast) var(--hui-ease-out);
+    transition: color 120ms linear 60ms;
   }
 
   :is(.seaButton, .inkButton, .headerCta a, .menu .menuCta, .runButton)::before {
@@ -1803,7 +1799,7 @@
 }
 
 .showcaseActions > :active {
-  scale: var(--hui-scale-pressed);
+  filter: brightness(0.9);
 }
 
 @media (hover: hover) {
@@ -3279,7 +3275,7 @@
 }
 
 .runButton:active {
-  scale: var(--hui-scale-pressed);
+  filter: brightness(0.9);
 }
 
 /* The answer, over the same dots the sea is made of. */

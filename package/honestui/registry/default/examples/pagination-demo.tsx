@@ -27,8 +27,7 @@ function visiblePages(page: number) {
   ];
 }
 
-const disabledLink =
-  "pointer-events-none";
+const disabledLink = "pointer-events-none";
 
 export default function PaginationDemo() {
   const [page, setPage] = React.useState(5);
@@ -37,13 +36,14 @@ export default function PaginationDemo() {
   const linkTo = (target: number) => ({
     href: `/docs/components/pagination?page=${target}`,
     onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       setPage(target);
     },
   });
 
   return (
-    <Pagination className="@container" aria-label="Project results">
+    <Pagination aria-label="Project results">
       <PaginationContent className="flex-wrap justify-center">
         <PaginationItem>
           {page === 1 ? (
@@ -53,7 +53,14 @@ export default function PaginationDemo() {
           )}
         </PaginationItem>
         {visiblePages(page).map((item) => (
-          <PaginationItem key={item} className={typeof item === "number" && (item === page || Math.abs(item - page) === 1) ? undefined : "hidden @min-[23rem]:block"}>
+          <PaginationItem
+            key={item}
+            className={
+              typeof item === "number" && Math.abs(item - page) <= 1
+                ? undefined
+                : "hidden @min-[23rem]:block"
+            }
+          >
             {typeof item === "number" ? (
               <PaginationLink
                 {...linkTo(item)}

@@ -16,6 +16,9 @@
   "events": [
     { "name": "change", "detail": "{ checked: boolean, value: string }", "description": "This option was chosen. In a group, listen on the group." }
   ],
+  "partAttributes": [
+    { "part": "radio", "name": "data-size", "type": "\"large\" | \"small\"", "default": "large", "description": "16px or 14px. Write the `<span class=\"hui-radio\">` yourself to set it." }
+  ],
   "parts": ["radio", "radio-indicator"],
   "example": "<label class=\"hui-label\">\n  <hui-radio value=\"next\"></hui-radio>\n  Next.js\n</label>"
 }

@@ -2,7 +2,12 @@
 
 import * as React from "react"
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field"
-import { Minus as MinusIcon, Plus as PlusIcon } from "honestui/icons"
+import {
+  ChevronDown as ChevronDownIcon,
+  ChevronUp as ChevronUpIcon,
+  Minus as MinusIcon,
+  Plus as PlusIcon,
+} from "honestui/icons"
 
 import { cn } from "../../lib/utils.js"
 import { Label } from "./label.js"
@@ -93,6 +98,46 @@ function NumberFieldIncrement({
   )
 }
 
+/** Stacked up and down buttons at the end of the field, like a native number input. */
+function NumberFieldSteppers({
+  className,
+  incrementLabel = "Increase",
+  decrementLabel = "Decrease",
+  ...props
+}: React.ComponentProps<"div"> & {
+  incrementLabel?: string
+  decrementLabel?: string
+}) {
+  const stepperClassName =
+    "relative flex min-h-0 flex-1 cursor-pointer touch-manipulation items-center justify-center bg-transparent p-0 text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-disabled:hover:bg-[var(--hui-color-background-overlay-hover,var(--hui-color-background-base-primary-hover))] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] not-disabled:active:bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] focus-visible:z-3 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] pointer-coarse:min-h-6 [&>svg]:pointer-events-none [&>svg]:size-3.5 pointer-coarse:[&>svg]:size-4"
+
+  return (
+    <div
+      data-slot="number-field-steppers"
+      className={cn(
+        "flex w-7 shrink-0 flex-col divide-y-[0.5px] divide-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] overflow-hidden rounded-e-[var(--hui-radius-2)] border-s-[0.5px] border-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] pointer-coarse:w-11",
+        className
+      )}
+      {...props}
+    >
+      <NumberFieldPrimitive.Increment
+        aria-label={incrementLabel}
+        data-slot="number-field-step-up"
+        className={stepperClassName}
+      >
+        <ChevronUpIcon />
+      </NumberFieldPrimitive.Increment>
+      <NumberFieldPrimitive.Decrement
+        aria-label={decrementLabel}
+        data-slot="number-field-step-down"
+        className={stepperClassName}
+      >
+        <ChevronDownIcon />
+      </NumberFieldPrimitive.Decrement>
+    </div>
+  )
+}
+
 function NumberFieldInput({
   className,
   ...props
@@ -100,7 +145,7 @@ function NumberFieldInput({
   return (
     <NumberFieldPrimitive.Input
       className={cn(
-        "h-[var(--hui-density-control-height,36px)] group-data-[size=sm]/number-field:h-[var(--hui-control-height-sm,var(--hui-space-8))] group-data-[size=lg]/number-field:h-[var(--hui-control-height-lg,44px)] min-w-0 flex-[1_0_0] border-x-[0.5px] border-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] first:border-s-0 last:border-e-0 bg-transparent px-[var(--hui-space-3)] text-center text-[var(--hui-color-foreground-base-primary)] tabular-nums outline-none [font-family:var(--hui-font-body)] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
+        "h-[var(--hui-density-control-height,36px)] group-data-[size=sm]/number-field:h-[var(--hui-control-height-sm,var(--hui-space-8))] group-data-[size=lg]/number-field:h-[var(--hui-control-height-lg,44px)] w-[11.25rem] min-w-0 flex-[1_0_0] border-x-[0.5px] border-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] first:border-s-0 last:border-e-0 bg-transparent px-[var(--hui-space-3)] text-center group-has-data-[slot=number-field-steppers]/number-field-group:border-e-0 group-has-data-[slot=number-field-steppers]/number-field-group:text-start pointer-coarse:group-has-data-[slot=number-field-steppers]/number-field-group:min-h-12 text-[var(--hui-color-foreground-base-primary)] tabular-nums outline-none [font-family:var(--hui-font-body)] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         className
       )}
       data-slot="number-field-input"
@@ -161,6 +206,7 @@ export {
   NumberFieldScrubArea,
   NumberFieldDecrement,
   NumberFieldIncrement,
+  NumberFieldSteppers,
   NumberFieldGroup,
   NumberFieldInput,
 }

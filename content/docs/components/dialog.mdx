@@ -47,6 +47,8 @@ npm install @base-ui/react
 
 <ComponentSource name="dialog" title="components/ui/dialog.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -124,9 +126,15 @@ The middle scrolls while the title and buttons stay in place. <ForReact>`initial
 
 ### Sizes
 
-The dialog is 400px wide. Set another width with <ForReact>a class such as `w-[640px]`</ForReact><ForHtml>CSS on `hui-dialog-popup`</ForHtml>. It never exceeds 90% of the window width or 85% of its height.
+<ForReact>`size`</ForReact><ForHtml>`data-size` on `hui-dialog-popup`</ForHtml> sets the width: `sm` is 360 px, the default is 440 px, `lg` is 600 px, `xl` is 840 px, and `full` fills the window. All but `full` stay within 90% of the window width and 85% of its height.
 
 <ComponentPreview name="dialog-sizes" previewClassName="min-h-56 sm:min-h-56" />
+
+### Bottom sheet on phones
+
+<ForReact>`mobileLayout="sheet"`</ForReact><ForHtml>`data-mobile-layout="sheet"`</ForHtml> docks the dialog to the bottom edge on small screens, where a thumb can reach the buttons. On larger screens it opens in the center.
+
+<ComponentPreview name="dialog-mobile-sheet" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Open from a menu
 
@@ -258,6 +266,8 @@ Every part also accepts the props of the matching [Base UI Dialog](https://base-
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `showCloseButton` | `boolean` | `true` | Show the close button in the corner. |
+| `size` | `"sm" \| "default" \| "lg" \| "xl" \| "full"` | `"default"` | Width of the dialog. A `w-` class still overrides it. |
+| `mobileLayout` | `"center" \| "sheet"` | `"center"` | `"sheet"` docks it to the bottom edge on phones. |
 | `showNestedAnimation` | `boolean` | `true` | Move and dim the dialog when another opens inside it. |
 | `initialFocus` | `ref`, `boolean`, or function | First control | What to focus when the dialog opens. |
 | `finalFocus` | `ref`, `boolean`, or function | The trigger | What to focus when it closes. |

@@ -1,3 +1,5 @@
+import { Search as SearchIcon } from "honestui/icons"
+
 import {
   Combobox,
   ComboboxChip,
@@ -32,10 +34,11 @@ export default fixture({
     "[data-slot=combobox-item] > span > svg": "combobox-item-check",
   },
   axes: {
+    startAddon: { values: [false, true], on: "combobox-field", attr: "data-start-addon" },
     multiple: [false, true],
     size: ["default", "sm", "lg"],
   },
-  render: ({ multiple, size }) => (
+  render: ({ startAddon, multiple, size }) => (
     <Root name="combobox">
       <Combobox
         open
@@ -45,10 +48,10 @@ export default fixture({
         {multiple ? (
           <ComboboxChips>
             <ComboboxChip>Apple</ComboboxChip>
-            <ComboboxInput size={size as never} placeholder="Add a fruit" />
+            <ComboboxInput size={size as never} startAddon={startAddon ? <SearchIcon /> : undefined} placeholder="Add a fruit" />
           </ComboboxChips>
         ) : (
-          <ComboboxInput size={size as never} showClear placeholder="Pick a fruit" />
+          <ComboboxInput size={size as never} startAddon={startAddon ? <SearchIcon /> : undefined} showClear placeholder="Pick a fruit" />
         )}
         <ComboboxPopup>
           <ComboboxStatus>3 results</ComboboxStatus>

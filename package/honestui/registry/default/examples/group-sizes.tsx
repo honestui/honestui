@@ -14,17 +14,17 @@ const sizes = [
 
 export default function GroupSizes() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-4">
+    <div className="@container flex w-full flex-wrap items-center justify-center gap-4">
       {sizes.map(({ size, label }) => (
         <Group key={size} aria-label={`Photo navigation, ${label.toLowerCase()}`}>
-          <GroupItem render={<Button variant="ghost" size={size} />}>
-            <ArrowLeftIcon />
+          <GroupItem render={<Button variant="ghost" size={size} className="@max-[14rem]:px-2" />}>
+            <ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
             Previous
           </GroupItem>
           <GroupSeparator />
-          <GroupItem render={<Button variant="ghost" size={size} />}>
+          <GroupItem render={<Button variant="ghost" size={size} className="@max-[14rem]:px-2" />}>
             Next
-            <ArrowRightIcon />
+            <ArrowRightIcon aria-hidden="true" className="rtl:rotate-180" />
           </GroupItem>
         </Group>
       ))}

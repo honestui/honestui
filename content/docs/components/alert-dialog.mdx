@@ -130,6 +130,12 @@ For the most damaging actions, ask people to type the name of the thing they are
   previewClassName="h-auto min-h-[200px]"
 />
 
+### With an icon
+
+<ForReact>`AlertDialogMedia` above the title</ForReact><ForHtml>A `hui-alert-dialog-media` above the title</ForHtml> shows what kind of decision this is. Set its <ForReact>`tone`</ForReact><ForHtml>`data-tone`</ForHtml> to match the button.
+
+<ComponentPreview name="alert-dialog-media" previewClassName="h-auto min-h-[200px]" />
+
 ### Discard unsaved work
 
 Open Compose, type a message, then cancel. The alert dialog opens on top of the first dialog and asks before the text is lost.
@@ -146,6 +152,7 @@ Open Compose, type a message, then cancel. The alert dialog opens on top of the 
   <AlertDialogTrigger />
   <AlertDialogPopup>
     <AlertDialogHeader>
+      <AlertDialogMedia />
       <AlertDialogTitle />
       <AlertDialogDescription />
     </AlertDialogHeader>
@@ -283,6 +290,7 @@ There is nothing to decide, so there is no reason to block the page.
 | `AlertDialogTrigger` | `button` | Opens the dialog. |
 | `AlertDialogPopup` | `div` | The dialog itself, with its backdrop. Takes `initialFocus` and `finalFocus`. |
 | `AlertDialogHeader` | `div` | Holds the title and description. |
+| `AlertDialogMedia` | `div` | An optional icon above the title, hidden from screen readers. Takes `tone`: `"neutral"`, `"info"`, `"success"`, `"warning"`, or `"danger"`. |
 | `AlertDialogTitle` | `h2` | Names the dialog. |
 | `AlertDialogDescription` | `p` | Describes the consequence. |
 | `AlertDialogBody` | `div` | Holds content between the header and footer. |

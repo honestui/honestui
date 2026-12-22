@@ -108,7 +108,7 @@ A title, a price, and one clear action.
 
 ### Number
 
-A number, the period it covers, and how it changed.
+A number, the period it covers, and how it changed. <ForReact>`size="sm"`</ForReact><ForHtml>`data-size="sm"`</ForHtml> tightens the padding and the title, for tiles and sidebars.
 
 <ComponentPreview
   name="card-metric-summary"
@@ -309,5 +309,6 @@ Two borders and two sets of padding make the content harder to read. Use the car
 | Part | Prop | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `Card` | `variant` | `"default" \| "outline" \| "mixed" \| "soft"` | `"default"` | How much the card stands out. |
+| `Card` | `size` | `"default" \| "sm"` | `"default"` | Padding, gaps, and title size. |
 
 `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardPanel`, and `CardFooter` render a `div` and accept native `div` props. `CardContent` is another name for `CardPanel`.

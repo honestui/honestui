@@ -162,6 +162,12 @@ A small button shows the current color and opens the picker. Presets offer the u
 
 <ComponentPreview name="color-picker-compact" previewClassName="h-auto" />
 
+### Brand colors and picking from the screen
+
+<ForReact>`ColorPickerSwatches` offers a set of colors, and `ColorPickerEyeDropper`</ForReact><ForHtml>The `Swatches` part offers a set of colors, and `EyeDropper`</ForHtml> picks one from anywhere on the screen. Browsers without that feature, such as Safari and Firefox, do not show the button.
+
+<ComponentPreview name="color-picker-swatches" previewClassName="h-auto" />
+
 ### Formats
 
 <ForReact>`formatColor` converts a color to another format.</ForReact><ForHtml>`event.detail.formats` in `color-change` holds the color in every format.</ForHtml> Change the format here to see the color area switch too.
@@ -180,6 +186,8 @@ A small button shows the current color and opens the picker. Presets offer the u
 | `ColorPickerAlpha` | The transparency slider |
 | `ColorPickerInput` | A text field for the value. It accepts any CSS color |
 | `ColorPickerMode` | A menu of formats |
+| `ColorPickerSwatches` | A row of colors to choose from |
+| `ColorPickerEyeDropper` | A button that picks a color from the screen |
 
 </ForReact>
 
@@ -194,6 +202,8 @@ Put these names in the `parts` option of the embed:
 | `Alpha` | The transparency slider |
 | `Input` | A text field for the value. It accepts any CSS color |
 | `Mode` | A menu of formats |
+| `Swatches` | A row of colors to choose from |
+| `EyeDropper` | A button that picks a color from the screen |
 | `group` | A box around other parts. Give it its own `parts` and a `className` |
 
 </ForHtml>
@@ -219,7 +229,7 @@ A value with transparency includes it, such as `#3E63DD80`. <ForReact>Changing t
 | <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Lighter or darker, by 10% |
 | <kbd>Home</kbd> / <kbd>End</kbd> | Least or most color |
 
-In the text field, <kbd>Enter</kbd> applies the value and <kbd>Escape</kbd> undoes an edit.
+In the text field, <kbd>Enter</kbd> applies the value and <kbd>Escape</kbd> undoes an edit. If clipboard access fails, the field selects the value for manual copying.
 
 Name what the color is for with a visible heading or label. <ForReact>The part names are in English. Pass `aria-label` to any part to translate it.</ForReact><ForHtml>The part names are in English. Set `aria-label` on any entry in `parts` to translate it.</ForHtml>
 
@@ -324,10 +334,11 @@ People will choose a color that white text cannot be read on. Check the contrast
 | --- | --- | --- | --- | --- |
 | `ColorPickerArea` | `getAriaValueText` | `(x: number, y: number) => string` | English | Writes the announced value from the two percentages. |
 | `ColorPickerInput` | `copyable` | `boolean` | `false` | Shows a copy button. |
-| `ColorPickerInput` | `copyLabel`, `copiedLabel` | `string` | `"Copy color"`, `"Color copied"` | Names of the copy button. |
+| `ColorPickerInput` | `copyLabel`, `copiedLabel`, `copyFailedLabel` | `string` | English | Labels for copying, success, and a blocked clipboard. |
 | `ColorPickerMode` | `options` | `ModeType[]` | All four formats | Formats to offer. |
+| `ColorPickerSwatches` | `colors` | `(string \| { value: string; label: string })[]` | Required | Colors to offer. Give each a label so it is announced by name. |
 
-`ColorPicker` and `ColorPickerArea` accept `div` props, `ColorPickerHue` and `ColorPickerAlpha` accept [Slider](/docs/components/slider) root props, `ColorPickerInput` accepts [Input](/docs/components/input) props, and `ColorPickerMode` accepts [Select](/docs/components/select) trigger props.
+`ColorPicker` and `ColorPickerArea` accept `div` props, `ColorPickerHue` and `ColorPickerAlpha` accept [Slider](/docs/components/slider) root props, `ColorPickerInput` accepts [Input](/docs/components/input) props, `ColorPickerMode` accepts [Select](/docs/components/select) trigger props, `ColorPickerSwatches` accepts `div` props, and `ColorPickerEyeDropper` accepts `button` props.
 
 `formatColor(value, format)` returns the color as a string, or `null` when the value is not a color.
 
@@ -352,8 +363,9 @@ People will choose a color that white text cannot be read on. Check the contrast
 | Any | `aria-label` | `string` | English | Name for screen readers. |
 | `Area` | `getAriaValueText` | `(x, y) => string` | English | Writes the announced value from the two percentages. Set it through the `options` property. |
 | `Input` | `copyable` | `boolean` | `false` | Shows a copy button. |
-| `Input` | `copyLabel`, `copiedLabel` | `string` | `"Copy color"`, `"Color copied"` | Names of the copy button. |
+| `Input` | `copyLabel`, `copiedLabel`, `copyFailedLabel` | `string` | English | Labels for copying, success, and a blocked clipboard. |
 | `Mode` | `options` | list of formats | All four formats | Formats to offer. |
+| `Swatches` | `colors` | list of `{ value, label }` | Required | Colors to offer. The label is announced by screen readers. |
 | `group` | `parts` | list of parts | None | The parts inside the box. |
 
 </ForHtml>

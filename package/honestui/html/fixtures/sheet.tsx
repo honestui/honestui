@@ -19,14 +19,15 @@ export default fixture({
     "[data-slot=sheet-popup] > button > span": "sheet-dismiss-label",
   },
   axes: {
+    size: { values: ["default", "sm", "lg", "xl", "full"], on: "sheet-popup" },
     side: { values: ["right", "left", "top", "bottom"], on: "sheet-popup" },
     showCloseButton: { values: [true, false], on: "sheet-popup", attr: "data-close-button", modifier: false },
   },
-  render: ({ side, showCloseButton }) => (
+  render: ({ size, side, showCloseButton }) => (
     <Root name="sheet">
       <Sheet open>
         <SheetTrigger>Edit profile</SheetTrigger>
-        <SheetPopup side={side as never} showCloseButton={showCloseButton as boolean}>
+        <SheetPopup size={size as never} side={side as never} showCloseButton={showCloseButton as boolean}>
           <SheetHeader>
             <SheetTitle>Edit profile</SheetTitle>
             <SheetDescription>Changes are saved to your account.</SheetDescription>

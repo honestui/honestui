@@ -84,6 +84,8 @@ npm install @base-ui/react honestui
 
 <ComponentSource name="toast" title="components/ui/toast.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Add [Button](/docs/components/button) and the files for the gooey style next to it.</Step>
 
 <ComponentSource name="toast-gooey.tsx" title="components/ui/toast-gooey.tsx" />
@@ -228,6 +230,29 @@ Toasts stack behind the newest one. Point at the stack to spread them out. Press
 
 <ComponentPreview name="toast-heights" previewClassName="min-h-48 sm:min-h-48" />
 
+<ForReact>
+
+### Beside a button
+
+Pass the element as `anchor` to show the toast next to it, for a small result such as "Copied". Pressing the button again replaces the toast. `side` picks where it appears.
+
+```tsx
+<Button
+  aria-label="Copy link"
+  onClick={(event) => {
+    const anchor = event.currentTarget
+    navigator.clipboard.writeText(link).then(
+      () => toastManager.add({ anchor, title: "Copied", type: "success", timeout: 1600 }),
+      () => toastManager.add({ anchor, title: "Could not copy", type: "error" })
+    )
+  }}
+>
+  <CopyIcon />
+</Button>
+```
+
+</ForReact>
+
 ### Gooey: states and positions
 
 Pick a corner, then show each state. Only one gooey toast shows at a time: a new one takes the place of the last.
@@ -293,7 +318,8 @@ Toasts are announced politely and never move focus. `priority: "high"` announces
 | Key | Result |
 | --- | --- |
 | <kbd>F6</kbd> | Move focus to the standard toasts and pause their timers |
-| <kbd>Tab</kbd> | Move between buttons |
+| <kbd>Tab</kbd> | Enter the notification stack and move between buttons |
+| <kbd>Shift</kbd> + <kbd>Tab</kbd> | Return from the start of the stack to the previous control |
 | <kbd>Escape</kbd> | Dismiss the focused toast |
 
 </ForReact>
@@ -425,6 +451,8 @@ Add it once near the root of your app.
 | `priority` | `"low"`, `"high"` | `"low"` | Standard only. `high` announces at once |
 | `position` | same values as the provider | provider value | Where this toast appears. An update does not move it |
 | `variant` | `"default"`, `"gooey"` | `"default"` | Style. `standard` is the same as `default` |
+| `anchor` | element | none | Standard only. Shows the toast beside this element, one at a time |
+| `side` | `"top"`, `"bottom"`, `"left"`, `"right"` | `"top"` | Side of the `anchor` |
 
 Options for gooey toasts only:
 

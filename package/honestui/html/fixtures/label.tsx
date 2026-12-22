@@ -4,5 +4,9 @@ import { fixture } from "../fixture"
 
 export default fixture({
   name: "label",
-  render: () => <Label htmlFor="email">Email address</Label>,
+  render: () => (
+    <Label htmlFor="email" required>
+      Email address
+    </Label>
+  ),
 })

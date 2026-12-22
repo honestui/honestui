@@ -46,7 +46,7 @@
   letter-spacing: -0.012em;
   padding-inline: 18px;
   text-decoration: none;
-  transition: filter 150ms var(--hui-ease-out), scale 150ms var(--hui-ease-out);
+  transition: filter 150ms var(--hui-ease-out);
   white-space: nowrap;
 }
 
@@ -60,7 +60,7 @@
   color: var(--ink);
   cursor: pointer;
   place-items: center;
-  transition: background-color 150ms var(--hui-ease-out), scale 150ms var(--hui-ease-out);
+  transition: background-color 150ms var(--hui-ease-out);
 }
 
 .knob {
@@ -81,10 +81,6 @@
   font-weight: 500;
   letter-spacing: -0.01em;
   padding-inline: 16px;
-}
-
-:is(.go, .knob, .seaKnob, .onSea):active {
-  scale: 0.96;
 }
 
 :is(.go, .knob):focus-visible {
@@ -109,6 +105,23 @@
   :is(.seaKnob, .onSea):hover {
     background: rgb(0 20 110 / 0.55);
   }
+}
+
+/* After hover, so the press wins: it lands at once and fades on release. */
+:is(.go, .knob, .seaKnob, .onSea):active {
+  transition: none;
+}
+
+.go:active {
+  filter: brightness(0.9);
+}
+
+.knob:active {
+  background: color-mix(in srgb, var(--ink) 17%, transparent);
+}
+
+:is(.seaKnob, .onSea):active {
+  background: rgb(0 20 110 / 0.75);
 }
 
 .tight fieldset label {

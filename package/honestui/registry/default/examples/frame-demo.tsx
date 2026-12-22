@@ -22,7 +22,7 @@ export default function FrameDemo() {
         <FrameTitle>Shared files</FrameTitle>
         <FrameDescription>Anyone with the link can view these.</FrameDescription>
       </FrameHeader>
-      <FramePanel className="py-1">
+      <FramePanel className="py-1!">
         <ul className="divide-y">
           {files.map(({ name, size, icon: Icon, color }) => (
             <li key={name} className="flex items-center gap-3 py-3">

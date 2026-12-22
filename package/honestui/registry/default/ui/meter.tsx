@@ -5,25 +5,59 @@ import { Meter as MeterPrimitive } from "@base-ui/react/meter"
 
 import { cn } from "@/lib/utils"
 
+type MeterTone = "accent" | "neutral" | "success" | "warning" | "danger"
+type MeterSize = "sm" | "default" | "lg"
+
+const TONE_CLASSES: Record<MeterTone, string | undefined> = {
+  accent: undefined,
+  neutral: "[--hui-meter-color:var(--hui-color-background-neutral-emphasis)]",
+  success: "[--hui-meter-color:var(--hui-color-background-success-indicator,var(--hui-color-background-success-emphasis))]",
+  warning: "[--hui-meter-color:var(--hui-color-background-attention-indicator,var(--hui-color-background-attention-emphasis))]",
+  danger: "[--hui-meter-color:var(--hui-color-background-danger-emphasis)]",
+}
+
+const SIZE_CLASSES: Record<MeterSize, string | undefined> = {
+  sm: "[--hui-track-height:4px]",
+  default: undefined,
+  lg: "[--hui-track-height:10px]",
+}
+
 function Meter({
   className,
   children,
-  max = 100,
-  min = 0,
+  max: maxProp = 100,
+  min: minProp = 0,
   style,
-  value,
+  value: valueProp,
+  segments: segmentCount,
+  size = "default",
+  tone = "accent",
   variant = "linear",
   ...props
 }: MeterPrimitive.Root.Props & {
+  /** Cuts a linear track into this many equal parts, for a score or a quota. */
+  segments?: number
+  /** Thickness of a linear track. A circular track sizes itself. */
+  size?: MeterSize
+  /** The color of the filled part. Say what it means in text as well. */
+  tone?: MeterTone
   variant?: "linear" | "circular"
 }) {
-  const percentage =
-    max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0
+  const min = Number.isFinite(minProp) ? minProp : 0
+  const max = Number.isFinite(maxProp) && maxProp > min ? maxProp : min + 1
+  const value = Number.isFinite(valueProp) ? Math.min(max, Math.max(min, valueProp)) : min
+  const percentage = ((value - min) / (max - min)) * 100
+  const segments = variant === "linear" && segmentCount && segmentCount > 1 && Number.isSafeInteger(segmentCount)
+    ? segmentCount
+    : undefined
 
   return (
     <MeterPrimitive.Root
       data-slot="meter"
       data-variant={variant}
+      data-size={size}
+      data-tone={tone}
+      data-segments={segments}
       className={cn(
         "group/meter flex w-full min-w-0 flex-col gap-[var(--hui-space-3)]",
         // Direct labels and values share one line above a linear track.
@@ -32,6 +66,8 @@ function Meter({
           "has-[>[data-slot=meter-label]]:grid has-[>[data-slot=meter-label]]:grid-cols-[minmax(0,1fr)_auto] has-[>[data-slot=meter-label]]:items-baseline has-[>[data-slot=meter-label]]:[&>[data-slot=meter-track]]:col-span-full has-[>[data-slot=meter-label]]:[&>[data-slot=meter-track]]:order-last",
         variant === "circular" &&
           "relative items-center justify-center",
+        TONE_CLASSES[tone],
+        variant === "linear" && SIZE_CLASSES[size],
         className
       )}
       max={max}
@@ -40,7 +76,8 @@ function Meter({
         ({
           ...(typeof style === "function" ? style(state) : style),
           "--hui-meter-percentage": percentage,
-        }) as React.CSSProperties & { "--hui-meter-percentage": number }
+          ...(segments ? { "--hui-meter-segments": segments } : undefined),
+        }) as React.CSSProperties
       }
       value={value}
       {...props}
@@ -80,6 +117,8 @@ function MeterTrack({ className, ...props }: MeterPrimitive.Track.Props) {
       data-slot="meter-track"
       className={cn(
         "relative block h-[var(--hui-track-height,6px)] w-full overflow-clip rounded-[var(--hui-radius-full)] bg-[var(--hui-meter-track-color,var(--hui-color-background-track,var(--hui-color-background-neutral-secondary)))] forced-colors:bg-[Canvas] forced-colors:outline forced-colors:outline-[CanvasText]",
+        // The gaps are cut out with a mask, so they show whatever is behind.
+        "group-data-[segments]/meter:rounded-[2px] group-data-[segments]/meter:[mask:linear-gradient(to_right,#000_calc(100%-min(3px,20%)),transparent_0)_0_0/calc((100%+min(3px,20%/var(--hui-meter-segments)))/var(--hui-meter-segments))_100%] rtl:group-data-[segments]/meter:[mask:linear-gradient(to_left,#000_calc(100%-min(3px,20%)),transparent_0)_100%_0/calc((100%+min(3px,20%/var(--hui-meter-segments)))/var(--hui-meter-segments))_100%] group-data-[segments]/meter:[&>[data-slot=meter-indicator]]:rounded-none",
         className
       )}
       {...props}
@@ -96,7 +135,7 @@ function MeterIndicator({
     <MeterPrimitive.Indicator
       data-slot="meter-indicator"
       className={cn(
-        "h-full rounded-[inherit] bg-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-meter-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-meter-percentage,0))*1%))] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)]",
+        "h-full rounded-[inherit] bg-[var(--hui-meter-color,var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis)))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-meter-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-meter-percentage,0))*1%))] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)]",
         className
       )}
       style={(state) => ({
@@ -150,7 +189,7 @@ function MeterCircularTrack({
         pathLength="100"
         r="32"
         strokeDasharray="100"
-        className="fill-none stroke-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-meter-percentage,0))] [stroke-linecap:round] [stroke-opacity:min(1,var(--hui-meter-percentage,0))] [stroke-width:var(--hui-meter-track-size)] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)]"
+        className="fill-none stroke-[var(--hui-meter-color,var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis)))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-meter-percentage,0))] [stroke-linecap:round] [stroke-opacity:min(1,var(--hui-meter-percentage,0))] [stroke-width:var(--hui-meter-track-size)] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)]"
       />
     </svg>
   )
@@ -163,4 +202,6 @@ export {
   MeterIndicator,
   MeterValue,
   MeterCircularTrack,
+  type MeterSize,
+  type MeterTone,
 }

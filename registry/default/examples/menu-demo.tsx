@@ -30,6 +30,10 @@ export default function MenuDemo() {
   const [track, setTrack] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [playlist, setPlaylist] = useState("")
+  const [shuffle, setShuffle] = useState(true)
+  const [repeat, setRepeat] = useState(false)
+  const [sortBy, setSortBy] = useState("artist")
+
   function skip(step: number) {
     setTrack((track + step + tracks.length) % tracks.length)
     setPlaylist("")
@@ -91,13 +95,17 @@ export default function MenuDemo() {
           <MenuSub>
             <MenuSubTrigger>Queue options</MenuSubTrigger>
             <MenuSubPopup>
-              <MenuCheckboxItem defaultChecked>Shuffle</MenuCheckboxItem>
-              <MenuCheckboxItem>Repeat</MenuCheckboxItem>
+              <MenuCheckboxItem checked={shuffle} onCheckedChange={setShuffle}>
+                Shuffle
+              </MenuCheckboxItem>
+              <MenuCheckboxItem checked={repeat} onCheckedChange={setRepeat}>
+                Repeat
+              </MenuCheckboxItem>
               <MenuCheckboxItem disabled>Enhanced audio</MenuCheckboxItem>
               <MenuSeparator />
               <MenuGroup>
                 <MenuGroupLabel>Sort by</MenuGroupLabel>
-                <MenuRadioGroup defaultValue="artist">
+                <MenuRadioGroup value={sortBy} onValueChange={setSortBy}>
                   <MenuRadioItem value="artist">Artist</MenuRadioItem>
                   <MenuRadioItem value="album">Album</MenuRadioItem>
                   <MenuRadioItem value="title">Title</MenuRadioItem>

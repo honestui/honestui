@@ -2,10 +2,19 @@
 
 Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
 
-## Unreleased
+## 0.14.0 - 2026-12-22
 
 ### Components
 
+- Added sizes to Dialog, Sheet, Switch, Progress, Meter, Radio, Card, and Empty, `icon-xs` and `icon-xl` buttons, and `shape="pill"`. Dialog takes `mobileLayout="sheet"`.
+- Added `sort`, `onSort`, `pinned`, and `striped` to Table, `marks` and `showValue="active"` to Slider, `orientation` to RadioGroup, `segments` and `tone` to Meter, `tone` to Progress, `variant` and `indicator` to Accordion, `orientation` to Field and Group, `animation` to Skeleton, `fade` to ScrollArea, `autoPlay` to Carousel, and `required` to Label and FieldLabel.
+- Added `MenuLinkItem`, `MenubarLinkItem`, `ContextMenuCheckboxItem`, `ContextMenuRadioGroup`, `ContextMenuRadioItem`, `ContextMenuShortcut`, `CommandShortcut`, `CommandFooter`, `BadgeClose`, `AlertClose`, `AlertDialogMedia`, `NumberFieldSteppers`, `PaginationFirst`, `PaginationLast`, `CarouselPlayPause`, `ColorPickerSwatches`, and `ColorPickerEyeDropper`.
+- Added `anchor` to `toastManager.add`, Menu, and Popover, and `startAddon` to the Combobox and Autocomplete inputs. Checkbox menu items take `variant="switch"`.
+- Tabs that overflow fade at the edge and keep the selected tab in view, in React and in `<hui-tabs>`. Double-clicking a Resizable handle restores the starting sizes.
+- Added nine category colors to Badge.
+- Button, Toggle, and Tabs no longer shrink when pressed. They change color at once and fade on release. `--hui-scale-pressed` now defaults to `none`; set a number such as `0.97` to restore the shrink. `--hui-transition-pressed` eases only `transform` and `scale`.
+- Fixed the color area thumb being clipped at the edges, and searchable context menus replacing the search text when an item is chosen.
+- `honestui/html.css` and the elements cover the new styles. `autoPlay`, sort buttons, dismissible alerts, and anchored toasts are React only.
 - Restyled every component with medium-weight labels, light tints for tracks, badges, and alerts, and softer shadows.
 - Added a `loading` prop to `Button`. It shows a spinner, sets `aria-busy`, keeps keyboard focus, and ignores clicks.
 - Added the `--hui-color-foreground-base-disabled`, `--hui-color-background-track`, and `--hui-color-background-backdrop` color tokens.
@@ -15,6 +24,18 @@ Changes to the `honestui` npm package and the Honest UI registry. Entries marked
 - Slider thumbs stay inside the track at both ends, in React and in `<hui-slider>`.
 - Fixed the larger hit area of `<hui-checkbox>`, `<hui-radio>`, and `<hui-switch>` so it does not cover nearby elements.
 - Removed the styles for `hui-empty-media-stack` and its two tiles. Delete those elements from plain HTML markup.
+
+### Accessibility and responsive layouts
+
+- Fixed keyboard navigation in long menus, nested menus, and selects. Reopening a select returns focus to the selected option. Autocomplete and Combobox keep adjacent form controls accessible while suggestions are open.
+- Made urgent notifications and their dismiss buttons available to assistive technology before the notification stack receives focus.
+- Improved contrast for accent buttons, switch indicators, search hints, and toast actions in light and dark themes. Restored visible control states in forced colors.
+- Kept range values readable when slider thumbs meet, prevented partial option rows in short search popups, and improved table layouts on narrow screens.
+- Enlarged carousel pagination targets and paused automatic rotation when keyboard focus enters the carousel.
+
+### Installation
+
+- The CLI installs the shared `popup-accessibility.tsx` helper with the components that use it. If you copy source manually, copy the helper once into `components/ui` alongside the updated components.
 
 ## 0.13.0 - 2026-12-17
 

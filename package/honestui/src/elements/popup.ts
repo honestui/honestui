@@ -38,7 +38,7 @@ export abstract class HuiPopupElement extends HuiElement {
   #shown = false
   #tracker: ReturnType<typeof track> | null = null
   #popLayer: (() => void) | null = null
-  #closing: Promise<void> | null = null
+  #finishExit: (() => void) | null = null
 
   get open(): boolean {
     return this.flag("open")
@@ -86,7 +86,7 @@ export abstract class HuiPopupElement extends HuiElement {
   }
 
   protected teardown() {
-    this.#closing = null
+    this.#finishExit?.()
     this.#tracker?.stop()
     this.#tracker = null
     this.#popLayer?.()
@@ -119,10 +119,10 @@ export abstract class HuiPopupElement extends HuiElement {
   }
 
   /** ARIA and state on the trigger. Override for a different relationship. */
-  protected syncTrigger(popup: HTMLElement, open: boolean) {
+  protected syncTrigger(popup: HTMLElement, open: boolean, reportExpansion = true) {
     for (const trigger of this.findAll(this.partName("trigger"))) {
       if (trigger instanceof HTMLButtonElement) defaultAttr(trigger, "type", "button")
-      setAttr(trigger, "aria-expanded", String(open))
+      if (reportExpansion) setAttr(trigger, "aria-expanded", String(open))
       setAttr(trigger, "aria-controls", open ? ensureId(popup, this.partName(this.popupPart)) : null)
       setFlag(trigger, "data-popup-open", open)
     }
@@ -134,7 +134,7 @@ export abstract class HuiPopupElement extends HuiElement {
     const { popup, positioner } = parts
     const open = this.open
     this.syncTrigger(popup, open)
-    if (!this.#shown && !open && !this.#closing) {
+    if (!this.#shown && !open && !this.#finishExit) {
       // Closed and at rest.
       positioner.hidden = true
       setFlag(positioner, "data-open", false)
@@ -147,7 +147,7 @@ export abstract class HuiPopupElement extends HuiElement {
 
   #show(popup: HTMLElement, positioner: HTMLElement) {
     this.#shown = true
-    this.#closing = null
+    this.#finishExit?.()
     positioner.hidden = false
     for (const element of [positioner, popup]) {
       setFlag(element, "data-open", true)
@@ -175,12 +175,18 @@ export abstract class HuiPopupElement extends HuiElement {
     this.#popLayer?.()
     this.#popLayer = null
     this.closing(popup)
-    const closing = exit(popup)
-    this.#closing = closing
-    await closing
+    // Tab can otherwise move from the trigger back into a fading search field.
+    const wasInert = positioner.inert
+    positioner.inert = true
+    const finish = () => {
+      positioner.inert = wasInert
+      this.#finishExit = null
+    }
+    this.#finishExit = finish
+    await exit(popup)
     // Reopened while the exit was running.
-    if (this.#closing !== closing) return
-    this.#closing = null
+    if (this.#finishExit !== finish) return
+    finish()
     this.#tracker?.stop()
     this.#tracker = null
     for (const element of [positioner, popup]) {

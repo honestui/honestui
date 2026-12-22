@@ -7,7 +7,7 @@ import {
 } from "@/components/public-content-layout"
 
 export const metadata: Metadata = {
-  title: "Developer Resources",
+  title: "Developer Resources – CLI, API and MCP",
   description:
     "Find the Honest UI CLI, npm package, REST API v1, OpenAPI specification, MCP server, Markdown documentation, and agent instructions.",
   alternates: { canonical: "/developers" },

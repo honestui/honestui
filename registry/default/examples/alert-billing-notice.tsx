@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { CreditCard as CreditCardIcon } from "honestui/icons"
 
 import {
@@ -17,7 +18,7 @@ export default function AlertBillingNotice() {
         Update the card on file before June 14 to keep automations running.
       </AlertDescription>
       <AlertAction>
-        <Button size="sm" variant="outline">
+        <Button size="sm" variant="outline" render={<Link href="/docs/saas/billing#billing-overview" />}>
           Update card
         </Button>
       </AlertAction>

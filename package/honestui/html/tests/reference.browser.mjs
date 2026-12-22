@@ -37,6 +37,11 @@ test("tabs: roles, selection, and arrow keys", async () => {
     await tabs.locator('[role="tab"]').evaluateAll((items) => items.map((item) => item.tabIndex)),
     [-1, -1, -1, 0]
   )
+  // Tab from Account skips the selected Team tab. Returning enters on Team.
+  await page.keyboard.press("Tab")
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("role")), "tabpanel")
+  await page.keyboard.press("Shift+Tab")
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Team")
   const width = await tabs.locator(".hui-tab-indicator").evaluate((element) => element.getBoundingClientRect().width)
   assert.ok(width > 10, `the indicator covers the selected tab (width ${width})`)
   assert.deepEqual(errors, [])

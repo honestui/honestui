@@ -17,7 +17,7 @@ export default function AlertDemo() {
 
   return (
     <Form
-      className="grid w-full max-w-sm gap-4 rounded-sm border-[0.5px] bg-card p-5"
+      className="grid w-full max-w-sm gap-4 rounded-sm border-[0.5px] bg-card p-4 sm:p-5"
       onSubmit={(event) => {
         event.preventDefault()
         setSentTo(email)

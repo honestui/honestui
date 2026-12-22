@@ -2,8 +2,8 @@ import { HuiElement, createPart, defaultAttr, define, isRtl, setAttr, setFlag } 
 
 export class HuiSlider extends HuiElement {
   static observedAttributes = [
-    "name", "min", "max", "step", "value", "multiple", "orientation", "disabled", "size", "aria-label",
-    "format", "locale", "thumb-labels", "show-value", "min-steps-between-values",
+    "name", "min", "max", "step", "value", "multiple", "orientation", "disabled", "size", "aria-label", "aria-labelledby",
+    "format", "locale", "thumb-labels", "show-value", "min-steps-between-values", "marks",
   ]
   #initial: string | undefined
   #initialValues: number[] | undefined
@@ -12,8 +12,14 @@ export class HuiSlider extends HuiElement {
 
   get #vertical() { return this.getAttribute("orientation") === "vertical" }
   get #min() { return this.#number("min", 0) }
-  get #max() { return Math.max(this.#min + 1, this.#number("max", 100)) }
-  get #step() { return Math.max(Number.EPSILON, this.#number("step", 1)) }
+  get #max() {
+    const max = this.#number("max", 100)
+    return max > this.#min ? max : this.#min + 1
+  }
+  get #step() {
+    const step = this.#number("step", 1)
+    return step > 0 ? step : 1
+  }
   get #inputs() { return this.findAll<HTMLInputElement>("slider-input") }
   get #track() { return this.find("slider-track") }
 
@@ -61,6 +67,50 @@ export class HuiSlider extends HuiElement {
     }
   }
 
+  #marks(): { value: number; label?: string }[] {
+    try {
+      const parsed: unknown = JSON.parse(this.getAttribute("marks") ?? "[]")
+      if (!Array.isArray(parsed)) return []
+      const seen = new Set<number>()
+      return parsed.filter(mark => {
+        const value = mark?.value
+        if (!Number.isFinite(value) || value < this.#min || value > this.#max || seen.has(value)) return false
+        seen.add(value)
+        return true
+      })
+    } catch {
+      return []
+    }
+  }
+
+  #drawMarks(track: HTMLElement, values: number[]) {
+    const marks = this.#vertical ? [] : this.#marks()
+    setFlag(this, "data-marks", marks.some(mark => mark.label != null))
+    const drawn = this.findAll("slider-mark")
+    for (const extra of drawn.slice(marks.length)) extra.remove()
+    for (const [index, mark] of marks.entries()) {
+      let part = drawn[index]
+      if (!part) {
+        part = createPart("span", "slider-mark")
+        part.setAttribute("aria-hidden", "true")
+        track.append(part)
+      }
+      part.style.setProperty("--slider-mark", String(this.#percent(mark.value) / 100))
+      setAttr(part, "data-size", this.getAttribute("size"))
+      const filled = mark.value <= Math.max(...values) && (values.length < 2 || mark.value >= Math.min(...values))
+      setFlag(part, "data-filled", filled)
+      let label = part.querySelector(".hui-slider-mark-label")
+      if (mark.label == null) label?.remove()
+      else {
+        if (!label) {
+          label = createPart("span", "slider-mark-label")
+          part.append(label)
+        }
+        if (label.textContent !== String(mark.label)) label.textContent = String(mark.label)
+      }
+    }
+  }
+
   protected setup() {
     this.listen(this, "input", event => {
       const inputs = this.#inputs
@@ -81,6 +131,7 @@ export class HuiSlider extends HuiElement {
       const value = this.#pointerValue(event, track)
       const index = this.#values.reduce((best, entry, current, values) => Math.abs(entry - value) < Math.abs(values[best] - value) ? current : best, 0)
       this.#drag = { id: event.pointerId, index }
+      this.#showDrag(index)
       track.setPointerCapture(event.pointerId)
       this.#inputs[index]?.focus({ preventScroll: true })
       this.#update(index, value)
@@ -93,10 +144,12 @@ export class HuiSlider extends HuiElement {
     const finish = (event: PointerEvent) => {
       if (this.#drag?.id !== event.pointerId) return
       this.#drag = null
+      this.#showDrag(-1)
       this.emit("change", { value: this.value })
     }
     this.listen(this, "pointerup", finish)
     this.listen(this, "pointercancel", finish)
+    this.listen(this, "lostpointercapture", finish)
     this.listen(this.ownerDocument, "reset", event => {
       if (event.target !== this.#inputs[0]?.form) return
       queueMicrotask(() => {
@@ -105,13 +158,29 @@ export class HuiSlider extends HuiElement {
     })
   }
 
+  protected teardown() {
+    this.#drag = null
+    this.#showDrag(-1)
+  }
+
+  #showDrag(active: number) {
+    for (const [index, thumb] of this.findAll("slider-thumb").entries()) {
+      setFlag(thumb, "data-dragging", index === active)
+      if (this.getAttribute("show-value") !== "active") continue
+      const label = thumb.querySelector<HTMLElement>(".hui-slider-thumb-label")
+      if (label) label.style.visibility = active >= 0 && index !== active ? "hidden" : ""
+    }
+  }
+
   #pointerValue(event: PointerEvent, track: HTMLElement) {
     const rect = track.getBoundingClientRect()
     const visual = track.querySelector(".hui-slider-thumb-visual")?.getBoundingClientRect()
     const thumb = (this.#vertical ? visual?.height : visual?.width) ?? 0
     const distance = this.#vertical ? rect.bottom - event.clientY
       : isRtl(this) ? rect.right - event.clientX : event.clientX - rect.left
-    const ratio = (distance - thumb / 2) / ((this.#vertical ? rect.height : rect.width) - thumb)
+    const length = (this.#vertical ? rect.height : rect.width) - thumb
+    if (length <= 0) return this.#values[0]
+    const ratio = (distance - thumb / 2) / length
     return this.#min + ratio * (this.#max - this.#min)
   }
 
@@ -179,6 +248,10 @@ export class HuiSlider extends HuiElement {
       setAttr(part, "data-orientation", orientation)
       setFlag(part, "data-disabled", this.flag("disabled"))
     }
+    this.#drawMarks(track, values)
+    setAttr(this, "data-show-value", this.getAttribute("show-value") === "active" ? "active" : null)
+    const showRange = range && this.getAttribute("show-value") !== "active"
+    const gap = Math.max(0, this.#number("min-steps-between-values", 0)) * this.#step
     const thumbs = this.findAll("slider-thumb")
     for (const [index, value] of values.entries()) {
       const thumb = thumbs[index] ?? createPart("div", "slider-thumb")
@@ -189,15 +262,17 @@ export class HuiSlider extends HuiElement {
       setAttr(thumb, "data-size", this.getAttribute("size"))
       thumb.style.setProperty("--hui-slider-position", this.#position(this.#percent(value)))
       if (!thumb.querySelector(".hui-slider-thumb-visual")) thumb.append(createPart("span", "slider-thumb-visual"))
-      let badge = thumb.querySelector(".hui-slider-thumb-label")
-      if (this.flag("show-value")) {
+      let badge = thumb.querySelector<HTMLElement>(".hui-slider-thumb-label")
+      if (this.flag("show-value") && (!showRange || index === 0)) {
         if (!badge) {
           badge = createPart("span", "slider-thumb-label")
           badge.setAttribute("aria-hidden", "true")
           this.#badges.add(badge)
           thumb.append(badge)
         }
-        const text = format.format(value)
+        badge.style.setProperty("--slider-mark", String(this.#percent(value) / 100))
+        badge.style.setProperty("--slider-shift", String(showRange ? (end - start) / 200 : 0))
+        const text = showRange ? values.map(entry => format.format(entry)).join(" – ") : format.format(value)
         if (badge.textContent !== text) badge.textContent = text
       } else if (badge && this.#badges.has(badge)) badge.remove()
       let input = thumb.querySelector<HTMLInputElement>("input")
@@ -207,8 +282,8 @@ export class HuiSlider extends HuiElement {
       }
       input.classList.add("hui-slider-input", "hui-check-native")
       input.type = "range"
-      input.min = String(this.#min)
-      input.max = String(this.#max)
+      input.min = String(index ? Number((values[index - 1] + gap).toPrecision(12)) : this.#min)
+      input.max = String(index < values.length - 1 ? Number((values[index + 1] - gap).toPrecision(12)) : this.#max)
       input.step = String(this.#step)
       input.name = this.getAttribute("name") ?? ""
       input.disabled = this.flag("disabled")
@@ -219,6 +294,7 @@ export class HuiSlider extends HuiElement {
       const label = values.length === 1 ? this.getAttribute("aria-label") ?? "Value" : index ? "Maximum value" : "Minimum value"
       if (labels[index] || (this.hasAttribute("aria-label") && values.length === 1)) setAttr(input, "aria-label", labels[index] ?? label)
       else if (!labeled || values.length > 1) defaultAttr(input, "aria-label", label)
+      if (!range && this.hasAttribute("aria-labelledby")) setAttr(input, "aria-labelledby", this.getAttribute("aria-labelledby"))
       if (this.hasAttribute("format")) setAttr(input, "aria-valuetext", format.format(value))
     }
     for (const thumb of thumbs.slice(values.length)) {

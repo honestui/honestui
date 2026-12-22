@@ -8,7 +8,7 @@ const sizes = [
 
 export default function FieldSizes() {
   return (
-    <div className="grid w-full max-w-2xl items-end gap-4 sm:grid-cols-3">
+    <div className="grid w-full max-w-2xl items-end gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]">
       {sizes.map(({ size, label }) => (
         <Field key={size}>
           <FieldLabel>{label}</FieldLabel>

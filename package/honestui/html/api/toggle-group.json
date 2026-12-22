@@ -4,6 +4,7 @@
   "module": "toggle",
   "summary": "A row or column of toggles that work as one control.",
   "attributes": [
+    { "name": "data-variant", "type": "\"default\" | \"outline\"", "default": "default", "description": "Use outline for a single border around the group." },
     { "name": "value", "type": "string", "description": "The pressed item. With `multiple`, a JSON array such as `[\"bold\",\"italic\"]`." },
     { "name": "multiple", "type": "boolean", "default": false, "description": "Let several items be pressed." },
     { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "The direction the items run in, and which arrow keys move between them." },

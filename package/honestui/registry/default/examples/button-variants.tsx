@@ -17,13 +17,13 @@ const variants = [
 
 export default function ButtonVariants() {
   return (
-    <ul className="grid w-full max-w-xl gap-x-8 gap-y-4 sm:grid-cols-2">
+    <ul className="grid w-full max-w-2xl grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-x-8 gap-y-4">
       {variants.map(({ variant, label, use }) => (
-        <li key={variant} className="flex items-center gap-4">
+        <li key={variant} className="flex min-w-0 items-center gap-3">
           <span className="flex w-28 shrink-0 justify-center">
             <Button variant={variant}>{label}</Button>
           </span>
-          <span className="text-sm">
+          <span className="min-w-0 text-sm [overflow-wrap:anywhere]">
             <span className="block font-medium">{variant}</span>
             <span className="text-muted-foreground">{use}</span>
           </span>

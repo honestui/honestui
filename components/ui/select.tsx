@@ -10,6 +10,7 @@ import { Check as CheckIcon, ChevronDown as ChevronDownIcon } from "honestui/ico
 
 import { checkboxVariants } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
+import { usePopupAccessibility } from "@/components/ui/popup-accessibility"
 import { useDensity } from "@/registry/default/ui/density"
 
 type ItemType = {
@@ -68,7 +69,7 @@ type SelectContextValue = CommonProps & {
   unregisterItem: (value: string) => void
   multiple: boolean
   items: Record<string, ItemType>
-  hasItems: boolean
+  matches?: ReadonlySet<string>
 }
 
 type UseSelectContext = SelectContextValue & {
@@ -170,9 +171,10 @@ function SelectRoot(props: SelectRootProps) {
   >(defaultValue)
   const [internalSearchValue, setInternalSearchValue] =
     React.useState(defaultSearchValue)
-  const [registeredItems, setRegisteredItems] = React.useState<
-    Record<string, ItemType>
-  >({})
+  // Preserve option order even for numeric strings such as "10" and "2".
+  const [registeredItems, setRegisteredItems] = React.useState(
+    () => new Map<string, ItemType>()
+  )
 
   const computedValue =
     providedValue === undefined ? internalValue : providedValue
@@ -211,16 +213,15 @@ function SelectRoot(props: SelectRootProps) {
   )
 
   const registerItem = React.useCallback((item: ItemType) => {
-    setRegisteredItems((currentItems) => ({
-      ...currentItems,
-      [item.value]: item,
-    }))
+    setRegisteredItems((currentItems) =>
+      new Map(currentItems).set(item.value, item)
+    )
   }, [])
 
   const unregisterItem = React.useCallback((value: string) => {
     setRegisteredItems((currentItems) => {
-      const nextItems = { ...currentItems }
-      delete nextItems[value]
+      const nextItems = new Map(currentItems)
+      nextItems.delete(value)
       return nextItems
     })
   }, [])
@@ -230,9 +231,27 @@ function SelectRoot(props: SelectRootProps) {
     [itemsProp]
   )
   const items = React.useMemo(
-    () => ({ ...normalizedItems, ...registeredItems }),
+    () => ({ ...normalizedItems, ...Object.fromEntries(registeredItems) }),
     [normalizedItems, registeredItems]
   )
+
+  // The label registry outlives individual search results. Keep the popup's
+  // rendered options, keyboard highlight and live result count in sync.
+  const choices = React.useMemo(
+    () =>
+      autocomplete && itemsProp === undefined
+        ? Array.from(registeredItems.keys())
+        : undefined,
+    [autocomplete, itemsProp, registeredItems]
+  )
+  const results = React.useMemo(() => {
+    if (!choices || autocompleteMode === "manual" || !searchValue) return undefined
+    const query = searchValue.trim().toLowerCase()
+    return choices.filter((value) => {
+      const label = getTextContent(registeredItems.get(value)?.children)
+      return value.toLowerCase().includes(query) || label.toLowerCase().includes(query)
+    })
+  }, [autocompleteMode, choices, registeredItems, searchValue])
 
   const contextValue = React.useMemo<SelectContextValue>(
     () => ({
@@ -246,7 +265,7 @@ function SelectRoot(props: SelectRootProps) {
       defaultSearchValue,
       multiple,
       items,
-      hasItems: itemsProp !== undefined,
+      matches: results && new Set(results),
     }),
     [
       autocomplete,
@@ -254,7 +273,7 @@ function SelectRoot(props: SelectRootProps) {
       computedValue,
       defaultSearchValue,
       items,
-      itemsProp,
+      results,
       multiple,
       onSearch,
       registerItem,
@@ -277,8 +296,9 @@ function SelectRoot(props: SelectRootProps) {
       onOpenChange,
       multiple,
       modal: true,
-      filter: itemsProp === undefined ? null : undefined,
-      items: itemsProp,
+      filter: choices ? null : undefined,
+      items: choices ?? itemsProp,
+      filteredItems: results,
       loopFocus: false,
       autoHighlight: true,
     } as ComboboxPrimitive.Root.Props<string, boolean>
@@ -586,6 +606,7 @@ function SelectMultipleValue({ data = [] }: { data: ItemType[] }) {
 
 type SelectContentProps = SelectPrimitive.Popup.Props & {
   searchPlaceholder?: string
+  emptyMessage?: React.ReactNode
   sideOffset?: SelectPrimitive.Positioner.Props["sideOffset"]
   /** Keep the popup visible if its trigger scrolls out of the viewport. */
   sticky?: SelectPrimitive.Positioner.Props["sticky"]
@@ -594,10 +615,42 @@ type SelectContentProps = SelectPrimitive.Popup.Props & {
   alignItemWithTrigger?: SelectPrimitive.Positioner.Props["alignItemWithTrigger"]
 }
 
+// The popup can flip sides or lose height after the initial highlight, for
+// example when a mobile keyboard opens. Scroll just the list, never the page.
+function observeSearchList(list: HTMLDivElement | null) {
+  if (!list || typeof ResizeObserver === "undefined") return
+  let frame = 0
+  const reveal = () => {
+    if (!list.clientHeight || list.scrollHeight <= list.clientHeight) return
+    const active = list.querySelector<HTMLElement>(
+      "[data-slot=select-item][data-highlighted]"
+    )
+    if (!active) return
+    const bounds = list.getBoundingClientRect()
+    const row = active.getBoundingClientRect()
+    const padding = parseFloat(getComputedStyle(list).paddingTop)
+    if (row.top < bounds.top) list.scrollTop += row.top - bounds.top - padding
+    else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom + padding
+  }
+  const observer = new ResizeObserver(() => {
+    // Positioning can restore the old scroll offset on the first frame after a flip.
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(reveal)
+    })
+  })
+  observer.observe(list)
+  return () => {
+    cancelAnimationFrame(frame)
+    observer.disconnect()
+  }
+}
+
 function SelectContent({
   className,
   children,
   searchPlaceholder = "Search…",
+  emptyMessage = "No options found.",
   sideOffset = 6,
   sticky,
   side = "bottom",
@@ -605,16 +658,24 @@ function SelectContent({
   alignItemWithTrigger = false,
   ...props
 }: SelectContentProps) {
-  const { autocomplete, multiple } = useSelectContext()
+  const { autocomplete, multiple, value } = useSelectContext()
+  // Base UI focuses the selected option on open. Only give the list its own
+  // tab stop when there is no selected option to receive keyboard focus.
+  const hasSelection = Array.isArray(value) ? value.length > 0 : value != null
+  const searchRef = React.useRef<HTMLInputElement>(null)
+  const portalRef = usePopupAccessibility()
   const density = useDensity()
   const contentClassName = cn(
-    "relative box-border max-h-[min(320px,var(--available-height))] min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),9rem))] max-w-(--available-width) origin-(--transform-origin) overflow-auto rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [--hui-select-padding:var(--hui-space-2)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] data-[side=none]:data-starting-style:scale-100 data-[side=none]:data-starting-style:opacity-100 data-[side=none]:data-starting-style:transition-none data-[side=none]:data-ending-style:transition-none has-[[data-slot=select-list]:empty]:[&_[data-slot=select-search]]:border-b-0 has-[[data-slot=select-list]:not(:has([data-slot=select-item]:not([data-hidden=true])))]:[&_[data-slot=select-search]]:border-b-0 will-change-[opacity]",
+    "relative box-border [--select-height:min(320px,var(--available-height))] max-h-(--select-height) min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),9rem))] max-w-(--available-width) origin-(--transform-origin) overflow-auto overscroll-contain scroll-py-[var(--hui-select-padding)] rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [--hui-select-padding:var(--hui-space-2)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] data-[side=none]:data-starting-style:scale-100 data-[side=none]:data-starting-style:opacity-100 data-[side=none]:data-starting-style:transition-none data-[side=none]:data-ending-style:transition-none will-change-[opacity]",
+    // Keep the input outside the scrolling list so an option revealed by an
+    // arrow key can't disappear behind it.
+    autocomplete && "grid grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden",
     className
   )
 
   if (autocomplete) {
     return (
-      <ComboboxPrimitive.Portal keepMounted>
+      <ComboboxPrimitive.Portal ref={portalRef} keepMounted>
         <ComboboxPrimitive.Positioner
           sticky={sticky}
           sideOffset={sideOffset}
@@ -624,21 +685,63 @@ function SelectContent({
           data-slot="select-positioner"
         >
           <ComboboxPrimitive.Popup
+            aria-label={searchPlaceholder || "Choose an option"}
             className={contentClassName}
             data-multiselectable={multiple ? true : undefined}
             data-hui=""
-          data-slot="select-content"
+            data-slot="select-content"
             data-density={density}
             {...props}
+            onKeyDown={(event) => {
+              props.onKeyDown?.(event)
+              if (event.key !== "Tab" || event.defaultPrevented) return
+
+              // The search field sits outside the list that manages focus.
+              // Touch opens on the dialog itself to avoid the virtual keyboard.
+              if (event.target === event.currentTarget || event.target === searchRef.current) {
+                event.preventDefault()
+                searchRef.current?.focus({ preventScroll: true })
+              }
+            }}
           >
             <ComboboxPrimitive.Input
+              ref={searchRef}
+              aria-labelledby={undefined}
+              aria-label={searchPlaceholder || "Filter options"}
               placeholder={searchPlaceholder}
-              className="sticky top-0 z-2 w-full border-0 border-b-[0.5px] border-b-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] px-3.5 py-2.5 text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)]"
+              onKeyDown={(event) => {
+                // A search inside a select can't commit arbitrary text or submit its form.
+                if (
+                  event.key === "Enter" &&
+                  !event.nativeEvent.isComposing &&
+                  !event.currentTarget.hasAttribute("aria-activedescendant")
+                ) {
+                  event.preventDefault()
+                  event.preventBaseUIHandler()
+                }
+              }}
+              className="w-full border-0 border-b-[0.5px] border-b-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] px-3.5 py-2.5 text-[var(--hui-color-foreground-base-primary)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] outline-none focus-visible:border-b-[var(--hui-color-border-accent-emphasis)] focus-visible:shadow-[inset_0_-1px_var(--hui-color-border-accent-emphasis)] forced-colors:focus-visible:outline forced-colors:focus-visible:outline-1 forced-colors:focus-visible:outline-offset-[-2px] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)]"
               size={12}
               data-slot="select-search"
             />
+            <ComboboxPrimitive.Empty
+              className="text-center text-[var(--hui-color-foreground-base-secondary)] not-empty:px-3 not-empty:py-4"
+              data-slot="select-empty"
+            >
+              {emptyMessage}
+            </ComboboxPrimitive.Empty>
             <ComboboxPrimitive.List
-              className="p-[var(--hui-select-padding)] empty:p-0 [&:not(:has([data-slot=select-item]:not([data-hidden=true])))]:p-0"
+              ref={observeSearchList}
+              aria-label={props["aria-label"] || searchPlaceholder || "Options"}
+              aria-labelledby={props["aria-labelledby"]}
+              className={cn(
+                "row-start-3 my-[var(--hui-select-padding)] min-h-0 overflow-y-auto overscroll-contain px-[var(--hui-select-padding)] empty:my-0",
+                // Keep the insets outside the scrollport so neighboring rows
+                // can't peek through. Fit full lines below the field and borders.
+                "[--select-row:max(var(--hui-density-item-min-height,0px),calc(1lh+2*var(--hui-density-item-padding-block,var(--hui-space-3))))]",
+                "[--select-space:calc(var(--select-height)-1lh-1.25rem-3px-2*var(--hui-select-padding))]",
+                "max-h-[max(var(--select-row),round(down,var(--select-space),var(--select-row)))]"
+              )}
               data-slot="select-list"
             >
               {children}
@@ -650,7 +753,7 @@ function SelectContent({
   }
 
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal ref={portalRef}>
       <SelectPrimitive.Positioner
         sticky={sticky}
         sideOffset={sideOffset}
@@ -671,6 +774,7 @@ function SelectContent({
           <SelectPrimitive.List
             className="p-[var(--hui-select-padding)]"
             data-slot="select-list"
+            tabIndex={hasSelection ? undefined : 0}
           >
             {children}
           </SelectPrimitive.List>
@@ -714,26 +818,18 @@ function SelectItem({
     registerItem,
     unregisterItem,
     autocomplete,
-    searchValue,
-    value: selectValue,
-    shouldFilter,
-    hasItems,
+    matches,
     multiple,
   } = useSelectContext()
-
-  const isSelected = multiple
-    ? Array.isArray(selectValue) && selectValue.includes(value)
-    : value === selectValue
-  const searchableText = `${value} ${getTextContent(children)}`.toLowerCase()
-  const isMatched = searchableText.includes((searchValue ?? "").toLowerCase())
-  const isHidden = shouldFilter && !hasItems && isSelected && !isMatched
 
   React.useLayoutEffect(() => {
     registerItem({ leadingIcon, children, value })
     return () => unregisterItem(value)
   }, [children, leadingIcon, registerItem, unregisterItem, value])
 
-  if (shouldFilter && !hasItems && !isMatched && !isSelected) {
+  // Registered labels stay available to the trigger. Filtered options must
+  // leave the list so the search input can't point at an invisible option.
+  if (matches && !matches.has(value)) {
     return null
   }
 
@@ -755,7 +851,7 @@ function SelectItem({
     )
 
   const itemClassName = cn(
-    "relative flex items-center gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] text-[var(--hui-color-foreground-base-primary)] whitespace-normal outline-none [word-break:break-word] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:cursor-pointer data-highlighted:bg-[var(--hui-color-background-overlay-hover)] data-[hidden=true]:hidden",
+    "relative flex items-center gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] text-[var(--hui-color-foreground-base-primary)] whitespace-normal outline-none [word-break:break-word] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:cursor-pointer data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
     className
   )
   const renderItem = (
@@ -790,9 +886,8 @@ function SelectItem({
       <ComboboxPrimitive.Item
         value={primitiveValue}
         className={itemClassName}
-        data-hidden={isHidden || undefined}
         data-slot="select-item"
-        disabled={disabled || isHidden}
+        disabled={disabled}
         {...props}
         render={renderItem}
       />
@@ -803,9 +898,8 @@ function SelectItem({
     <SelectPrimitive.Item
       value={primitiveValue}
       className={itemClassName}
-      data-hidden={isHidden || undefined}
       data-slot="select-item"
-      disabled={disabled || isHidden}
+      disabled={disabled}
       {...props}
       render={renderItem}
     />
@@ -881,6 +975,7 @@ function SelectSeparator({ className, ...props }: SelectSeparatorProps) {
         className
       )}
       data-slot="select-separator"
+      aria-hidden="true"
       {...props}
     />
   )

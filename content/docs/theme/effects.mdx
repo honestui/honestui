@@ -34,7 +34,7 @@ The outline that shows keyboard focus. Use the outline form for most controls, a
     { name: "--hui-focus-ring-offset-accent", value: "2px", description: "Moves a ring outside an accent-filled control" },
     { name: "--hui-focus-ring-offset-inset", value: "-2px", description: "Pulls a ring inside a clipped control" },
     { name: "--hui-focus-ring-offset-inset-border", value: "-1px", description: "Pulls a ring just inside a bordered control" },
-    { name: "--hui-scale-pressed", value: "0.98", description: "Pressed feedback for buttons, tabs, and larger controls" },
+    { name: "--hui-scale-pressed", value: "none", description: "Buttons, toggles, and tabs answer with color. Set a number such as 0.97 to shrink them too" },
     { name: "--hui-scale-pressed-strong", value: "0.94", description: "Pressed feedback for compact controls such as checks and chips" },
   ]}
 />
@@ -64,7 +64,7 @@ The speeds and curves that components use.
     { name: "--hui-ease-in-out", value: "cubic-bezier(0.77, 0, 0.175, 1)", description: "Elements moving between positions" },
     { name: "--hui-ease-drawer", value: "cubic-bezier(0.32, 0.72, 0, 1)", description: "Drawer and sheet movement" },
     { name: "--hui-transition-interactive", value: "200ms interactive properties", description: "Default color, border, shadow, and opacity feedback" },
-    { name: "--hui-transition-pressed", value: "100ms interactive properties and transform", description: "Fast active-state response" },
+    { name: "--hui-transition-pressed", value: "100ms scale and transform", description: "Pressed colors land at once; only movement is eased" },
   ]}
 />
 
@@ -74,7 +74,7 @@ Use `motion-safe:`<ForHtml> in Tailwind, or a media query in CSS,</ForHtml> so p
 <button
   className="
     motion-safe:[transition:var(--hui-transition-interactive)]
-    motion-safe:active:scale-[var(--hui-scale-pressed)]
+    active:bg-[var(--hui-color-background-neutral-secondary)]
     motion-safe:active:[transition:var(--hui-transition-pressed)]
   "
 >
@@ -83,7 +83,7 @@ Use `motion-safe:`<ForHtml> in Tailwind, or a media query in CSS,</ForHtml> so p
 ```
 
 ```html portable
-<button class="motion-safe:[transition:var(--hui-transition-interactive)] motion-safe:active:scale-[var(--hui-scale-pressed)] motion-safe:active:[transition:var(--hui-transition-pressed)]" type="button">
+<button class="motion-safe:[transition:var(--hui-transition-interactive)] active:bg-[var(--hui-color-background-neutral-secondary)] motion-safe:active:[transition:var(--hui-transition-pressed)]" type="button">
   Apply filters
 </button>
 ```
@@ -99,7 +99,7 @@ In CSS:
   }
 
   .filter-button:active {
-    scale: var(--hui-scale-pressed);
+    background: var(--hui-color-background-neutral-secondary);
     transition: var(--hui-transition-pressed);
   }
 }

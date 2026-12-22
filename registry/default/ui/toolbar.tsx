@@ -51,7 +51,7 @@ function ToolbarInput({ className, ...props }: ToolbarPrimitive.Input.Props) {
     <ToolbarPrimitive.Input
       data-slot="toolbar-input"
       className={cn(
-        !props.render && "h-[var(--hui-control-height-sm,28px)] w-20 min-w-16 rounded-[calc(var(--hui-radius-2)-3px)] bg-[var(--hui-color-background-field)] px-2 text-[var(--hui-color-foreground-base-primary)] shadow-[inset_0_0_0_1px_var(--hui-color-border-field)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control-sm,13px))] focus:[outline:var(--hui-focus-ring)] focus:-outline-offset-2 data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
+        !props.render && "h-[var(--hui-control-height-sm,28px)] w-20 min-w-16 rounded-[calc(var(--hui-radius-2)-3px)] bg-[var(--hui-color-background-field)] px-2 text-[var(--hui-color-foreground-base-primary)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] shadow-[inset_0_0_0_1px_var(--hui-color-border-field)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control-sm,13px))] focus:[outline:var(--hui-focus-ring)] focus:-outline-offset-2 data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         className
       )}
       {...props}

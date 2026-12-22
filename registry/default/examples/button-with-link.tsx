@@ -10,7 +10,7 @@ export default function ButtonWithLink() {
         Get started
         <ArrowRightIcon aria-hidden="true" className="rtl:rotate-180" />
       </Button>
-      <Button variant="outline" render={<Link href="/docs/components/card" />}>
+      <Button variant="outline" render={<Link href="/docs/component-guide#all-components" />}>
         Browse components
       </Button>
     </div>

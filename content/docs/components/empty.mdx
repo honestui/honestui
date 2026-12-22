@@ -108,6 +108,12 @@ Leave out <ForReact>`EmptyContent`</ForReact><ForHtml>`hui-empty-content`</ForHt
 
 <ComponentPreview name="empty-invite-team" />
 
+### Small
+
+<ForReact>`size="sm"`</ForReact><ForHtml>`data-size="sm"`</ForHtml> fits a popover, a card, or a panel. The icon, text, and spacing shrink together.
+
+<ComponentPreview name="empty-compact" previewClassName="min-h-64 sm:min-h-64" />
+
 ## Anatomy
 
 <Anatomy title="Empty">
@@ -181,8 +187,9 @@ Hide decorative icons with `aria-hidden="true"`, and say everything important in
 
 ## API reference
 
-Every part accepts `div` props. Only `EmptyMedia` adds one.
+Every part accepts `div` props. Two add their own:
 
 | Part | Prop | Type | Default | Description |
 | --- | --- | --- | --- | --- |
+| `Empty` | `size` | `"sm" \| "default"` | `"default"` | `"sm"` fits a popover, a card, or a panel. |
 | `EmptyMedia` | `variant` | `"default" \| "icon"` | `"default"` | `"icon"` draws a tile behind an icon. `"default"` shows your content as it is. |

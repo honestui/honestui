@@ -1,6 +1,10 @@
 import { HuiElement, createPart, defaultAttr, define, ensureId, setAttr, setFlag } from "./core"
 import { icon } from "./icons"
 
+const STEP_PARTS = [
+  "number-field-increment", "number-field-decrement", "number-field-step-up", "number-field-step-down",
+]
+
 /** A native number input with styled step controls. */
 export class HuiNumberField extends HuiElement {
   static observedAttributes = ["name", "min", "max", "step", "value", "disabled", "readonly", "required", "size", "input-id", "locale", "format-style", "format-currency", "format-unit"]
@@ -26,18 +30,22 @@ export class HuiNumberField extends HuiElement {
   }
 
   #parse(input: string, format: Intl.NumberFormat) {
-    const parts = format.formatToParts(-12345.6)
+    const { locale, style } = format.resolvedOptions()
+    const digits = new Intl.NumberFormat(locale, { useGrouping: false })
     let text = input.trim()
-    const digitFormat = new Intl.NumberFormat(format.resolvedOptions().locale, { useGrouping: false })
-    for (let digit = 0; digit < 10; digit++) text = text.replaceAll(digitFormat.format(digit), String(digit))
-    for (const { type, value } of parts) {
-      if (type === "decimal") text = text.replaceAll(value, ".")
+    for (let digit = 0; digit < 10; digit++) text = text.replaceAll(digits.format(digit), String(digit))
+    for (const { type, value } of format.formatToParts(-12345.6)) {
       if (type === "minusSign") text = text.replaceAll(value, "-")
       if (["group", "currency", "unit", "percentSign", "literal"].includes(type)) text = text.replaceAll(value, "")
     }
-    const value = text.trim() ? Number(text) : NaN
-    if (!Number.isFinite(value)) return ""
-    return String(format.resolvedOptions().style === "percent" && parts.some(part => part.type === "percentSign" && input.includes(part.value)) ? value / 100 : value)
+    // Percent and whole-currency formats may omit the locale's decimal separator.
+    const decimal = digits.formatToParts(1.5).find(part => part.type === "decimal")
+    if (decimal) text = text.replaceAll(decimal.value, ".")
+    text = text.trim()
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text)) return ""
+    // Both "20" and "20%" mean twenty percent in a percentage field.
+    const value = Number(style === "percent" ? text + "e-2" : text)
+    return Number.isFinite(value) ? String(value) : ""
   }
 
   #step(count: number) {
@@ -79,11 +87,13 @@ export class HuiNumberField extends HuiElement {
 
   protected setup() {
     const getButton = (target: EventTarget | null) =>
-      this.closestPart(target, "number-field-increment") ?? this.closestPart(target, "number-field-decrement")
+      STEP_PARTS.map(part => this.closestPart(target, part)).find(Boolean) ?? null
+    const direction = (button: HTMLElement) =>
+      button.matches(".hui-number-field-increment,.hui-number-field-step-up") ? 1 : -1
     this.listen(this, "click", event => {
       const button = getButton(event.target)
       if (!button) return
-      if (button !== this.#repeatedButton) this.#step(button.classList.contains("hui-number-field-increment") ? 1 : -1)
+      if (button !== this.#repeatedButton) this.#step(direction(button))
       this.#repeatedButton = null
     })
     this.listen(this, "pointerdown", event => {
@@ -101,7 +111,7 @@ export class HuiNumberField extends HuiElement {
       if (!button) return
       this.#repeatedButton = null
       clearTimeout(this.#repeat)
-      const step = button.classList.contains("hui-number-field-increment") ? 1 : -1
+      const step = direction(button)
       const repeat = () => {
         this.#repeatedButton = button
         this.#step(step)
@@ -218,6 +228,7 @@ export class HuiNumberField extends HuiElement {
       setAttr(input, "aria-valuemin", this.getAttribute("min"))
       setAttr(input, "aria-valuemax", this.getAttribute("max"))
       setAttr(input, "aria-valuenow", this.value || null)
+      setAttr(input, "aria-valuetext", this.value ? format.format(Number(this.value)) : null)
       if (name || this.#formInput) {
         if (!this.#formInput) {
           this.#formInput = this.ownerDocument.createElement("input")
@@ -232,7 +243,7 @@ export class HuiNumberField extends HuiElement {
       this.#formInput?.remove()
       this.#formInput = null
       if (wasFormatted) {
-        for (const attribute of ["role", "aria-valuemin", "aria-valuemax", "aria-valuenow", "inputmode"]) input.removeAttribute(attribute)
+        for (const attribute of ["role", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext", "inputmode"]) input.removeAttribute(attribute)
       }
       if (name) input.name = name
     }
@@ -240,13 +251,19 @@ export class HuiNumberField extends HuiElement {
     setFlag(input, "data-readonly", input.readOnly)
     const label = this.find<HTMLLabelElement>("number-field-label")
     if (label) label.htmlFor = ensureId(input, "number-field")
-    for (const [action, glyph, description] of [["decrement", "minus", "Decrease"], ["increment", "plus", "Increase"]] as const) {
-      const part = `number-field-${action}`
+    // Stacked buttons at the end of the field replace the minus and plus.
+    const steppers = this.find("number-field-steppers")
+    const controls = steppers
+      ? ([["increment", "step-up", "chevron-up", "Increase"], ["decrement", "step-down", "chevron-down", "Decrease"]] as const)
+      : ([["decrement", "decrement", "minus", "Decrease"], ["increment", "increment", "plus", "Increase"]] as const)
+    for (const [action, name, glyph, description] of controls) {
+      const part = `number-field-${name}`
       let button = this.find<HTMLButtonElement>(part)
       if (!button) {
         button = createPart("button", part)
         button.append(icon(glyph))
-        if (action === "decrement") input.before(button)
+        if (steppers) steppers.append(button)
+        else if (action === "decrement") input.before(button)
         else input.after(button)
       }
       defaultAttr(button, "type", "button")

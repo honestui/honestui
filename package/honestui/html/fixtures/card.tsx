@@ -15,9 +15,10 @@ export default fixture({
   name: "card",
   axes: {
     variant: ["default", "soft", "mixed", "outline"],
+    size: ["default", "sm"],
   },
-  render: ({ variant }) => (
-    <Card variant={variant as never}>
+  render: ({ variant, size }) => (
+    <Card variant={variant as never} size={size as never}>
       <CardHeader>
         <CardTitle>Team plan</CardTitle>
         <CardDescription>Billed monthly for each active member.</CardDescription>

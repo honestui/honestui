@@ -5,6 +5,7 @@ import {
   NumberFieldIncrement,
   NumberFieldInput,
   NumberFieldScrubArea,
+  NumberFieldSteppers,
 } from "@/registry/default/ui/number-field"
 
 import { fixture } from "../fixture"
@@ -29,4 +30,16 @@ export default fixture({
       </NumberFieldGroup>
     </NumberField>
   ),
+  groups: [
+    {
+      render: () => (
+        <NumberField defaultValue={2} min={1}>
+          <NumberFieldGroup>
+            <NumberFieldInput aria-label="Guests" />
+            <NumberFieldSteppers incrementLabel="Add a guest" decrementLabel="Remove a guest" />
+          </NumberFieldGroup>
+        </NumberField>
+      ),
+    },
+  ],
 })

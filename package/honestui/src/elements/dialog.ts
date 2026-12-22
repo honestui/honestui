@@ -240,14 +240,35 @@ export abstract class HuiModalElement extends HuiElement {
       setFlag(viewport, "data-scrolled", viewport.scrollTop > 0)
       setFlag(viewport, "data-more-below", viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1)
     }
-    const resize = new ResizeObserver(mark)
-    resize.observe(viewport)
-    for (const child of viewport.children) resize.observe(child)
+    const header = viewport.querySelector<HTMLElement>(`.hui-${this.partName("header")}:not(.sr-only)`)
+    const footer = viewport.querySelector<HTMLElement>(`.hui-${this.partName("footer")}`)
+    // Leave space for at least one field and its focus ring between pinned bars.
+    const measure = () => {
+      const top = header?.offsetHeight ?? 0
+      const bottom = footer?.offsetHeight ?? 0
+      const available = viewport.clientHeight - top
+      setFlag(header, "data-unpinned", available < 64)
+      setFlag(footer, "data-unpinned", available - bottom < 64)
+      viewport.style.scrollPaddingTop = `${(available >= 64 ? top : 0) + 4}px`
+      viewport.style.scrollPaddingBottom = `${(available - bottom >= 64 ? bottom : 0) + 4}px`
+      mark()
+    }
+    const reveal = (event: FocusEvent) => {
+      const target = event.target
+      if (!(target instanceof HTMLElement) || !target.matches(":focus-visible")) return
+      if (header?.contains(target) && !header.hasAttribute("data-unpinned")) return
+      if (footer?.contains(target) && !footer.hasAttribute("data-unpinned")) return
+      target.scrollIntoView({ block: "nearest" })
+    }
+    const resize = new ResizeObserver(measure)
+    for (const child of [viewport, ...viewport.children, header, footer]) if (child) resize.observe(child)
     viewport.addEventListener("scroll", mark, { passive: true })
-    mark()
+    viewport.addEventListener("focusin", reveal)
+    measure()
     this.#releaseEdges = () => {
       resize.disconnect()
       viewport.removeEventListener("scroll", mark)
+      viewport.removeEventListener("focusin", reveal)
       this.#releaseEdges = null
     }
   }

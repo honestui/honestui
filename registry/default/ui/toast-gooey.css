@@ -47,7 +47,7 @@
 	--gooey-description: oklch(0.85 0.01 264);
 
 	--gooey-state-success: oklch(0.723 0.219 142.136);
-	--gooey-state-loading: oklch(0.556 0 0);
+	--gooey-state-loading: oklch(0.69 0.01 264);
 	--gooey-state-error: oklch(0.637 0.237 25.331);
 	--gooey-state-warning: oklch(0.795 0.184 86.047);
 	--gooey-state-info: oklch(0.685 0.169 237.323);
@@ -245,14 +245,16 @@
 	position: relative;
 	display: inline-flex;
 	align-items: center;
-	height: 100%;
+	flex: none;
+	width: max-content;
+	max-width: calc(var(--_mw) - 1rem);
 }
 
 [data-gooey-header-inner] {
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
-	white-space: nowrap;
+	min-width: 0;
 	opacity: 1;
 	filter: blur(0px);
 	will-change: opacity, filter;
@@ -283,6 +285,7 @@
 
 [data-gooey-badge] {
 	display: flex;
+	flex: none;
 	height: 24px;
 	width: 24px;
 	flex-shrink: 0;
@@ -297,7 +300,14 @@
 
 /* ---------------------------------- Title --------------------------------- */
 
+[data-gooey-badge]:dir(rtl) [data-gooey-icon="arrow"] {
+	transform: scaleX(-1);
+}
+
 [data-gooey-title] {
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
 	font-size: 0.825rem;
 	line-height: 1rem;
 	font-weight: 500;
@@ -368,7 +378,8 @@
 
 [data-gooey-description] {
 	width: 100%;
-	text-align: left;
+	text-align: start;
+	overflow-wrap: anywhere;
 	padding: 1rem;
 	font-size: 0.875rem;
 	line-height: 1.25rem;
@@ -383,8 +394,10 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	height: 1.75rem;
-	padding: 0 0.625rem;
+	min-height: 1.75rem;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	padding: 0.25rem 0.625rem;
 	margin-top: 0.75rem;
 	border-radius: 9999px;
 	border: 0;
@@ -402,7 +415,7 @@
 
 [data-gooey-button][data-state] {
 	--_c: var(--gooey-state-success);
-	--gooey-btn-color: var(--_c);
+	--gooey-btn-color: color-mix(in oklab, var(--_c) 70%, var(--gooey-text));
 	--gooey-btn-bg: color-mix(in oklch, var(--_c) 15%, transparent);
 	--gooey-btn-bg-hover: color-mix(in oklch, var(--_c) 25%, transparent);
 }
@@ -450,6 +463,10 @@
 	transition: opacity 150ms ease;
 }
 
+[data-gooey-close]:dir(rtl) {
+	left: calc(var(--_px, 0px) - 6px);
+}
+
 [data-gooey-close] svg {
 	width: 12px;
 	height: 12px;
@@ -475,9 +492,23 @@
 	pointer-events: auto;
 }
 
+@media (pointer: coarse) {
+	[data-gooey-close]::after {
+		inset: -10px;
+	}
+}
+
+@media (hover: none) {
+	[data-gooey-close] {
+		opacity: 1;
+		pointer-events: auto;
+	}
+}
+
 [data-gooey-close]:focus-visible {
 	outline: 2px solid var(--gooey-description);
 	outline-offset: 2px;
+	box-shadow: 0 0 0 2px var(--gooey-bg);
 }
 
 /* -------------------------------- Animations ------------------------------ */

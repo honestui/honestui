@@ -16,8 +16,8 @@ export default function FormNewsletter() {
   }
 
   return (
-    <Form onSubmit={onSubmit} className="grid w-full max-w-sm gap-2">
-      <div className="flex gap-2">
+    <Form onSubmit={onSubmit} className="@container/signup grid w-full max-w-sm gap-2">
+      <div className="flex flex-col gap-2 @[18rem]/signup:flex-row">
         <Input
           name="email"
           type="email"
@@ -26,9 +26,9 @@ export default function FormNewsletter() {
           placeholder="ada@example.com"
           required
         />
-        <Button type="submit">Subscribe</Button>
+        <Button type="submit" className="@max-[18rem]/signup:w-full">Subscribe</Button>
       </div>
-      <p className="text-xs text-muted-foreground" role="status">
+      <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]" role="status">
         {status}
       </p>
     </Form>

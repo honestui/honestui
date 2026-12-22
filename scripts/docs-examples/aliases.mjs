@@ -8,7 +8,7 @@ export const aliases = {
   "frame-title": "frame-panel-title", "frame-description": "frame-panel-description", "frame-footer": "frame-panel-footer",
   "menu-group-label": "menu-label", "menu-sub": "menu-submenu", "menu-sub-popup": "menu-sub-content",
   "context-menu-sub": "menu-submenu", "context-menu-sub-trigger": "context-menu-subtrigger",
-  "menubar-popup": "menubar-content", "menubar-item": "menu-item", "menubar-separator": "menu-separator",
+  "menubar-popup": "menubar-content", "menubar-item": "menu-item", "menubar-link-item": "menu-link-item", "menubar-separator": "menu-separator",
   "menubar-sub": "menu-submenu", "menubar-sub-trigger": "menu-sub-trigger", "menubar-sub-popup": "menu-sub-content",
   "menubar-label": "menu-label", "menubar-sub-content": "menu-sub-content",
   "menubar-group": "menu-group", "menubar-group-label": "menu-label", "menubar-checkbox-item": "menu-checkbox-item",

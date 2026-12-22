@@ -32,7 +32,7 @@ export default function SelectSearchable() {
         <SelectTrigger className="w-full">
           <SelectValue placeholder="Select a time zone" />
         </SelectTrigger>
-        <SelectPopup searchPlaceholder="Search cities…">
+        <SelectPopup aria-label="Choose a time zone" searchPlaceholder="Search cities…">
           {timezones.map((city) => (
             <SelectItem key={city} value={city}>
               {city}

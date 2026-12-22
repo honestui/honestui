@@ -8,11 +8,9 @@ import {
 
 export default function FieldStates() {
   return (
-    <div className="grid w-full max-w-2xl items-start gap-6 sm:grid-cols-2">
+    <div className="grid w-full max-w-2xl items-start gap-6 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
       <Field>
-        <FieldLabel>
-          Full name <span aria-hidden="true">*</span>
-        </FieldLabel>
+        <FieldLabel required>Full name</FieldLabel>
         <FieldControl placeholder="Ada Lovelace" required />
         <FieldDescription>Required</FieldDescription>
       </Field>

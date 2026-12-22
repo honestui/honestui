@@ -144,6 +144,12 @@ Set `max` to the total and <ForReact>write the amounts with a function inside `P
 
 Set `--hui-progress-color` on the root to color the indicator and `--hui-progress-track-color` for the remaining track. Both variables work on bars and rings.
 
+### Result colors and thickness
+
+<ForReact>Set `tone` when the task ends, and `size` to fit the space.</ForReact><ForHtml>Set `data-tone` when the task ends, and `data-size` to fit the space.</ForHtml> Say the result in words too.
+
+<ComponentPreview name="progress-statuses" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
 ### Ring sizes
 
 <ForReact>
@@ -258,6 +264,8 @@ A bar that stops at 95% teaches people not to trust it. <ForReact>Use `null` unt
 | `min` | number | `0` | Start of the range. |
 | `max` | number | `100` | End of the range. |
 | `variant` | `"linear" \| "circular"` | `"linear"` | Bar or ring. Added by Honest UI. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Thickness of a bar: 4, 6, or 10 px. Added by Honest UI. |
+| `tone` | `"accent" \| "neutral" \| "success" \| "warning" \| "danger"` | `"accent"` | Color of the filled part. Added by Honest UI. |
 | `format` | `Intl.NumberFormatOptions` | percent of the range | How the value is written. |
 | `locale` | `Intl.LocalesArgument` | runtime locale | Language for `format`. |
 | `getAriaValueText` | `(formatted, value) => string` | formatted value | Text for screen readers. |

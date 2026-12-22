@@ -4,6 +4,7 @@ import {
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
+  MenuLinkItem,
   MenuPopup,
   MenuRadioGroup,
   MenuRadioItem,
@@ -23,6 +24,8 @@ const flag = (value: unknown) => value === true || undefined
 export default fixture({
   name: "menu",
   parts: {
+    "[data-slot=menu-switch]": "menu-switch",
+    "[data-slot=menu-switch] > span": "menu-switch-thumb",
     "[data-slot=menu-checkbox-item] > .col-start-1": "menu-checkbox-item-indicator",
     "[data-slot=menu-checkbox-item] > .col-start-1 > svg": "menu-checkbox-item-icon",
     "[data-slot=menu-checkbox-item] > .col-start-2": "menu-checkbox-item-label",
@@ -32,12 +35,13 @@ export default fixture({
     "[data-slot=menu-sub-trigger] > svg": "menu-sub-trigger-icon",
   },
   axes: {
+    checkboxVariant: { values: ["default", "switch"], on: "menu-checkbox-item", attr: "data-variant", modifier: false },
     inset: { values: [false, true], on: "menu-item", modifier: false },
     variant: { values: ["default", "destructive"], on: "menu-item", modifier: false },
     labelInset: { values: [false, true], on: "menu-label", attr: "data-inset", modifier: false },
     subTriggerInset: { values: [false, true], on: "menu-sub-trigger", attr: "data-inset", modifier: false },
   },
-  render: ({ inset, variant, labelInset, subTriggerInset }) => (
+  render: ({ checkboxVariant, inset, variant, labelInset, subTriggerInset }) => (
     <Root name="menu">
       <Menu open>
         <MenuTrigger>Options</MenuTrigger>
@@ -53,8 +57,8 @@ export default fixture({
             </MenuItem>
           </MenuGroup>
           <MenuSeparator />
-          <MenuCheckboxItem defaultChecked>Show sidebar</MenuCheckboxItem>
-          <MenuCheckboxItem>Show toolbar</MenuCheckboxItem>
+          <MenuCheckboxItem variant={checkboxVariant as never} defaultChecked>Show sidebar</MenuCheckboxItem>
+          <MenuCheckboxItem variant={checkboxVariant as never}>Show toolbar</MenuCheckboxItem>
           <MenuSeparator />
           <MenuRadioGroup defaultValue="list">
             <MenuRadioItem value="list">List view</MenuRadioItem>
@@ -73,4 +77,25 @@ export default fixture({
       </Menu>
     </Root>
   ),
+  groups: [
+    {
+      axes: {
+        inset: { values: [false, true], on: "menu-link-item", modifier: false },
+        variant: { values: ["default", "destructive"], on: "menu-link-item", modifier: false },
+      },
+      parts: { "[role=presentation]:has(> [role=menu])": "menu-positioner" },
+      render: ({ inset, variant }) => (
+        <Root name="menu">
+          <Menu open>
+            <MenuTrigger>Help</MenuTrigger>
+            <MenuPopup>
+              <MenuLinkItem href="/docs" inset={flag(inset)} variant={variant as never}>
+                Documentation
+              </MenuLinkItem>
+            </MenuPopup>
+          </Menu>
+        </Root>
+      ),
+    },
+  ],
 })

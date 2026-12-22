@@ -15,7 +15,7 @@ export default function ResizableDemo() {
   return (
     <ResizablePanelGroup
       orientation="horizontal"
-      className="@container h-80 w-full max-w-2xl rounded-[var(--hui-radius-3)] bg-background shadow-[var(--hui-shadow-soft)] border-[0.5px] border-border shadow-[var(--hui-shadow-feather)]"
+      className="@container h-80 w-full max-w-2xl rounded-[var(--hui-radius-3)] bg-background shadow-[var(--hui-shadow-soft)] border-[0.5px] border-border"
     >
       <ResizablePanel defaultSize={29} minSize={21} maxSize={45}>
         <div className="flex h-full flex-col bg-[var(--hui-color-background-base-secondary)]">

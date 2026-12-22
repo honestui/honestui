@@ -71,7 +71,7 @@ import { Slider, SliderValue } from "@/components/ui/slider";
 <ForReact>
 
 - Children appear above the track. `SliderValue` shows the current value there.
-- Name the handle. `FieldLabel` inside a `Field` does this. Without a visible label, pass `getAriaLabel`. A plain `Label` or an `aria-label` on `Slider` does not name the handle.
+- Name the handle. `FieldLabel` inside a `Field` does this. For a single handle, pass `aria-label` or reference a visible label with `aria-labelledby`. For a range, give each handle its own name with `getAriaLabel`.
 
 </ForReact>
 
@@ -111,9 +111,15 @@ Large is the default. Small has a slim handle for dense panels.
 
 ### Value above the handle
 
-<ForReact>`showValue`</ForReact><ForHtml>`show-value`</ForHtml> shows the formatted value in a bubble that follows the handle. Leave room above the track for it.
+<ForReact>`showValue`</ForReact><ForHtml>`show-value`</ForHtml> shows the formatted value in a bubble that follows the handle. Leave space above a horizontal track or beside a vertical one. A range shares one bubble so both values stay readable when the handles meet. <ForReact>Pass `"active"`</ForReact><ForHtml>Set it to `active`</ForHtml> to show only the value of the handle someone hovers, focuses, or drags.
 
 <ComponentPreview name="slider-show-value" previewClassName="min-h-56 sm:min-h-56" />
+
+### Marks
+
+<ForReact>`marks` draws ticks on a horizontal track, each with an optional label below it. They do not limit the value: set `step` for that.</ForReact><ForHtml>`marks` takes ticks as JSON, each with an optional label below the track. They do not limit the value: set `step` for that.</ForHtml>
+
+<ComponentPreview name="slider-marks" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Saving when people let go
 
@@ -291,11 +297,12 @@ Accepts Base UI Slider root props. The main ones, and the additions:
 | `name` | string | none | Name in form data. A parent `Field` name takes priority |
 | `disabled` | boolean | `false` | Blocks changes |
 | `size` | `"large"`, `"small"` | `"large"` | Size of the handle |
-| `showValue` | boolean | `false` | Shows the value in a bubble above each handle |
+| `showValue` | boolean or `"active"` | `false` | Shows a value label. A range shares one label unless you pass `"active"` |
+| `marks` | `{ value, label? }[]` | none | Ticks on a horizontal track |
 | `getAriaLabel` | `(index) => string` | none | Names each handle |
 | `getAriaValueText` | `(formattedValue, value, index) => string` | none | Spoken value of each handle |
 
-Only `size`, `showValue`, `getAriaLabel`, and `getAriaValueText` are added by Honest UI.
+Only `size`, `showValue`, `marks`, `getAriaLabel`, and `getAriaValueText` are added by Honest UI.
 
 ### `SliderValue`
 

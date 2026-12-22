@@ -42,6 +42,8 @@ npm install @base-ui/react
 
 <ComponentSource name="command" title="components/ui/command.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -131,6 +133,14 @@ Choosing **Change appearance…** swaps the list for its options. Backspace in a
 
 <ComponentPreview name="command-pages" />
 
+### Shortcuts and key hints
+
+<ForReact>Pass a `CommandShortcut` as the `trailingIcon` of a command. `CommandFooter` stays</ForReact><ForHtml>Put a `hui-command-shortcut` at the end of a command. `hui-command-footer` stays</ForHtml> under the list while it scrolls and suits key hints or one more action.
+
+The shortcut labels show the keys an app assigns. They don’t register global shortcuts. Use the arrow keys and Enter to try a command here.
+
+<ComponentPreview name="command-footer" />
+
 ### Search field sizes
 
 The size changes only the search field. Large is the default.
@@ -153,9 +163,12 @@ The size changes only the search field. Large is the default.
       <AnatomyItem name="CommandEmpty" description="Shown when nothing matches" />
       <ForReact><AnatomyItem name="CommandGroup" description="Related commands, with a CommandLabel" /></ForReact>
       <ForHtml><AnatomyItem name="CommandGroup" description="Related commands, with a hui-command-label" /></ForHtml>
-      <AnatomyItem name="CommandItem" description="One command" />
+      <AnatomyItem name="CommandItem" description="One command">
+        <AnatomyItem name="CommandShortcut" description="A printed keyboard hint" />
+      </AnatomyItem>
       <AnatomyItem name="CommandSeparator" description="A line between groups" />
     </AnatomyItem>
+    <AnatomyItem name="CommandFooter" description="Optional. A bar under the list" />
   </AnatomyItem>
 </Anatomy>
 
@@ -265,4 +278,4 @@ Accepts [Base UI Autocomplete root](https://base-ui.com/react/components/autocom
 | `title` | `string` | `"Command palette"` | Hidden title read by screen readers. |
 | `width` | CSS width | `540px` | Width of the panel. Never more than 90% of the window. |
 
-`CommandDialog`, `CommandDialogTrigger`, and `CommandDialogContent` also accept [Base UI Dialog](https://base-ui.com/react/components/dialog#api-reference) props. `CommandContent`, `CommandGroup`, `CommandLabel`, and `CommandSeparator` accept the matching Base UI Autocomplete props, and `CommandEmpty` accepts `div` props.
+`CommandDialog`, `CommandDialogTrigger`, and `CommandDialogContent` also accept [Base UI Dialog](https://base-ui.com/react/components/dialog#api-reference) props. `CommandContent`, `CommandGroup`, `CommandLabel`, and `CommandSeparator` accept the matching Base UI Autocomplete props, `CommandEmpty` and `CommandFooter` accept `div` props, and `CommandShortcut` accepts `span` props.

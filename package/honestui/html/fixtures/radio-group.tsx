@@ -5,10 +5,14 @@ import { fixture } from "../fixture"
 export default fixture({
   name: "radio-group",
   element: "hui-radio-group",
-  render: () => (
-    <RadioGroup defaultValue="email">
-      <Radio value="email" />
-      <Radio value="sms" />
+  axes: {
+    size: { values: ["large", "small"], on: "radio" },
+    orientation: { values: ["vertical", "horizontal"], on: "radio-group" },
+  },
+  render: ({ size, orientation }) => (
+    <RadioGroup orientation={orientation as never} defaultValue="email">
+      <Radio size={size as never} value="email" />
+      <Radio size={size as never} value="sms" />
     </RadioGroup>
   ),
 })

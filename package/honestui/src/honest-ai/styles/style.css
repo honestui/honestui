@@ -90,10 +90,14 @@
 }
 
 [data-theme="light"] {
+  /* A thin mark has to stand out against its track, including with pale accents. */
+  --hui-color-background-accent-indicator: var(--hui-color-border-accent-emphasis);
+  --hui-color-background-success-indicator: color-mix(in oklch, var(--hui-color-background-success-emphasis) 60%, var(--hui-color-foreground-success-primary));
+  --hui-color-background-attention-indicator: color-mix(in oklch, var(--hui-color-background-attention-emphasis) 25%, var(--hui-color-foreground-attention-primary));
   /* Lift light surfaces just above the neutral page without losing its hue. */
   --hui-color-background-panel: color-mix(in oklch, var(--hui-neutral-1) 25%, white);
   --hui-color-background-overlay: var(--hui-color-background-panel);
-  --hui-control-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.10), transparent 55%, rgb(0 0 0 / 0.05));
+  --hui-control-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.065), transparent 65%, rgb(0 0 0 / 0.035));
   --hui-shadow-field: 0 1px 2px rgb(15 23 42 / 0.055), inset 0 1px 1px rgb(15 23 42 / 0.025);
   --hui-shadow-segment: 0 0 0 0.5px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.10), 0 2px 5px -2px rgb(15 23 42 / 0.10);
   --hui-shadow-thumb: 0 0 0 1px rgb(15 23 42 / 0.09), 0 1px 2px rgb(15 23 42 / 0.22), 0 2px 5px -1px rgb(15 23 42 / 0.16);
@@ -105,14 +109,18 @@
   --hui-shadow-feather:
     0 1px 2px rgb(15 23 42 / 0.07), 0 2px 4px -2px rgb(15 23 42 / 0.06);
   --hui-shadow-soft:
-    0 1px 2px rgb(15 23 42 / 0.045), 0 3px 6px -3px rgb(15 23 42 / 0.08), 0 12px 28px -14px rgb(15 23 42 / 0.14);
-  --hui-shadow-key: 0 1px 2px rgb(0 0 0 / 0.09);
+    0 1px 2px rgb(15 23 42 / 0.04), 0 4px 8px -4px rgb(15 23 42 / 0.07), 0 12px 24px -12px rgb(15 23 42 / 0.09);
+  --hui-shadow-key:
+    inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 1px 2px rgb(15 23 42 / 0.12);
 }
 
 [data-theme="dark"] {
+  --hui-color-background-accent-indicator: color-mix(in oklab, var(--hui-color-border-accent-emphasis) 70%, var(--hui-color-foreground-accent-primary));
+  --hui-color-background-success-indicator: var(--hui-color-background-success-emphasis);
+  --hui-color-background-attention-indicator: var(--hui-color-background-attention-emphasis);
   /* Popups sit above the page, so in dark mode they are lighter than it. */
   --hui-color-background-overlay: var(--hui-neutral-3);
-  --hui-control-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.065), transparent 80%);
+  --hui-control-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 65%);
   --hui-color-background-backdrop: rgb(0 0 0 / 0.6);
   /* Dark surfaces need a wider step before a tint reads as a state. */
   --hui-color-background-overlay-hover: color-mix(in oklch, var(--hui-color-foreground-base-primary) 9%, transparent);
@@ -131,7 +139,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.055), 0 1px 3px rgb(0 0 0 / 0.36);
   --hui-shadow-soft:
     inset 0 1px 0 rgb(255 255 255 / 0.045), 0 2px 4px rgb(0 0 0 / 0.25), 0 14px 28px -12px rgb(0 0 0 / 0.52);
-  --hui-shadow-key: 0 1px 2px rgb(0 0 0 / 0.24);
+  --hui-shadow-key: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 1px 2px rgb(0 0 0 / 0.24);
 }
 
 /* Inside dark overlays, fields share the overlay surface (the border and halo
@@ -173,11 +181,18 @@
   --hui-accent-7: oklch(0.4672 0.2084 264.3);
   --hui-accent-8: oklch(0.5673 0.2109 262.48);
   --hui-accent-9: oklch(0.5465 0.2455 262.87);
-  /* Lifted only as far as white label text still reaches 4.5:1. */
-  --hui-accent-10: oklch(0.5794 0.2263 262.91);
+  /* Leave enough contrast for white labels under the control highlight. */
+  --hui-accent-10: oklch(0.56 0.2263 262.91);
   --hui-accent-11: oklch(0.8082 0.0996 251.31);
   --hui-accent-12: oklch(0.9319 0.0316 255.59);
   --hui-accent-contrast: oklch(1 0 0);
+}
+
+/* A light accent can carry dark text but disappear as a thin focus outline.
+   Use its ink shade for boundaries and keep the original fill for controls. */
+[data-theme="light"]:is([data-accent-color="mint"], [data-accent-color="orange"]) {
+  --hui-color-border-accent-emphasis: var(--hui-accent-11);
+  --hui-color-border-accent-emphasis-hover: var(--hui-accent-12);
 }
 
 /* Component defaults stay below consumer utilities in the cascade. The marker
@@ -252,6 +267,13 @@
   :is([role="option"], [role^="menuitem"])[data-highlighted][data-slot] * {
     color: inherit;
   }
+
+  /* A shortcut can have its own light fill inside the highlighted row. */
+  :is([role="option"], [role^="menuitem"])[data-highlighted][data-slot] kbd {
+    background: transparent;
+    border-color: currentColor;
+    box-shadow: none;
+  }
 }
 
 /* Skeleton shimmer: the highlight band sweeps across a 200%-wide gradient. */
@@ -271,7 +293,9 @@
 
   [data-slot="switch"] {
     forced-color-adjust: none;
+    /* Keep the thumb's 2px inset with the system border in the box. */
     border: 1px solid CanvasText;
+    padding: 1px;
     background: Canvas;
   }
 
@@ -283,15 +307,37 @@
   [data-slot="switch-thumb"] {
     forced-color-adjust: none;
     background: CanvasText;
+    color: Canvas;
+    box-shadow: none;
   }
 
   [data-slot="switch-thumb"][data-checked] {
     background: HighlightText;
+    color: Highlight;
+  }
+
+  /* A menu switch sits on either Canvas or the highlighted row. Use the
+     row's foreground for its frame and thumb, so both states stay visible. */
+  [data-slot="menu-switch"] {
+    forced-color-adjust: none;
+    color: CanvasText;
+    border: 1px solid currentColor;
+    padding: 1px;
+    background: transparent;
+  }
+
+  [data-slot="menu-switch"] > span {
+    background: currentColor;
+    box-shadow: none;
   }
 
   [data-slot="radio-indicator"]::before {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+
+  :is([data-slot="radio"], [data-slot="checkbox"]):is([data-invalid], [aria-invalid="true"]) {
+    border-style: dashed;
   }
 
   :is([data-slot="slider-track"], [data-slot="progress-track"], [data-slot="meter-track"]) {
@@ -308,6 +354,29 @@
     border-color: CanvasText;
   }
 
+  [data-slot="slider-mark"] {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  [data-slot="slider-mark"][data-filled] {
+    background: HighlightText;
+  }
+
+  [data-slot="slider-mark-label"] {
+    forced-color-adjust: auto;
+  }
+
+  /* Some system palettes give Highlight and GrayText similar brightness.
+     Make the remaining arc thinner so the value also reads by shape. */
+  [data-slot="meter-circular-track-circle"] {
+    stroke-width: max(1px, var(--hui-meter-track-size) / 3);
+  }
+
+  [data-slot="progress-circular-track-circle"] {
+    stroke-width: max(1px, var(--hui-progress-track-size) / 3);
+  }
+
   [data-slot="tab-indicator"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
@@ -319,8 +388,16 @@
     color: GrayText;
   }
 
-  [data-slot="switch"][data-disabled] {
+  :is([data-slot="radio"], [data-slot="checkbox"], [data-slot="switch"])[data-disabled] {
     border-color: GrayText;
+  }
+
+  [data-slot="checkbox-indicator"][data-disabled] {
+    color: GrayText;
+  }
+
+  [data-slot="radio"][data-disabled] [data-slot="radio-indicator"]::before {
+    background: GrayText;
   }
 
   [data-slot="switch"][data-disabled][data-checked] {
@@ -333,6 +410,7 @@
 
   [data-slot="switch"][data-disabled][data-checked] [data-slot="switch-thumb"] {
     background: Canvas;
+    color: GrayText;
   }
 
   [data-slot="switch"]:focus-visible {

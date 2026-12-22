@@ -53,21 +53,17 @@ export const EDITS: Record<string, readonly Edit[]> = {
     {
       label: "Make it bigger",
       changes: [
-        ["h-[20px] w-[34px]", "h-7 w-12"],
-        ["block size-[16px]", "block size-[24px]"],
-        ["data-checked:translate-x-[14px]", "data-checked:translate-x-5"],
-        ["rtl:data-checked:-translate-x-[14px]", "rtl:data-checked:-translate-x-5"],
-        ["group-active/switch:w-[18px]", "group-active/switch:w-[26px]"],
-        ["group-active/switch:translate-x-[12px]", "group-active/switch:translate-x-[18px]"],
-        ["group-active/switch:-translate-x-[12px]", "group-active/switch:-translate-x-[18px]"],
+        ["h-[20px] w-[34px]", "h-[28px] w-[48px]"],
+        ["[--switch-thumb:16px]", "[--switch-thumb:24px]"],
+        ["[--switch-rail:30px]", "[--switch-rail:44px]"],
       ],
       preview:
-        "[&_[data-slot=switch]]:h-7 [&_[data-slot=switch]]:w-12 [&_[data-slot=switch-thumb]]:size-[24px] [&_[data-slot=switch-thumb][data-checked]]:translate-x-5 rtl:[&_[data-slot=switch-thumb][data-checked]]:-translate-x-5 [&_[data-slot=switch]:active_[data-slot=switch-thumb]]:w-[26px]! [&_[data-slot=switch]:active_[data-slot=switch-thumb][data-checked]]:translate-x-[18px]! rtl:[&_[data-slot=switch]:active_[data-slot=switch-thumb][data-checked]]:-translate-x-[18px]!",
+        "[&_[data-slot=switch]]:h-[28px] [&_[data-slot=switch]]:w-[48px] [&_[data-slot=switch]]:[--switch-thumb:24px] [&_[data-slot=switch]]:[--switch-rail:44px]",
     },
     {
       label: "Square it off",
       changes: [
-        ["rounded-[var(--hui-radius-full)] relative", "rounded-md relative"],
+        ["rounded-[var(--hui-radius-full)] p-[2px]", "rounded-md p-[2px]"],
         ["rounded-[var(--hui-radius-full)] bg-white", "rounded-[5px] bg-white"],
       ],
       preview: "[&_[data-slot=switch]]:rounded-md [&_[data-slot=switch-thumb]]:rounded-[5px]",

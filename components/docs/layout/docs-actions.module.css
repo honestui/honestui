@@ -52,9 +52,7 @@
   outline: none;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    background-color 150ms var(--hui-ease-out),
-    scale 150ms var(--hui-ease-out);
+  transition: background-color 150ms var(--hui-ease-out);
 }
 
 .quiet {
@@ -67,9 +65,8 @@
   flex: none;
 }
 
-.quiet:active,
 .split:has(> :is(.copy, .more):active) {
-  scale: 0.97;
+  filter: brightness(0.88);
 }
 
 .quiet:focus-visible {
@@ -108,7 +105,6 @@
     inset 0 1px 0 rgb(255 255 255 / 0.28),
     inset 0 0 0 1px rgb(0 20 110 / 0.35),
     0 2px 6px -1px rgb(37 99 255 / 0.4);
-  transition: scale 150ms var(--hui-ease-out);
 }
 
 .bar > .split:not(:first-child) {
@@ -187,6 +183,11 @@
   .more:hover {
     background: rgb(255 255 255 / 0.1);
   }
+}
+
+.quiet:active {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  transition: none;
 }
 
 @media (pointer: coarse) {

@@ -4,12 +4,15 @@ import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { X as XIcon } from "honestui/icons"
+
 import { cn } from "@/lib/utils"
+import { usePopupAccessibility } from "@/components/ui/popup-accessibility"
 
 // A light wash and a hairline of the same hue, with no shadow: an alert is part
 // of the page it sits in. The icon and the title carry the emphasis.
 const alertVariants = cva(
-  "@container/alert relative grid w-full items-start gap-x-3 gap-y-1 rounded-[var(--hui-radius-3)] border-[0.5px] px-4 py-3.5 [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-primary)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-[>svg]:grid-cols-[calc(var(--spacing)*4)_minmax(0,1fr)] has-[>svg]:gap-x-3 has-[>svg]:has-data-[slot=alert-action]:grid-cols-[calc(var(--spacing)*4)_minmax(0,1fr)_auto] [&>svg]:h-[1lh] [&>svg]:w-4",
+  "@container/alert relative grid w-full items-start gap-x-3 gap-y-1 rounded-[var(--hui-radius-3)] border-[0.5px] px-4 py-3.5 [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-primary)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-[>svg]:grid-cols-[calc(var(--spacing)*4)_minmax(0,1fr)] has-[>svg]:gap-x-3 has-[>svg]:has-data-[slot=alert-action]:grid-cols-[calc(var(--spacing)*4)_minmax(0,1fr)_auto] [&>svg]:h-[1lh] [&>svg]:w-4 has-data-[slot=alert-close]:pe-12",
   {
     variants: {
       variant: {
@@ -30,18 +33,40 @@ const alertVariants = cva(
   }
 )
 
+const AlertContext = React.createContext<(() => void) | null>(null)
+
 function Alert({
   className,
   variant,
+  open: controlledOpen,
+  defaultOpen = true,
+  onOpenChange,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof alertVariants> & {
+    /** Whether the alert is shown. Only needed to control an alert with an `AlertClose`. */
+    open?: boolean
+    defaultOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+  }) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
+  const open = controlledOpen ?? uncontrolledOpen
+  const close = React.useCallback(() => {
+    if (controlledOpen === undefined) setUncontrolledOpen(false)
+    onOpenChange?.(false)
+  }, [controlledOpen, onOpenChange])
+
+  if (!open) return null
+
   return (
-    <div
-      data-slot="alert"
-      role="alert"
-      className={cn(alertVariants({ variant }), className)}
-      {...props}
-    />
+    <AlertContext.Provider value={close}>
+      <div
+        data-slot="alert"
+        role="alert"
+        className={cn(alertVariants({ variant }), className)}
+        {...props}
+      />
+    </AlertContext.Provider>
   )
 }
 
@@ -84,6 +109,35 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Dismisses the alert. Call `event.preventDefault()` in `onClick` to keep it. */
+function AlertClose({
+  className,
+  children,
+  onClick,
+  ...props
+}: React.ComponentProps<"button">) {
+  const close = React.useContext(AlertContext)
+
+  return (
+    <button
+      type="button"
+      aria-label={children == null ? "Dismiss" : undefined}
+      data-slot="alert-close"
+      className={cn(
+        "absolute end-2.5 top-2.5 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-2)] border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-secondary)] outline-none not-disabled:hover:bg-[color-mix(in_oklab,currentColor_10%,transparent)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-disabled)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] motion-safe:[transition:var(--hui-transition-interactive)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) close?.()
+      }}
+      {...props}
+    >
+      {children ?? <XIcon aria-hidden="true" />}
+    </button>
+  )
+}
+
 function AlertDialog(props: AlertDialogPrimitive.Root.Props) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
 }
@@ -95,7 +149,8 @@ function AlertDialogTrigger(props: AlertDialogPrimitive.Trigger.Props) {
 }
 
 function AlertDialogPortal(props: AlertDialogPrimitive.Portal.Props) {
-  return <AlertDialogPrimitive.Portal {...props} />
+  const portalRef = usePopupAccessibility()
+  return <AlertDialogPrimitive.Portal ref={portalRef} {...props} />
 }
 
 function AlertDialogBackdrop({
@@ -122,12 +177,12 @@ function AlertDialogPopup({
     <AlertDialogPortal>
       <AlertDialogBackdrop />
       <div className="fixed inset-0 z-[var(--hui-z-index-portal)]">
-        <div className="flex h-[100dvh] flex-col items-center overflow-hidden pt-6 max-sm:before:flex-1 sm:overflow-y-auto sm:p-4 sm:before:basis-[20vh] sm:after:flex-1">
+        <div className="flex h-[100dvh] flex-col items-center overflow-y-auto overscroll-contain pt-6 max-sm:before:flex-1 sm:p-4 sm:before:basis-[20dvh] sm:after:flex-1">
           <AlertDialogPrimitive.Popup
             data-slot="alert-dialog-popup"
             className={cn(
-              "row-start-2 grid w-full min-w-0 origin-top gap-0 border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-0 text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-safe:[transition:scale_var(--hui-duration-normal)_var(--hui-ease-out),opacity_var(--hui-duration-normal)_var(--hui-ease-out),translate_var(--hui-duration-normal)_var(--hui-ease-out)] will-change-transform data-ending-style:opacity-0 data-starting-style:opacity-0 max-sm:max-h-[90dvh] max-sm:overflow-y-auto max-sm:rounded-t-[var(--hui-radius-dialog,var(--hui-radius-2))] max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:opacity-[calc(1-min(var(--nested-dialogs),1))] max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4 sm:max-w-[440px] sm:-translate-y-[calc(1.25rem*var(--nested-dialogs))] sm:scale-[calc(1-0.1*var(--nested-dialogs))] sm:rounded-[var(--hui-radius-dialog,var(--hui-radius-2))] data-ending-style:[transition-duration:var(--hui-duration-fast)] sm:data-ending-style:scale-[0.97] sm:data-starting-style:scale-[0.97]",
-              "relative sm:data-nested:data-ending-style:translate-y-8 sm:data-nested:data-starting-style:translate-y-8",
+              "grid w-full min-w-0 grid-cols-1 origin-top gap-0 border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-0 text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-safe:[transition:scale_var(--hui-duration-normal)_var(--hui-ease-out),opacity_var(--hui-duration-normal)_var(--hui-ease-out),translate_var(--hui-duration-normal)_var(--hui-ease-out)] motion-safe:will-change-transform data-ending-style:opacity-0 data-starting-style:opacity-0 max-sm:max-h-[min(90dvh,calc(100dvh-1.5rem))] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-t-[var(--hui-radius-dialog,var(--hui-radius-2))] max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:opacity-[calc(1-min(var(--nested-dialogs),1))] motion-safe:max-sm:data-ending-style:translate-y-4 motion-safe:max-sm:data-starting-style:translate-y-4 sm:max-w-[440px] sm:-translate-y-[calc(1.25rem*var(--nested-dialogs))] sm:scale-[calc(1-0.1*var(--nested-dialogs))] sm:rounded-[var(--hui-radius-dialog,var(--hui-radius-2))] data-ending-style:[transition-duration:var(--hui-duration-fast)] motion-safe:sm:data-ending-style:scale-[0.97] motion-safe:sm:data-starting-style:scale-[0.97]",
+              "relative motion-safe:sm:data-nested:data-ending-style:translate-y-8 motion-safe:sm:data-nested:data-starting-style:translate-y-8",
               className
             )}
             {...props}
@@ -147,6 +202,38 @@ function AlertDialogHeader({
       data-slot="alert-dialog-header"
       className={cn(
         "flex flex-col gap-[var(--hui-space-2)] border-b-0 px-[var(--hui-space-7)] pt-[var(--hui-space-7)] pb-[var(--hui-space-5)] text-start",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+type AlertDialogTone = "neutral" | "info" | "success" | "warning" | "danger"
+
+/** A tinted icon above the title that shows what kind of decision this is. */
+function AlertDialogMedia({
+  className,
+  tone = "neutral",
+  ...props
+}: React.ComponentProps<"div"> & { tone?: AlertDialogTone }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="alert-dialog-media"
+      data-tone={tone}
+      className={cn(
+        "mb-[var(--hui-space-3)] flex size-10 shrink-0 items-center justify-center rounded-[var(--hui-radius-full)] [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+        tone === "neutral" &&
+          "bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)]",
+        tone === "info" &&
+          "bg-[color-mix(in_oklab,var(--hui-accent-9)_14%,transparent)] text-[var(--hui-color-foreground-accent-primary)]",
+        tone === "success" &&
+          "bg-[color-mix(in_oklab,var(--hui-success-9)_16%,transparent)] text-[var(--hui-color-foreground-success-primary-hover)]",
+        tone === "warning" &&
+          "bg-[color-mix(in_oklab,var(--hui-attention-9)_18%,transparent)] text-[var(--hui-color-foreground-attention-primary-hover)]",
+        tone === "danger" &&
+          "bg-[color-mix(in_oklab,var(--hui-danger-9)_14%,transparent)] text-[var(--hui-color-foreground-danger-primary)]",
         className
       )}
       {...props}
@@ -178,7 +265,7 @@ function AlertDialogFooter({
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 border-t-0 px-[var(--hui-space-7)] pt-[var(--hui-space-3)] pb-[var(--hui-space-6)] max-sm:*:w-full sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2 border-t-0 px-[var(--hui-space-7)] pt-[var(--hui-space-3)] pb-[var(--hui-space-6)] max-sm:*:w-full sm:flex-row sm:flex-wrap sm:justify-end",
         className
       )}
       {...props}
@@ -223,6 +310,7 @@ export {
   AlertTitle,
   AlertDescription,
   AlertAction,
+  AlertClose,
   AlertDialog,
   AlertDialogPortal,
   AlertDialogBackdrop,
@@ -231,6 +319,8 @@ export {
   AlertDialogPopup,
   AlertDialogPopup as AlertDialogContent,
   AlertDialogHeader,
+  AlertDialogMedia,
+  type AlertDialogTone,
   AlertDialogBody,
   AlertDialogFooter,
   AlertDialogTitle,

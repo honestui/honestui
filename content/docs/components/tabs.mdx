@@ -103,6 +103,12 @@ Put an icon or a badge next to the label. <ForReact>A disabled tab can be reache
 
 <ComponentPreview name="tabs-with-icons" previewClassName="min-h-56 sm:min-h-56" />
 
+### More tabs than fit
+
+The row scrolls sideways and fades at the edge that hides more tabs. Arrow keys bring each focused tab fully into view, even when the selected panel stays open.
+
+<ComponentPreview name="tabs-scrollable" previewClassName="min-h-56 sm:min-h-56" />
+
 ### Vertical
 
 <ForReact>Use a column</ForReact><ForHtml>Set `orientation="vertical"` for a column</ForHtml> when there are many tabs or the labels are long. Works with the default and underline variants.
@@ -145,6 +151,8 @@ Set `value` on the element to change the tab. Listen for `change` to act on a ne
 <ForReact>
 
 Arrow keys move focus between tabs without opening them. Set `activateOnFocus` on `TabsList` to open a tab as soon as it gets focus. Use it only when every panel appears instantly.
+
+For right-to-left navigation, set `dir="rtl"` on a parent and wrap the tabs in [Base UI’s DirectionProvider](https://base-ui.com/react/utils/direction-provider) with `direction="rtl"`.
 
 A panel that is not selected is removed from the page, and state inside it is lost. Set `keepMounted` on `TabsPanel` to keep it.
 

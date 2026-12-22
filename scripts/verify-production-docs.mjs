@@ -167,6 +167,7 @@ await mapWithConcurrency(markdownAlternates, 12, async (pathname) => {
 })
 
 const requiredAgentResources = [
+  ["/mcp/server-card", /^application\/mcp-server-card\+json\b/i],
   ["/llms.txt", /^text\/plain\b/i],
   ["/llms-full.txt", /^text\/plain\b/i],
   ["/skill.md", /^text\/markdown\b/i],
@@ -185,8 +186,20 @@ await mapWithConcurrency(requiredAgentResources, 5, async ([pathname, expectedTy
 })
 
 const llmsIndex = await fetchResult("/llms.txt")
-if (llmsIndex.text.includes("/mcp")) {
-  failures.push("/llms.txt: advertises an MCP integration that Honest UI does not provide")
+const serverCard = await fetchResult("/mcp/server-card")
+try {
+  const { remotes } = JSON.parse(serverCard.text)
+  const endpoint = remotes.find((remote) => remote.type === "streamable-http")?.url
+  if (!endpoint || new URL(endpoint).pathname !== "/mcp" || !llmsIndex.text.includes(`](${endpoint})`)) {
+    failures.push("/llms.txt: expected a link to the MCP endpoint published in the server card")
+  }
+} catch {
+  failures.push("/mcp/server-card: invalid MCP discovery metadata")
+}
+
+const mcp = await fetch(new URL("/mcp", baseUrl), { method: "OPTIONS" })
+if (!mcp.ok || !mcp.headers.get("allow")?.split(/,\s*/).includes("POST")) {
+  failures.push("/mcp: advertised endpoint must accept POST")
 }
 
 if (failures.length > 0) {

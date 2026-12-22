@@ -15,7 +15,7 @@ export default function ColorPickerFormats() {
   const [mode, setMode] = React.useState<ModeType>("oklch")
 
   return (
-    <div className="flex flex-wrap items-start justify-center gap-8">
+    <div className="flex max-w-full flex-wrap items-start justify-center gap-8">
       <ColorPicker
         value={color}
         onValueChange={setColor}
@@ -27,13 +27,13 @@ export default function ColorPickerFormats() {
         <ColorPicker.Hue />
         <ColorPicker.Mode className="w-full" />
       </ColorPicker>
-      <dl className="grid w-60 gap-3 text-sm">
+      <dl className="grid w-60 max-w-full gap-3 text-sm [overflow-wrap:anywhere]">
         {formats.map((format) => (
           <div key={format} className="grid gap-0.5">
             <dt className="text-xs text-muted-foreground">
               {format.toUpperCase()}
             </dt>
-            <dd className="font-mono text-xs">{formatColor(color, format)}</dd>
+            <dd className="font-mono text-xs [unicode-bidi:plaintext]">{formatColor(color, format)}</dd>
           </div>
         ))}
       </dl>

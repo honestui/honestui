@@ -24,7 +24,7 @@ export default function RadioGroupFormDemo() {
         className="gap-4"
         render={(props) => <Fieldset {...props} />}
       >
-        <FieldsetLegend className="text-sm font-medium">
+        <FieldsetLegend>
           Framework
         </FieldsetLegend>
         <RadioGroup defaultValue="next">

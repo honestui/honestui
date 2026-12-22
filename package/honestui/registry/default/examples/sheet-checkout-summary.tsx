@@ -1,5 +1,4 @@
 import { Button } from "@/registry/default/ui/button"
-import { Separator } from "@/registry/default/ui/separator"
 import {
   Sheet,
   SheetClose,
@@ -33,8 +32,7 @@ export default function SheetCheckoutSummary() {
               <dd>{line.amount}</dd>
             </div>
           ))}
-          <Separator />
-          <div className="flex justify-between gap-4 font-medium">
+          <div className="flex justify-between gap-4 border-t-[0.5px] border-border pt-3 font-medium">
             <dt>Total</dt>
             <dd>$106.92</dd>
           </div>

@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-import { Check } from "honestui/icons"
 import { Button } from "@/registry/default/ui/button"
 import { ColorPicker } from "@/registry/default/ui/color-picker"
 import {
@@ -12,10 +11,10 @@ import {
 } from "@/registry/default/ui/popover"
 
 const presets = [
-  { name: "Cobalt", value: "#3E63DD" },
-  { name: "Forest", value: "#2E7D5B" },
-  { name: "Rust", value: "#C2410C" },
-  { name: "Plum", value: "#86198F" },
+  { label: "Cobalt", value: "#3E63DD" },
+  { label: "Forest", value: "#2E7D5B" },
+  { label: "Rust", value: "#C2410C" },
+  { label: "Plum", value: "#86198F" },
 ]
 
 export default function ColorPickerPopover() {
@@ -40,10 +39,10 @@ export default function ColorPickerPopover() {
         >
           <span
             aria-hidden="true"
-            className="size-4 rounded-full border"
+            className="size-4 rounded-full border forced-color-adjust-none"
             style={{ backgroundColor: color }}
           />
-          <span className="font-mono text-xs">{color}</span>
+          <span dir="ltr" className="font-mono text-xs">{color}</span>
         </PopoverTrigger>
         <PopoverPopup
           align="start"
@@ -54,22 +53,8 @@ export default function ColorPickerPopover() {
             <ColorPicker.Area className="aspect-[4/3]" />
             <ColorPicker.Hue />
             <ColorPicker.Input copyable />
+            <ColorPicker.Swatches colors={presets} aria-label="Brand colors" />
           </ColorPicker>
-          <div className="mt-3 flex gap-2">
-            {presets.map((preset) => (
-              <button
-                key={preset.value}
-                type="button"
-                aria-label={preset.name}
-                aria-pressed={preset.value === color}
-                onClick={() => setColor(preset.value)}
-                className="grid size-7 cursor-pointer place-items-center rounded-full border outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
-                style={{ backgroundColor: preset.value }}
-              >
-                {preset.value === color && <Check aria-hidden className="size-4 text-white" />}
-              </button>
-            ))}
-          </div>
         </PopoverPopup>
       </Popover>
     </div>

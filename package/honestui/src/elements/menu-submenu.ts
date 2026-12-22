@@ -53,7 +53,16 @@ export class HuiMenuSubmenu extends HuiMenuBase {
     super.syncTrigger(popup, open)
     const part = this.family === "context-menu" ? "context-menu-trailing-icon" : `${this.family}-sub-trigger-icon`
     const trigger = this.trigger
-    if (trigger && !trigger.querySelector(`.hui-${part}`)) trigger.append(icon("chevron-right", part))
+    if (!trigger || trigger.querySelector(`.hui-${part}`)) return
+    if (this.family === "context-menu") {
+      const trailing = document.createElement("span")
+      trailing.className = "hui-context-menu-trailing-icon"
+      trailing.setAttribute("aria-hidden", "true")
+      trailing.append(icon("chevron-right"))
+      trigger.append(trailing)
+    } else {
+      trigger.append(icon("chevron-right", part))
+    }
   }
 
   protected positionOptions() {

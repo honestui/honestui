@@ -15,11 +15,11 @@ export default function SliderWithNumberField() {
   const [width, setWidth] = React.useState(320)
 
   return (
-    <div className="grid w-full max-w-sm gap-2">
+    <div className="@container grid w-full max-w-sm grid-cols-1 gap-2">
       <span className="text-sm font-medium">Panel width</span>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 @max-[16rem]:flex-col">
         <Slider
-          className="min-w-0 flex-1"
+          className="min-w-0 @min-[16rem]:flex-1"
           value={width}
           min={200}
           max={600}

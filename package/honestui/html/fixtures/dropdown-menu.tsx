@@ -4,6 +4,7 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLinkItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -24,12 +25,15 @@ const flag = (value: unknown) => value === true || undefined
 export default fixture({
   name: "dropdown-menu",
   parts: {
+    "[data-slot=menu-switch]": "dropdown-menu-switch",
+    "[data-slot=menu-switch] > span": "dropdown-menu-switch-thumb",
     "[role=presentation]:has(> [role=menu])": "dropdown-menu-positioner",
     "[data-slot=dropdown-menu-checkbox-item-indicator] svg": "dropdown-menu-checkbox-item-icon",
     "[data-slot=dropdown-menu-radio-item-indicator] svg": "dropdown-menu-radio-item-icon",
     "[data-slot=dropdown-menu-sub-trigger] > svg": "dropdown-menu-sub-trigger-icon",
   },
   axes: {
+    checkboxVariant: { values: ["default", "switch"], on: "dropdown-menu-checkbox-item", attr: "data-variant", modifier: false },
     inset: insetOn("dropdown-menu-item"),
     variant: { values: ["default", "destructive"], on: "dropdown-menu-item", modifier: false },
     labelInset: insetOn("dropdown-menu-label"),
@@ -37,7 +41,7 @@ export default fixture({
     radioInset: insetOn("dropdown-menu-radio-item"),
     subTriggerInset: insetOn("dropdown-menu-sub-trigger"),
   },
-  render: ({ inset, variant, labelInset, checkboxInset, radioInset, subTriggerInset }) => (
+  render: ({ checkboxVariant, inset, variant, labelInset, checkboxInset, radioInset, subTriggerInset }) => (
     <Root name="dropdown-menu">
       <DropdownMenu open>
         <DropdownMenuTrigger>Options</DropdownMenuTrigger>
@@ -53,10 +57,10 @@ export default fixture({
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuCheckboxItem inset={flag(checkboxInset)} defaultChecked>
+          <DropdownMenuCheckboxItem variant={checkboxVariant as never} inset={flag(checkboxInset)} defaultChecked>
             Show sidebar
           </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem inset={flag(checkboxInset)}>Show toolbar</DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem variant={checkboxVariant as never} inset={flag(checkboxInset)}>Show toolbar</DropdownMenuCheckboxItem>
           <DropdownMenuSeparator />
           <DropdownMenuRadioGroup defaultValue="list">
             <DropdownMenuRadioItem inset={flag(radioInset)} value="list">
@@ -79,4 +83,25 @@ export default fixture({
       </DropdownMenu>
     </Root>
   ),
+  groups: [
+    {
+      axes: {
+        inset: { values: [false, true], on: "dropdown-menu-link-item", modifier: false },
+        variant: { values: ["default", "destructive"], on: "dropdown-menu-link-item", modifier: false },
+      },
+      parts: { "[role=presentation]:has(> [role=menu])": "dropdown-menu-positioner" },
+      render: ({ inset, variant }) => (
+        <Root name="dropdown-menu">
+          <DropdownMenu open>
+            <DropdownMenuTrigger>Help</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuLinkItem href="/docs" inset={flag(inset)} variant={variant as never}>
+                Documentation
+              </DropdownMenuLinkItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </Root>
+      ),
+    },
+  ],
 })

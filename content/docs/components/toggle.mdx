@@ -117,7 +117,7 @@ Icons go before the label. An icon alone needs an `aria-label`.
 
 ### Sizes
 
-The three sizes match buttons and inputs. <ForReact>Set the size once on a group.</ForReact><ForHtml>Set `data-size` on a single toggle's button. In a group, set it on the group and on each item.</ForHtml>
+The three sizes match buttons and inputs. <ForReact>Set the size once on a group. Use `variant="outline"` for a visible edge around a standalone toggle or the whole group.</ForReact><ForHtml>Set `data-size` on a single toggle's button. In a group, set it on the group and on each item. Use `data-variant="outline"` on the button or group for a visible edge.</ForHtml>
 
 <ComponentPreview name="toggle-sizes" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -284,7 +284,7 @@ Accepts Base UI Toggle props, plus `size` and `variant`.
 | `onPressedChange` | `(pressed, eventDetails) => void` | none | Called when it changes |
 | `value` | string | none | Identifies the toggle in a group |
 | `size` | `"sm"`, `"default"`, `"lg"`, `"1"`, `"2"`, `"3"`, `"4"` | `"default"` | 28, 36, or 44 px tall. The numbers are 12, 16, 20, and 24 px, for dense desktop toolbars |
-| `variant` | `"default"`, `"outline"` | `"default"` | Both look the same today |
+| `variant` | `"default"`, `"outline"` | `"default"` | Outline keeps a visible edge when the toggle is off. A group shares one outline. |
 | `disabled` | boolean | `false` | Blocks changes |
 
 The default size follows the nearest [Density](/docs/components/density) setting.

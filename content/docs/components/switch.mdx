@@ -100,6 +100,18 @@ The card changes color when the setting is on. Use it for one setting that stand
 
 <ComponentPreview name="switch-card" previewClassName="min-h-48 sm:min-h-48" />
 
+### Sizes
+
+<ForReact>`size` sets the height: 16, 20, or 24 px.</ForReact><ForHtml>The part that draws the switch takes `data-size`. Write that part yourself, with a `hui-switch-thumb` inside, to change the size: 16, 20, or 24 px high.</ForHtml> Small suits tables and menus.
+
+<ComponentPreview name="switch-sizes" previewClassName="min-h-48 sm:min-h-48" />
+
+### Icon in the thumb
+
+<ForReact>Pass `thumbIcon` to show what the two states mean. To change the icon with the state, pass both and hide one with `group-data-checked/switch:`.</ForReact><ForHtml>Put an icon in `hui-switch-thumb` to show what the two states mean, and add `data-icon` to the thumb.</ForHtml> Keep the text label.
+
+<ComponentPreview name="switch-icons" previewClassName="min-h-48 sm:min-h-48" />
+
 ### States
 
 A disabled switch cannot be focused. A read-only switch can, and it still submits with a form.
@@ -129,7 +141,7 @@ A switch is a track with a thumb inside it, plus a hidden checkbox that takes pa
 | <kbd>Tab</kbd> | Move focus to the switch |
 | <kbd>Space</kbd><ForReact> or <kbd>Enter</kbd></ForReact> | Turn it on or off |
 
-- The track is 30 by 18 px. Wrap the switch in a label so people can also press the text.
+- The track is 34 by 20 px, and it can be pressed slightly outside its edge. Wrap the switch in a label so people can also press the text.
 - While a change saves, use <ForReact>`readOnly`</ForReact><ForHtml>`readonly`</ForHtml> instead of `disabled` so keyboard focus stays on the switch.
 - An invalid switch shows it only in the color of its focus ring, so put the error in text.
 - The thumb moves the other way in right-to-left layouts.
@@ -213,5 +225,7 @@ People expect a switch to work at once. If a form needs a Save button, use a che
 | `value` | string | `"on"` | Submitted when on |
 | `uncheckedValue` | string | none | Submitted when off |
 | `inputRef` | ref | none | Ref to the hidden input |
+| `size` | `"sm"`, `"default"`, `"lg"` | `"default"` | 16, 20, or 24 px high. Added by Honest UI |
+| `thumbIcon` | ReactNode | none | Icon inside the thumb. Added by Honest UI |
 
 See the [Base UI Switch API](https://base-ui.com/react/components/switch#api-reference).

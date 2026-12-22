@@ -45,12 +45,12 @@ export default function CommandDialogDemo() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex max-w-full flex-col items-center gap-3">
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandDialogTrigger render={<Button variant="secondary" />}>
+        <CommandDialogTrigger render={<Button variant="secondary" className="max-w-full whitespace-normal" />}>
           <CommandIcon />
           Open command palette
-          <span className="text-xs opacity-72">⌘K</span>
+          <span dir="ltr" className="hidden text-xs text-[var(--hui-neutral-12)] sm:inline">⌘K</span>
         </CommandDialogTrigger>
         <CommandDialogContent title="Workspace commands">
           <Command>

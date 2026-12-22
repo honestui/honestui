@@ -19,12 +19,13 @@ export default fixture({
     "span[data-slot=field-control]": "field-control-wrapper",
   },
   axes: {
+    orientation: { values: ["vertical", "horizontal", "responsive"], on: "field" },
     size: { values: ["default", "sm", "lg"], on: "field-control" },
     type: { values: ["text", "search", "file"], on: "field-control", attr: "type", modifier: false },
   },
-  render: ({ size, type }) => (
-    <Field>
-      <FieldLabel>Email</FieldLabel>
+  render: ({ orientation, size, type }) => (
+    <Field orientation={orientation as never}>
+      <FieldLabel required>Email</FieldLabel>
       <FieldControl size={size as never} type={type as string} placeholder="name@example.com" />
       <FieldHelperSlot>
         <FieldDescription>Receipts are sent to this address.</FieldDescription>

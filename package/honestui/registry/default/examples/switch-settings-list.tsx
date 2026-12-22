@@ -1,3 +1,6 @@
+import * as React from "react"
+
+import { Label } from "@/registry/default/ui/label"
 import { Switch } from "@/registry/default/ui/switch"
 
 const settings = [
@@ -19,21 +22,29 @@ const settings = [
 ]
 
 export default function SwitchSettingsList() {
+  const id = React.useId()
+
   return (
     <div className="w-full max-w-md divide-y rounded-md border">
-      {settings.map((setting) => (
-        <label
+      {settings.map((setting, index) => (
+        <Label
+          htmlFor={`${id}-${index}`}
           key={setting.title}
-          className="flex cursor-pointer items-center justify-between gap-6 p-4"
+          className="flex w-full cursor-pointer items-center justify-between gap-6 p-4"
         >
           <span className="grid gap-0.5 text-sm">
-            <span className="font-medium">{setting.title}</span>
-            <span className="text-muted-foreground">
+            <span id={`${id}-title-${index}`} className="font-medium">{setting.title}</span>
+            <span id={`${id}-description-${index}`} className="text-[var(--hui-font-size-control-sm,13px)] font-normal text-muted-foreground">
               {setting.description}
             </span>
           </span>
-          <Switch defaultChecked={setting.enabled} />
-        </label>
+          <Switch
+            id={`${id}-${index}`}
+            aria-labelledby={`${id}-title-${index}`}
+            aria-describedby={`${id}-description-${index}`}
+            defaultChecked={setting.enabled}
+          />
+        </Label>
       ))}
     </div>
   )

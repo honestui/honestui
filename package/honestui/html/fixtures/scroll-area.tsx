@@ -16,8 +16,11 @@ export default fixture({
   parts: {
     "div:has(> [data-slot=scroll-area-viewport])": "scroll-area",
   },
-  render: () => (
-    <ScrollArea orientation="both" style={{ height: 120 }}>
+  axes: {
+    fade: [false, true],
+  },
+  render: ({ fade }) => (
+    <ScrollArea fade={fade as boolean} orientation="both" style={{ height: 120 }}>
       <p ref={overflow}>Release notes for every version since the first public build.</p>
     </ScrollArea>
   ),

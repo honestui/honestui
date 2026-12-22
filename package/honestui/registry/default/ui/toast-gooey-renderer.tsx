@@ -147,6 +147,7 @@ export const Gooey = memo(function Gooey({
 	const [isExpanded, setIsExpanded] = useState(false);
 	const [ready, setReady] = useState(false);
 	const [pillWidth, setPillWidth] = useState(0);
+	const [headerHeight, setHeaderHeight] = useState(HEIGHT);
 	const [width, setWidth] = useState(WIDTH);
 	const [contentHeight, setContentHeight] = useState(0);
 	const hasDesc = Boolean(view.description) || Boolean(view.button);
@@ -178,24 +179,18 @@ export const Gooey = memo(function Gooey({
 
 	const innerRef = useRef<HTMLDivElement>(null);
 
-	const headerPadRef = useRef<number | null>(null);
-
 	// biome-ignore lint/correctness/useExhaustiveDependencies: headerLayer.current.key is used to force a re-render
 	useLayoutEffect(() => {
 		const el = innerRef.current;
 		const header = headerRef.current;
 		if (!el || !header) return;
-		if (headerPadRef.current === null) {
-			const cs = getComputedStyle(header);
-			headerPadRef.current =
-				parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-		}
-		const px = headerPadRef.current;
+		// Measure the current text layer independently of the animated pill.
 		const measure = () => {
-			const w = el.scrollWidth + px + PILL_PADDING;
-			if (w > PILL_PADDING) {
-				setPillWidth((prev) => (prev === w ? prev : w));
-			}
+			const style = getComputedStyle(header);
+			const px = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+			const py = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+			setPillWidth(el.scrollWidth + px + PILL_PADDING);
+			setHeaderHeight(Math.max(HEIGHT, Math.ceil(el.scrollHeight + py)));
 		};
 		measure();
 		let rafId = 0;
@@ -358,9 +353,9 @@ export const Gooey = memo(function Gooey({
 
 	/* ------------------------------ Derived values ---------------------------- */
 
-	const minExpanded = HEIGHT * MIN_EXPAND_RATIO;
+	const minExpanded = headerHeight + HEIGHT * (MIN_EXPAND_RATIO - 1);
 	const rawExpanded = hasDesc
-		? Math.max(minExpanded, HEIGHT + contentHeight)
+		? Math.max(minExpanded, headerHeight + contentHeight)
 		: minExpanded;
 
 	const frozenExpandedRef = useRef(rawExpanded);
@@ -369,10 +364,10 @@ export const Gooey = memo(function Gooey({
 	}
 
 	const expanded = open ? rawExpanded : frozenExpandedRef.current;
-	const svgHeight = hasDesc ? Math.max(expanded, minExpanded) : HEIGHT;
-	const expandedContent = Math.max(0, expanded - HEIGHT);
-	const resolvedPillWidth = Math.max(pillWidth || HEIGHT, HEIGHT);
-	const pillHeight = HEIGHT + blur * 3;
+	const svgHeight = hasDesc ? Math.max(expanded, minExpanded) : headerHeight;
+	const expandedContent = Math.max(0, expanded - headerHeight);
+	const resolvedPillWidth = Math.min(width, Math.max(pillWidth, HEIGHT));
+	const pillHeight = headerHeight + blur * 3;
 
 	const pillX =
 		position === "right"
@@ -385,16 +380,18 @@ export const Gooey = memo(function Gooey({
 
 	const rootStyle = useMemo<CSSProperties & Record<string, string>>(
 		() => ({
-			"--_h": `${open ? expanded : HEIGHT}px`,
+			"--gooey-height": `${headerHeight}px`,
+			"--_mw": `${width - PILL_PADDING}px`,
+			"--_h": `${open ? expanded : headerHeight}px`,
 			"--_pw": `${resolvedPillWidth}px`,
 			"--_px": `${pillX}px`,
-			"--_sy": `${open ? 1 : HEIGHT / pillHeight}`,
+			"--_sy": `${open ? 1 : headerHeight / pillHeight}`,
 			"--_ph": `${pillHeight}px`,
 			"--_by": `${open ? 1 : 0}`,
 			"--_ht": `translateY(${open ? (expand === "bottom" ? 3 : -3) : 0}px) scale(${open ? 0.9 : 1})`,
 			"--_co": `${open ? 1 : 0}`,
 		}),
-		[open, expanded, resolvedPillWidth, pillX, expand, pillHeight],
+		[open, expanded, headerHeight, width, resolvedPillWidth, pillX, expand, pillHeight],
 	);
 
 	/* -------------------------------- Handlers -------------------------------- */
@@ -439,6 +436,17 @@ export const Gooey = memo(function Gooey({
 	const SWIPE_DISMISS = 30;
 	const SWIPE_MAX = 20;
 	const rootRef = useRef<HTMLDivElement>(null);
+	const returnFocusRef = useRef<HTMLElement | null>(null);
+
+	// Wait for React to commit the update before returning focus. The old
+	// action is still present until the replacement finishes collapsing.
+	useLayoutEffect(() => {
+		if (!exiting && applied === refreshKey) return;
+		const toast = rootRef.current;
+		if (toast?.contains(toast.ownerDocument.activeElement)) {
+			returnFocusRef.current?.focus({ preventScroll: true });
+		}
+	}, [applied, exiting, refreshKey]);
 
 	// The SVG geometry follows the rendered width, which CSS caps on narrow screens.
 	useLayoutEffect(() => {
@@ -522,7 +530,11 @@ export const Gooey = memo(function Gooey({
 				e.stopPropagation();
 				onDismiss();
 			}}
-			onFocus={() => {
+			onFocus={(event) => {
+				const from = event.relatedTarget;
+				if (!event.currentTarget.contains(from)) {
+					returnFocusRef.current = from instanceof HTMLElement ? from : null;
+				}
 				if (hasDesc) setIsExpanded(true);
 			}}
 			onBlur={(e) => {
@@ -553,7 +565,7 @@ export const Gooey = memo(function Gooey({
 						/>
 						<rect
 							data-gooey-body
-							y={HEIGHT}
+							y={headerHeight}
 							width={width}
 							height={expandedContent}
 							rx={resolvedRoundness}

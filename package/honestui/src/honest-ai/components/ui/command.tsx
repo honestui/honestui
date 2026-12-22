@@ -5,6 +5,7 @@ import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomple
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "../../lib/utils.js"
+import { usePopupAccessibility } from "./popup-accessibility.js"
 
 type CommandContextValue = {
   expanded?: boolean
@@ -259,6 +260,33 @@ function CommandItem({
   )
 }
 
+function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="command-shortcut"
+      className={cn(
+        "ms-auto shrink-0 whitespace-nowrap tabular-nums [unicode-bidi:plaintext] text-[var(--hui-color-foreground-base-tertiary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:0.04em] [line-height:var(--hui-line-height-small)]",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/** A bar under the list for key hints or a secondary action. */
+function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="command-footer"
+      className={cn(
+        "flex min-h-10 shrink-0 flex-wrap items-center gap-[var(--hui-space-4)] border-t-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-4)] py-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 type CommandEmptyProps = React.ComponentProps<"div">
 
 function CommandEmpty({ className, ...props }: CommandEmptyProps) {
@@ -357,11 +385,12 @@ function CommandDialogContent({
   style,
   ...props
 }: CommandDialogContentProps) {
+  const portalRef = usePopupAccessibility()
   return (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal ref={portalRef}>
       <DialogPrimitive.Backdrop
         data-slot="command-dialog-backdrop"
-        className="fixed inset-0 z-[var(--hui-z-index-portal)] bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0"
+        className="fixed inset-0 z-[var(--hui-z-index-portal)] bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:opacity-0 motion-safe:data-starting-style:opacity-0"
       />
       <DialogPrimitive.Viewport
         data-slot="command-dialog-viewport"
@@ -393,11 +422,13 @@ export {
   CommandDialogContent,
   CommandDialogTrigger,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
   CommandLabel,
   CommandSeparator,
+  CommandShortcut,
 }
 
 export type {

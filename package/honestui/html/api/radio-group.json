@@ -7,7 +7,8 @@
     { "name": "value", "type": "string", "description": "The value of the chosen radio. Leave it out to start with no choice." },
     { "name": "name", "type": "string", "description": "The name the choice submits under. It is passed to each radio." },
     { "name": "required", "type": "boolean", "default": false, "description": "A choice is needed to submit the form." },
-    { "name": "disabled", "type": "boolean", "default": false, "description": "Disables every radio." }
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Disables every radio." },
+    { "name": "data-orientation", "type": "\"vertical\" | \"horizontal\"", "default": "vertical", "description": "`horizontal` puts the options in a row." }
   ],
   "properties": [
     { "name": "value", "type": "string", "description": "The value of the chosen radio, or an empty string." }

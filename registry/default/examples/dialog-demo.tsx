@@ -60,12 +60,12 @@ export default function DialogDemo() {
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
             <Field name="name">
-              <FieldLabel>Name</FieldLabel>
-              <FieldControl defaultValue={profile.name} autoComplete="name" required />
+              <FieldLabel required>Name</FieldLabel>
+              <FieldControl key={profile.name} defaultValue={profile.name} autoComplete="name" required />
             </Field>
             <Field name="username">
-              <FieldLabel>Username</FieldLabel>
-              <FieldControl defaultValue={profile.username} autoComplete="username" required />
+              <FieldLabel required>Username</FieldLabel>
+              <FieldControl key={profile.username} defaultValue={profile.username} autoComplete="username" required />
             </Field>
           </DialogBody>
           <DialogFooter>

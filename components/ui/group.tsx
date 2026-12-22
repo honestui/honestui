@@ -8,13 +8,22 @@ import { Separator } from "@/components/ui/separator"
 function Group({
   className,
   children,
+  orientation = "horizontal",
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & {
+  /** Stack the items. Use a horizontal `GroupSeparator` between stacked items. */
+  orientation?: "horizontal" | "vertical"
+}) {
   return (
     <div
       data-slot="group"
+      data-orientation={orientation}
       className={cn(
-        "isolate inline-flex w-fit max-w-full items-stretch overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-field)] motion-safe:[transition:var(--hui-transition-interactive)] has-[[data-slot=input-control]]:not-focus-within:not-has-[input:is([data-invalid],[aria-invalid=true],[data-disabled],:read-only)]:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-[[data-slot=input-control]:focus-within]:border-[var(--hui-color-border-accent-emphasis)] has-[[data-slot=input-control]:focus-within]:shadow-[var(--hui-focus-ring-field)] *:pointer-coarse:after:min-w-auto",
+        "isolate inline-flex w-fit max-w-full items-stretch overflow-x-auto overflow-y-hidden [scrollbar-width:none] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-field)] motion-safe:[transition:var(--hui-transition-interactive)] has-[[data-slot=input-control]]:not-focus-within:not-has-[input:is([data-invalid],[aria-invalid=true],[data-disabled],:read-only)]:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-[[data-slot=input-control]:focus-within]:border-[var(--hui-color-border-accent-emphasis)] has-[[data-slot=input-control]:focus-within]:shadow-[var(--hui-focus-ring-field)]",
+        // An expanded touch target must not cover the adjacent action.
+        orientation === "vertical"
+          ? "flex-col *:pointer-coarse:after:min-h-auto [&>button:not([aria-label])]:w-auto [&>button:not([aria-label])]:justify-start"
+          : "*:pointer-coarse:after:min-w-auto",
         className
       )}
       role="group"
@@ -44,10 +53,18 @@ function GroupItem({
   })
 }
 
-function GroupSeparator({ className, ...props }: { className?: string }) {
+function GroupSeparator({
+  className,
+  orientation = "vertical",
+  ...props
+}: {
+  className?: string
+  /** The direction of the line. Use `horizontal` in a vertical group. */
+  orientation?: "horizontal" | "vertical"
+}) {
   return (
     <Separator
-      orientation="vertical"
+      orientation={orientation}
       className={cn(
         "relative z-20 self-stretch bg-[var(--hui-color-border-base-tertiary)] data-[orientation=vertical]:h-auto!",
         className

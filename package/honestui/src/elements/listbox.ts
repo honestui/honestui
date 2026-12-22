@@ -3,7 +3,10 @@ import { icon } from "./icons"
 import { HuiPopupElement } from "./popup"
 
 type Value = string | string[]
-const labelOf = (item: HTMLElement) => item.dataset.label ?? item.textContent?.trim() ?? ""
+// A text-based leading icon (for example an initial) is decorative. Use the
+// same label for filtering, keyboard typeahead and the selected value.
+const labelOf = (item: HTMLElement) =>
+  item.dataset.label ?? (item.querySelector(".hui-select-item-text") ?? item).textContent?.trim() ?? ""
 const valueOf = (item: HTMLElement) => item.dataset.value ?? labelOf(item)
 
 /** Shared listbox behavior for Select, Combobox, and Autocomplete. */
@@ -23,6 +26,8 @@ export abstract class HuiListbox extends HuiPopupElement {
   #nativeRequired = false
   #builtValue: HTMLElement | null = null
   #builtField: HTMLElement | null = null
+  #builtSearch: HTMLInputElement | null = null
+  #searchResize: ResizeObserver | undefined
   #placeholderOverride: { input: HTMLInputElement; original: string | null } | null = null
   #chipsKey = ""
   #chipsPlaceholder: string | null | undefined
@@ -36,7 +41,7 @@ export abstract class HuiListbox extends HuiPopupElement {
   #typeahead = createTypeahead(() => this.#visible, item => {
     if (this.open) this.#highlight(item)
     else this.#commit(item, false)
-  })
+  }, labelOf)
 
   get filter() { return this.#filterOption }
   set filter(value) {
@@ -78,16 +83,28 @@ export abstract class HuiListbox extends HuiPopupElement {
 
   get #readOnly() { return this.family === "select" && this.flag("readonly") }
 
-  get #autoHighlight() { return this.hasAttribute("auto-highlight") ? this.flag("auto-highlight") : this.editable }
+  get #autoHighlight() {
+    return this.hasAttribute("auto-highlight") ? this.flag("auto-highlight") : this.editable || !!this.#search
+  }
 
   get #items() { return this.findAll(this.partName("item")) }
   get #visible() { return this.#items.filter(item => !item.hidden && !isDisabled(item)) }
   get #input() { return this.find<HTMLInputElement>(this.partName("input")) }
   get #list() { return this.find(this.partName("list")) }
+  get #search() {
+    if (this.family !== "select") return null
+    // The published part is select-search. Keep accepting earlier hand-written markup.
+    return this.find<HTMLInputElement>("select-search") ?? this.find<HTMLInputElement>("select-search-input")
+  }
   get #controller() { return this.editable ? this.#input : this.trigger }
+  // A search input inside a picker is transient. The button owns the value,
+  // anchors the popup and receives focus again when it closes.
+  get #picker() {
+    return this.family === "combobox" && this.popup?.contains(this.#input) ? this.trigger : null
+  }
 
   protected get anchor() {
-    return this.find(this.partName("chips")) ?? this.find(this.partName("field")) ?? this.find(this.partName("control")) ?? this.#controller
+    return this.#picker ?? this.find(this.partName("chips")) ?? this.find(this.partName("field")) ?? this.find(this.partName("control")) ?? this.#controller
   }
 
   protected positionOptions() {
@@ -123,7 +140,7 @@ export abstract class HuiListbox extends HuiPopupElement {
         this.#report()
         this.#input?.focus()
       } else if (this.closestPart(event.target, this.partName("trigger"))) {
-        if (this.editable) this.#input?.focus()
+        if (this.editable && !this.#picker) this.#input?.focus()
         if (!this.open && !this.editable && event.detail === 0) this.#openingKey = "ArrowDown"
         this.request(!this.open, "trigger")
       } else if (event.target === this.#input && this.flag("open-on-input-click")) {
@@ -135,10 +152,10 @@ export abstract class HuiListbox extends HuiPopupElement {
       if (item && !isDisabled(item) && item !== this.#active) this.#highlight(item, false)
     })
     this.listen(this, "pointerdown", event => {
-      if (this.editable && this.closestPart(event.target, this.partName("item"))) event.preventDefault()
+      if (this.closestPart(event.target, this.partName("item")) && (this.editable || this.#search)) event.preventDefault()
     })
     this.listen(this, "input", event => {
-      if (event.target !== this.#input && !this.closestPart(event.target, this.partName("search-input"))) return
+      if (event.target !== this.#input && event.target !== this.#search) return
       const input = event.target as HTMLInputElement
       if (input === this.#input && this.family === "autocomplete") this.value = input.value
       this.#completion = ""
@@ -160,8 +177,9 @@ export abstract class HuiListbox extends HuiPopupElement {
     this.listen(this, "invalid", event => {
       if (event.target !== this.#native) return
       event.preventDefault()
-      this.#controller?.focus()
-      setAttr(this.#controller, "aria-invalid", "true")
+      const field = this.#picker ?? this.#controller
+      field?.focus()
+      setAttr(field, "aria-invalid", "true")
     }, { capture: true })
     this.listen(this.ownerDocument, "reset", event => {
       if (event.target !== this.#native?.form) return
@@ -173,6 +191,11 @@ export abstract class HuiListbox extends HuiPopupElement {
         this.requestSync()
       })
     })
+  }
+
+  protected teardown() {
+    this.#searchResize?.disconnect()
+    super.teardown()
   }
 
   #keydown(event: KeyboardEvent) {
@@ -202,6 +225,9 @@ export abstract class HuiListbox extends HuiPopupElement {
       } else if (this.#active && (event.key === "Enter" || (!input && event.key === " "))) {
         event.preventDefault()
         this.#commit(this.#active)
+      } else if (event.key === "Enter" && event.target === this.#search) {
+        // A query with no match is never a value or a form submission.
+        event.preventDefault()
       } else if (!input && this.#typeahead.handle(event, this.#active)) event.preventDefault()
     } else if (!input && this.#typeahead.handle(event, this.#items.find(item => this.#selected.includes(valueOf(item))) ?? null)) {
       event.preventDefault()
@@ -228,7 +254,9 @@ export abstract class HuiListbox extends HuiPopupElement {
     this.value = this.multiple ? values.includes(value) ? values.filter(entry => entry !== value) : [...values, value] : value
     this.#query = ""
     this.#completion = ""
-    if (this.#input) this.#input.value = this.multiple ? "" : labelOf(item)
+    if (this.#input) this.#input.value = this.multiple || this.#picker ? "" : labelOf(item)
+    const search = this.#search
+    if (search) search.value = ""
     this.#syncValue()
     this.#report()
     if (closing && !this.multiple && !this.inline) this.request(false, "select")
@@ -237,7 +265,7 @@ export abstract class HuiListbox extends HuiPopupElement {
   #highlight(item: HTMLElement | null, scroll = true) {
     this.#active = item
     for (const option of this.#items) setFlag(option, "data-highlighted", option === item)
-    const target = this.find<HTMLInputElement>(this.partName("search-input")) ?? this.#controller
+    const target = this.#search ?? this.#controller
     setAttr(target, "aria-activedescendant", item ? ensureId(item, this.partName("item")) : null)
     const input = this.#input
     if (this.#inlineCompletion && scroll && item && input) {
@@ -251,7 +279,11 @@ export abstract class HuiListbox extends HuiPopupElement {
     const query = this.#query.trim().toLocaleLowerCase()
     setFlag(this.popup, "data-filtered", Boolean(this.#query))
     const items = this.#items
-    const matches = items.filter(item => this.filter ? this.filter(this.#query, item) : labelOf(item).toLocaleLowerCase().includes(query))
+    const matches = items.filter(item => {
+      if (this.filter) return this.filter(this.#query, item)
+      return labelOf(item).toLocaleLowerCase().includes(query) ||
+        (this.family === "select" && valueOf(item).toLocaleLowerCase().includes(query))
+    })
     const limit = Number(this.getAttribute("limit") ?? Infinity)
     const visible = new Set(matches.slice(0, Number.isNaN(limit) ? Infinity : Math.max(0, limit)))
     for (const item of items) item.hidden = !visible.has(item)
@@ -368,12 +400,21 @@ export abstract class HuiListbox extends HuiPopupElement {
       } else if (this.#builtValue !== authoredValue) {
         this.#builtValue = null
       }
-      if (this.flag("autocomplete") && !this.find(this.partName("search-input"))) {
-        const search = createPart("input", this.partName("search-input"))
-        search.classList.add("hui-input")
-        search.type = "search"
-        search.setAttribute("aria-label", "Filter options")
+      if (this.flag("autocomplete") && !this.#search) {
+        const search = createPart("input", "select-search")
+        search.classList.add("hui-select-search-input")
+        search.size = 12
+        search.autocomplete = "off"
+        search.placeholder = "Search…"
+        this.#builtSearch = search
         popup.prepend(search)
+      } else if (!this.flag("autocomplete") && this.#builtSearch) {
+        if (this.#builtSearch === this.ownerDocument.activeElement) trigger.focus({ preventScroll: true })
+        this.#builtSearch.remove()
+        this.#builtSearch = null
+        this.#query = ""
+        setAttr(trigger, "aria-haspopup", null)
+        setAttr(popup, "role", null)
       }
     }
     if ((this.editable || this.flag("autocomplete")) && !this.find(this.partName("empty")) &&
@@ -464,6 +505,7 @@ export abstract class HuiListbox extends HuiPopupElement {
           const glyph = options[index]?.querySelector(".hui-select-item-icon")
           if (glyph) {
             const iconWrapper = createPart("span", "select-value-chip-icon")
+            iconWrapper.setAttribute("aria-hidden", "true")
             iconWrapper.append(...[...glyph.childNodes].map(node => node.cloneNode(true)))
             chip.append(iconWrapper)
           }
@@ -497,7 +539,7 @@ export abstract class HuiListbox extends HuiPopupElement {
     setFlag(display, "data-placeholder", !selected.length)
     this.#syncChips(selected, labels)
     if (this.#input && (this.#completion || !this.#query)) {
-      this.#input.value = this.#completion || (this.multiple ? "" : label)
+      this.#input.value = this.#completion || (this.multiple || this.#picker ? "" : label)
     }
     const clear = this.find<HTMLButtonElement>(this.partName("clear"))
     if (clear && this.family === "autocomplete") {
@@ -538,17 +580,22 @@ export abstract class HuiListbox extends HuiPopupElement {
     if (control.multiple) {
       for (const option of control.options) option.selected = values.includes(option.value)
     } else control.value = values[0] ?? ""
-    if (control.validity.valid && !this.#controller?.hasAttribute("data-invalid")) setAttr(this.#controller, "aria-invalid", null)
+    const field = this.#picker ?? this.#controller
+    if (control.validity.valid && !field?.hasAttribute("data-invalid")) setAttr(field, "aria-invalid", null)
   }
 
   protected sync() {
     const { list } = this.#makeStructure()
     this.#initialValue ??= this.getAttribute("value") ?? ""
     setFlag(this, "data-multiple", this.multiple)
+    if (this.family === "select") setFlag(this, "data-autocomplete", !!this.#search)
     setAttr(list, "role", "listbox")
     setAttr(list, "aria-multiselectable", this.multiple ? "true" : null)
     if (!this.inline) {
       for (const part of ["empty", "status"]) defaultAttr(this.find(this.partName(part)), "role", "status")
+    }
+    for (const separator of this.findAll(this.partName("separator"))) {
+      defaultAttr(separator, "aria-hidden", "true")
     }
     for (const group of this.findAll(this.partName("group"))) {
       setAttr(group, "role", "group")
@@ -570,9 +617,28 @@ export abstract class HuiListbox extends HuiPopupElement {
     if (!this.inline) super.syncTrigger(popup, open)
     const controller = this.#controller
     if (!controller) return
+    const picker = this.#picker
+    if (picker) {
+      setAttr(picker, "aria-haspopup", "dialog")
+      setAttr(popup, "role", "dialog")
+      if (picker instanceof HTMLButtonElement) picker.disabled = this.disabled
+    }
     setAttr(controller, "role", "combobox")
     setAttr(controller, "aria-expanded", String(open))
-    setAttr(controller, "aria-controls", ensureId(this.#list ?? popup, this.partName("list")))
+    const search = this.#search
+    const listId = ensureId(this.#list ?? popup, this.partName("list"))
+    setAttr(controller, "aria-controls", search ? ensureId(popup, this.partName(this.popupPart)) : listId)
+    if (search) {
+      setAttr(controller, "aria-haspopup", "dialog")
+      setAttr(popup, "role", "dialog")
+      defaultAttr(popup, "aria-label", this.getAttribute("aria-label") ?? "Choose an option")
+      setAttr(search, "role", "combobox")
+      setAttr(search, "aria-expanded", String(open))
+      setAttr(search, "aria-controls", listId)
+      setAttr(search, "aria-autocomplete", "list")
+      defaultAttr(search, "aria-label", "Filter options")
+      defaultAttr(this.#list, "aria-label", popup.getAttribute("aria-label") ?? "Options")
+    }
     setAttr(controller, "aria-readonly", this.#readOnly ? "true" : null)
     setFlag(controller, "data-readonly", this.#readOnly)
     setFlag(controller, "data-disabled", this.disabled)
@@ -619,14 +685,33 @@ export abstract class HuiListbox extends HuiPopupElement {
         (key === "ArrowUp" ? this.#visible.at(-1) : this.#visible[0])
       : null
     this.#highlight(active ?? null)
-    this.find<HTMLInputElement>(this.partName("search-input"))?.focus({ preventScroll: true })
+    const search = this.#picker ? this.#input : this.#search
+    search?.focus({ preventScroll: true })
+    // A virtual keyboard can shorten the visible list after the field gains
+    // focus. Move only the option list so the trigger stays put.
+    const list = this.#list
+    if (this.#search && list && typeof ResizeObserver === "function") {
+      this.#searchResize = new ResizeObserver(() => {
+        if (!this.#active || !list.clientHeight || list.scrollHeight <= list.clientHeight) return
+        const bounds = list.getBoundingClientRect()
+        const row = this.#active.getBoundingClientRect()
+        const padding = parseFloat(getComputedStyle(list).paddingTop)
+        if (row.top < bounds.top) list.scrollTop += row.top - bounds.top - padding
+        else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom + padding
+      })
+      this.#searchResize.observe(list)
+    }
   }
 
   protected closing(popup: HTMLElement) {
-    if (popup.contains(this.ownerDocument.activeElement)) this.#controller?.focus({ preventScroll: true })
+    this.#searchResize?.disconnect()
+    if (popup.contains(this.ownerDocument.activeElement)) {
+      const trigger = this.#picker ?? this.#controller
+      trigger?.focus({ preventScroll: true })
+    }
     this.#query = ""
     this.#completion = ""
-    const search = this.find<HTMLInputElement>(this.partName("search-input"))
+    const search = this.#search
     if (search) search.value = ""
     this.#highlight(null, false)
     this.#syncValue()

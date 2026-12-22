@@ -2,12 +2,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
+function Empty({
+  className,
+  size = "default",
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** `sm` fits a table, a popover, or a card. */
+  size?: "sm" | "default"
+}) {
   return (
     <div
       data-slot="empty"
+      data-size={size}
       className={cn(
-        "flex min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-[var(--hui-radius-4)] border-[0.5px] border-dashed border-[var(--hui-color-border-base-tertiary)] px-[clamp(1rem,6%,3rem)] py-[clamp(1.5rem,8%,3rem)] text-center text-balance",
+        "flex min-w-0 flex-1 flex-col items-center justify-center gap-5 rounded-[var(--hui-radius-4)] border-[0.5px] border-dashed border-[var(--hui-color-border-base-tertiary)] px-[clamp(1rem,6%,3rem)] py-[clamp(1.5rem,8%,3rem)] text-center text-balance",
+        size === "sm" &&
+          "gap-3 rounded-[var(--hui-radius-3)] px-4 py-5 [&_[data-slot=empty-media]]:mb-2.5 [&_[data-slot=empty-media][data-variant=icon]]:size-8 [&_[data-slot=empty-media][data-variant=icon]]:rounded-[var(--hui-radius-2)] [&_[data-slot=empty-media][data-variant=icon]_svg:not([class*='size-'])]:size-4 [&_[data-slot=empty-title]]:[font-size:var(--hui-font-size-control,13px)] [&_[data-slot=empty-title]]:[font-weight:var(--hui-font-weight-medium)] [&_[data-slot=empty-title]]:[line-height:var(--hui-line-height-regular)] [&_[data-slot=empty-title]]:[letter-spacing:var(--hui-letter-spacing-control)] [&_[data-slot=empty-description]]:[font-size:var(--hui-font-size-small)] [&_[data-slot=empty-description]]:[line-height:var(--hui-line-height-small)]",
         className
       )}
       {...props}
@@ -34,7 +44,7 @@ const emptyMediaVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        icon: "size-10 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] text-[var(--hui-color-foreground-base-primary)] [&_svg:not([class*='size-'])]:size-5",
+        icon: "size-10 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-neutral-primary)] text-[var(--hui-color-foreground-base-secondary)] inset-ring-1 inset-ring-[var(--hui-color-border-base-primary)] shadow-[var(--hui-shadow-feather)] forced-colors:outline [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

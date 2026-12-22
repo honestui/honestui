@@ -14,7 +14,7 @@ const variants = [
 
 export default function CardVariants() {
   return (
-    <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+    <div className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4">
       {variants.map(({ variant, use }) => (
         <Card key={variant} variant={variant}>
           <CardHeader>

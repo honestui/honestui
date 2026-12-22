@@ -15,7 +15,7 @@ export default function RadioGroupDelivery() {
       <RadioGroup
         name="delivery"
         defaultValue="express"
-        className="flex-row flex-wrap gap-x-6"
+        orientation="horizontal"
       >
         {options.map(({ value, label }) => (
           <Label key={value}>

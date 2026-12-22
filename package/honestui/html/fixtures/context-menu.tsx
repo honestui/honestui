@@ -2,12 +2,16 @@ import { Copy as CopyIcon } from "honestui/icons"
 
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuEmptyState,
   ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
+  ContextMenuShortcut,
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
@@ -67,6 +71,33 @@ export default fixture({
     </Root>
   ),
   groups: [
+    {
+      parts: {
+        "[data-slot=context-menu-checkbox-item] > span:first-child": "context-menu-item-indicator",
+        "[data-slot=context-menu-radio-item] > span:first-child": "context-menu-item-indicator",
+        "[data-slot=context-menu-checkbox-item] > span:first-child > span": "context-menu-item-check",
+        "[data-slot=context-menu-radio-item] > span:first-child > span": "context-menu-item-check",
+      },
+      render: () => (
+        <Root name="context-menu">
+          <ContextMenu open>
+            <ContextMenuTrigger>Right-click the canvas</ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem>
+                Zoom in
+                <ContextMenuShortcut>⌘+</ContextMenuShortcut>
+              </ContextMenuItem>
+              <ContextMenuCheckboxItem defaultChecked>Show grid</ContextMenuCheckboxItem>
+              <ContextMenuCheckboxItem>Show rulers</ContextMenuCheckboxItem>
+              <ContextMenuRadioGroup defaultValue="fit">
+                <ContextMenuRadioItem value="fit">Fit to screen</ContextMenuRadioItem>
+                <ContextMenuRadioItem value="full">Full size</ContextMenuRadioItem>
+              </ContextMenuRadioGroup>
+            </ContextMenuContent>
+          </ContextMenu>
+        </Root>
+      ),
+    },
     {
       parts,
       render: () => (

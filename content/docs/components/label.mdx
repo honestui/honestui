@@ -83,7 +83,7 @@ Place a small control inside its label. The text becomes part of the click targe
 
 ### Required, optional, and icons
 
-Mark the fields that differ from the rest, and use the same marker across the form. Set `required` on the control too, since the star is only visual.
+Mark the fields that differ from the rest, and use the same marker across the form. <ForReact>`required`</ForReact><ForHtml>`data-required`</ForHtml> adds a star. Set `required` on the control too, since the star is only visual.
 
 <ComponentPreview name="label-hints" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -113,7 +113,7 @@ A native `<label>` with the class `hui-label`. It lays out its text, icons, and 
 - Keep the label visible. A placeholder disappears when someone types.
 - Write what the control asks for in a few words, such as "Email" or "Company".
 - Voice control users say the label to reach the control, so keep it easy to say.
-- Mark decorative icons and the required star with `aria-hidden="true"`.
+- Mark decorative icons with `aria-hidden="true"`. The built-in star is already hidden from screen readers.
 - Do not put links or buttons inside a label. Clicking them competes with the control.
 
 ## Don't do this
@@ -204,9 +204,10 @@ A label can name only one control. Give each its own label, and name the group w
 
 ## API reference
 
-`Label` accepts all native label props and adds none of its own.
+`Label` accepts all native label props, plus `required`.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `htmlFor` | `string` | None | The `id` of the control it names. Leave it out when the control is inside the label. |
+| `required` | `boolean` | `false` | Adds a red star after the text. Only visual. |
 | `className` | `string` | None | Classes for the label. |

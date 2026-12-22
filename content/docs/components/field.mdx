@@ -104,6 +104,12 @@ The label and description work the same way around each control. A checkbox, swi
 
 <ComponentPreview name="field-controls" previewClassName="max-h-none" />
 
+### Beside the control
+
+<ForReact>`orientation="horizontal"`</ForReact><ForHtml>`data-orientation="horizontal"` on `hui-field`</ForHtml> puts the label and description on one side and the control on the other, as in a settings page. `responsive` does so only once the parent <ForReact>`FieldGroup`</ForReact><ForHtml>`hui-field-group`</ForHtml> is wide enough. Keep the label and description as direct children of the field.
+
+<ComponentPreview name="field-horizontal" />
+
 ### Select
 
 The label and description belong to the select, so it needs no `aria-label`.
@@ -222,7 +228,7 @@ You need to:
 
 - Give every field a <ForReact>`FieldLabel`</ForReact><ForHtml>`hui-field-label`</ForHtml>. A placeholder disappears as soon as someone types.
 - Write errors that say how to fix the problem.
-- Set `required` on the control as well as showing an asterisk.
+- Set `required` on the control as well as on the <ForReact>`FieldLabel`</ForReact><ForHtml>label with `data-required`</ForHtml>, which only adds an asterisk.
 
 ## Don't do this
 
@@ -290,6 +296,7 @@ Every part also accepts the props of the matching [Base UI Field](https://base-u
 | `validationMode` | `"onSubmit" \| "onBlur" \| "onChange"` | `"onSubmit"` | When to check the value. |
 | `validate` | `(value, formValues) => string \| string[] \| null \| Promise` | – | Your own rule. Return a message to fail. |
 | `validationDebounceTime` | `number` | `0` | Wait before checking in `onChange` mode, in milliseconds. |
+| `orientation` | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` | Label above the control, beside it, or beside it once there is room. |
 | `disabled` | `boolean` | `false` | Turn off the field. Overrides the control's `disabled`. |
 | `invalid` | `boolean` | – | Mark the field as failed from your own code. |
 | `dirty` | `boolean` | – | Whether the value changed, if you track it yourself. |
@@ -316,4 +323,4 @@ It also accepts native `input` props, such as `type`, `required`, and `readOnly`
 | --- | --- | --- | --- |
 | `children` | `(state) => ReactNode` | Required | Receives `value`, `validity`, `error`, `errors`, and `initialValue`. |
 
-`FieldLabel` and `FieldDescription` add no props of their own. `FieldHelperSlot`, `FieldGroup`, and `FieldSeparator` accept `div` props.
+`FieldLabel` adds `required`, which shows a red asterisk. `FieldDescription` adds no props of its own. `FieldHelperSlot`, `FieldGroup`, and `FieldSeparator` accept `div` props.

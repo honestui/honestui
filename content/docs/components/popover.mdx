@@ -42,6 +42,8 @@ npm install @base-ui/react
 
 <ComponentSource name="popover" title="components/ui/popover.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -258,6 +260,8 @@ Every part accepts its Base UI Popover props. `PopoverPopup` adds:
 | `side` | `"top" \| "right" \| "bottom" \| "left" \| "inline-start" \| "inline-end"` | `"bottom"` | Side of the trigger. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment along that side. |
 | `sideOffset` | number or function | `6` | Gap from the trigger, in px. |
+| `alignOffset` | number or function | `0` | Shift along the trigger's edge, in px. |
+| `anchor` | element, ref, or virtual element | the trigger | Positions the popup against something else, such as selected text. |
 
 Base UI props you are likely to need:
 
@@ -270,6 +274,6 @@ Base UI props you are likely to need:
 | `PopoverTrigger` | `delay`, `closeDelay` | `300`, `0` | Hover timing, in ms. |
 | `PopoverPopup` | `initialFocus`, `finalFocus` | automatic | Where focus goes on open and close. |
 
-`PopoverContent` is another name for `PopoverPopup`. `PopoverAnchor` is deprecated: it renders a plain `div` and does not move the popup.
+`PopoverContent` is another name for `PopoverPopup`. `PopoverAnchor` is deprecated: it renders a plain `div` and does not move the popup. Use `anchor` on `PopoverPopup`.
 
 See the [Base UI Popover API](https://base-ui.com/react/components/popover#api-reference) for the full list.

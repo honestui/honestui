@@ -32,8 +32,9 @@
     { "part": "menu-checkbox-item", "name": "data-checked", "type": "boolean", "description": "The setting is on. The element keeps it up to date." },
     { "part": "menu-radio-item", "name": "data-checked", "type": "boolean", "description": "This option is the chosen one in its `hui-menu-radio-group`." },
     { "part": "menu-checkbox-item", "name": "data-menu-check", "type": "boolean", "description": "On a `span` before the label: holds your check icon, which shows only while the item is on. Wrap the label in its own `span`. Works in radio items too." },
-    { "part": "menu-item", "name": "data-inset", "type": "boolean", "description": "Indents the text to line up with items that have a check or icon." }
+    { "part": "menu-item", "name": "data-inset", "type": "boolean", "description": "Indents the text to line up with items that have a check or icon." },
+    { "part": "menu-checkbox-item", "name": "data-variant", "type": "\"default\" | \"switch\"", "default": "default", "description": "`switch` shows the state as a switch. End the item with a `menu-switch` span that holds a `menu-switch-thumb` span." }
   ],
-  "parts": ["menu-trigger", "menu-positioner", "menu-popup", "menu-group", "menu-label", "menu-item", "menu-shortcut", "menu-checkbox-item", "menu-radio-group", "menu-radio-item", "menu-separator", "menu-sub-trigger", "menu-sub-content"],
+  "parts": ["menu-trigger", "menu-positioner", "menu-popup", "menu-group", "menu-label", "menu-item", "menu-shortcut", "menu-checkbox-item", "menu-radio-group", "menu-radio-item", "menu-separator", "menu-sub-trigger", "menu-sub-content", "menu-link-item", "menu-switch", "menu-switch-thumb"],
   "example": "<hui-menu class=\"hui-menu\" align=\"start\">\n  <button class=\"hui-button hui-menu-trigger\" type=\"button\" data-variant=\"secondary\">Project</button>\n  <div class=\"hui-menu-popup\">\n    <button class=\"hui-menu-item\" type=\"button\" data-value=\"rename\">Rename</button>\n    <button class=\"hui-menu-item\" type=\"button\" data-value=\"duplicate\">Duplicate</button>\n    <div class=\"hui-menu-separator\" role=\"separator\"></div>\n    <button class=\"hui-menu-item\" type=\"button\" data-value=\"delete\" data-variant=\"destructive\">Delete</button>\n  </div>\n</hui-menu>"
 }

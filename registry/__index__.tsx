@@ -516,6 +516,36 @@ import theme_type_scale from "./default/examples/theme-type-scale";
 import icon_usage from "./default/examples/icon-usage";
 import logo_usage from "./default/examples/logo-usage";
 import vector_usage from "./default/examples/vector-usage";
+import switch_sizes from "./default/examples/switch-sizes";
+import switch_icons from "./default/examples/switch-icons";
+import slider_marks from "./default/examples/slider-marks";
+import meter_segments from "./default/examples/meter-segments";
+import badge_colors from "./default/examples/badge-colors";
+import badge_removable from "./default/examples/badge-removable";
+import field_horizontal from "./default/examples/field-horizontal";
+import group_vertical from "./default/examples/group-vertical";
+import skeleton_animations from "./default/examples/skeleton-animations";
+import empty_compact from "./default/examples/empty-compact";
+import menu_account from "./default/examples/menu-account";
+import context_menu_view_options from "./default/examples/context-menu-view-options";
+import command_footer from "./default/examples/command-footer";
+import dialog_mobile_sheet from "./default/examples/dialog-mobile-sheet";
+import sheet_sizes from "./default/examples/sheet-sizes";
+import alert_dialog_media from "./default/examples/alert-dialog-media";
+import alert_dismissible from "./default/examples/alert-dismissible";
+import accordion_variants from "./default/examples/accordion-variants";
+import combobox_picker from "./default/examples/combobox-picker";
+import pagination_full from "./default/examples/pagination-full";
+import table_sortable from "./default/examples/table-sortable";
+import table_pinned_column from "./default/examples/table-pinned-column";
+import tabs_scrollable from "./default/examples/tabs-scrollable";
+import number_field_stacked from "./default/examples/number-field-stacked";
+import color_picker_swatches from "./default/examples/color-picker-swatches";
+import calendar_presets from "./default/examples/calendar-presets";
+import calendar_events from "./default/examples/calendar-events";
+import progress_statuses from "./default/examples/progress-statuses";
+import carousel_autoplay from "./default/examples/carousel-autoplay";
+import radio_group_sizes from "./default/examples/radio-group-sizes";
 
 export const Index: Record<string, { component: ComponentType }> = {
   ...AnimatedIndex,
@@ -675,6 +705,36 @@ export const Index: Record<string, { component: ComponentType }> = {
   "slider-with-number-field": { component: slider_with_number_field },
   "spinner-list": { component: spinner_list },
   "switch-settings-list": { component: switch_settings_list },
+  "radio-group-sizes": { component: radio_group_sizes },
+  "carousel-autoplay": { component: carousel_autoplay },
+  "progress-statuses": { component: progress_statuses },
+  "calendar-events": { component: calendar_events },
+  "calendar-presets": { component: calendar_presets },
+  "color-picker-swatches": { component: color_picker_swatches },
+  "number-field-stacked": { component: number_field_stacked },
+  "tabs-scrollable": { component: tabs_scrollable },
+  "table-pinned-column": { component: table_pinned_column },
+  "table-sortable": { component: table_sortable },
+  "pagination-full": { component: pagination_full },
+  "combobox-picker": { component: combobox_picker },
+  "accordion-variants": { component: accordion_variants },
+  "alert-dismissible": { component: alert_dismissible },
+  "alert-dialog-media": { component: alert_dialog_media },
+  "sheet-sizes": { component: sheet_sizes },
+  "dialog-mobile-sheet": { component: dialog_mobile_sheet },
+  "command-footer": { component: command_footer },
+  "context-menu-view-options": { component: context_menu_view_options },
+  "menu-account": { component: menu_account },
+  "empty-compact": { component: empty_compact },
+  "skeleton-animations": { component: skeleton_animations },
+  "group-vertical": { component: group_vertical },
+  "field-horizontal": { component: field_horizontal },
+  "badge-removable": { component: badge_removable },
+  "badge-colors": { component: badge_colors },
+  "meter-segments": { component: meter_segments },
+  "slider-marks": { component: slider_marks },
+  "switch-icons": { component: switch_icons },
+  "switch-sizes": { component: switch_sizes },
   "table-selection": { component: table_selection },
   "table-sticky-header": { component: table_sticky_header },
   "table-empty": { component: table_empty },

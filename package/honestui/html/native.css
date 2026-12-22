@@ -75,6 +75,17 @@ dialog.hui-layer > :is(.hui-dialog-backdrop, .hui-alert-dialog-backdrop, .hui-dr
   content: none;
 }
 
+/* A display: contents wrapper has no grid item of its own. Give the visible
+   checkbox or switch the field's column, row span and alignment. */
+:is(hui-field, .hui-field):has(> :is(hui-switch, hui-checkbox)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+:is(hui-field, .hui-field) > :is(hui-switch, hui-checkbox) > :is(.hui-switch, .hui-checkbox) {
+  grid-area: inherit;
+  align-self: inherit;
+}
+
 /* Keep the native input focusable while the adjacent Honest UI part draws it. */
 .hui-check-native {
   position: absolute;
@@ -228,7 +239,9 @@ hui-slider .hui-slider-thumb {
   translate: -50% -50%;
 }
 
-hui-slider:dir(rtl) .hui-slider-thumb {
+/* Older build targets approximate :dir() with the page language. Honor
+   explicit writing direction on the control or its container as well. */
+hui-slider:is(:dir(rtl), [dir="rtl"], [dir="rtl"] *):not([data-orientation="vertical"]) .hui-slider-thumb {
   translate: 50% -50%;
 }
 
@@ -242,13 +255,9 @@ hui-slider[data-orientation="vertical"] .hui-slider-indicator {
 
 hui-slider[data-orientation="vertical"] .hui-slider-thumb {
   inset: auto;
-  inset-inline-start: 50%;
+  left: 50%;
   bottom: var(--hui-slider-position);
   translate: -50% 50%;
-}
-
-hui-slider[data-orientation="vertical"]:dir(rtl) .hui-slider-thumb {
-  translate: 50% 50%;
 }
 
 hui-slider .hui-slider-thumb:focus-within .hui-slider-thumb-visual {
@@ -282,13 +291,15 @@ hui-toolbar > hui-menu { display: contents; }
 button:is(
   .hui-menu-item, .hui-menu-checkbox-item, .hui-menu-radio-item, .hui-menu-sub-trigger,
   .hui-dropdown-menu-item, .hui-dropdown-menu-checkbox-item, .hui-dropdown-menu-radio-item, .hui-dropdown-menu-sub-trigger,
-  .hui-context-menu-item, .hui-context-menu-subtrigger
+  .hui-context-menu-item, .hui-context-menu-checkbox-item, .hui-context-menu-radio-item, .hui-context-menu-subtrigger
 ) { width: 100%; text-align: start; }
 [data-menu-check] { grid-column-start: 1; }
 [data-menu-check] svg { color: var(--hui-color-foreground-base-primary); }
 [data-disabled] > [data-menu-check] svg { color: var(--hui-color-foreground-base-disabled, var(--hui-color-foreground-base-tertiary)); }
 [data-menu-check] + span { grid-column-start: 2; }
 :not([data-checked]) > [data-menu-check] { display: none; }
+/* These items keep the space for the check, so their labels line up. */
+:is(.hui-context-menu-checkbox-item, .hui-context-menu-radio-item):not([data-checked]) > [data-menu-check] { display: inline-flex; visibility: hidden; }
 
 .hui-command-content[data-filtered][data-empty] > .hui-command-empty:not([hidden]) { display: block; }
 .hui-command-content[data-filtered] {
@@ -298,7 +309,7 @@ button:is(
 .hui-command-content[data-filtered] > .hui-command-group:not([hidden]) { display: contents; }
 .hui-command-content[data-filtered] :is(.hui-command-label, .hui-command-separator) { display: none; }
 
-.hui-fieldset.hui-field { gap: var(--hui-space-2); }
+.hui-fieldset.hui-field { gap: var(--hui-field-gap, 6px); }
 :is(.hui-autocomplete-trigger:has(+ .hui-autocomplete-clear[hidden]), .hui-combobox-trigger:has(+ .hui-combobox-clear[hidden])):not([hidden]) { display: inline-flex; }
 .hui-button.hui-collapsible-trigger { border-radius: var(--hui-radius-1); }
 
@@ -329,6 +340,9 @@ input:is(.hui-checkbox,.hui-radio,.hui-switch) {
 :is(hui-progress, hui-meter) > [hidden] {
   display: none;
 }
+
+/* Search filters native options with hidden while leaving them in the list. */
+.hui-select-content[data-empty] > .hui-select-list { margin-block: 0; padding: 0; }
 
 hui-field .hui-field-error[hidden],
 :is(hui-combobox, hui-autocomplete, hui-select, hui-command) [role="status"][hidden] {

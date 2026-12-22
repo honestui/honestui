@@ -13,9 +13,10 @@ export default fixture({
   name: "empty",
   axes: {
     variant: { values: ["default", "icon"], on: "empty-media" },
+    size: { values: ["default", "sm"], on: "empty" },
   },
-  render: ({ variant }) => (
-    <Empty>
+  render: ({ variant, size }) => (
+    <Empty size={size as never}>
       <EmptyHeader>
         <EmptyMedia variant={variant as never}>
           <svg viewBox="0 0 24 24" aria-hidden="true">

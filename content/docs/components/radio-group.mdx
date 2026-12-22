@@ -96,7 +96,7 @@ Leave out `defaultValue` when the choice should be deliberate. To control it, pa
 
 ### In a row
 
-Options stack by default. <ForReact>Add `flex-row` to the group for short labels.</ForReact><ForHtml>Set `flex-direction: row` on the group for short labels. The example does this with a utility class.</ForHtml>
+Options stack by default. For short labels, set <ForReact>`orientation="horizontal"`</ForReact><ForHtml>`data-orientation="horizontal"`</ForHtml> on the group.
 
 <ComponentPreview name="radio-group-delivery" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -111,6 +111,12 @@ Explain each option below its label, linked with `aria-describedby`<ForHtml> on 
 Put each option in a bordered label, so the whole card can be clicked.
 
 <ComponentPreview name="radio-group-card" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
+
+### Sizes
+
+Use <ForReact>`size="small"`</ForReact><ForHtml>`data-size="small"` on `<span class="hui-radio">`</ForHtml> (14 px) in dense panels and tables, and the default 16 px elsewhere.
+
+<ComponentPreview name="radio-group-sizes" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Disabled
 
@@ -244,6 +250,7 @@ Screen readers hear the options without knowing what they answer.
 | `value` | any | none | Controlled choice. |
 | `defaultValue` | any | none | Starting choice. |
 | `onValueChange` | `(value, details) => void` | none | Runs when the choice changes. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Stacks the options, or puts them in a row. |
 | `name` | string | none | Form field name. |
 | `form` | string | none | Id of a form elsewhere on the page. |
 | `required`, `disabled`, `readOnly` | boolean | `false` | Form states for the group. |
@@ -253,6 +260,7 @@ Screen readers hear the options without knowing what they answer.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | any | required | The value this option stands for. |
+| `size` | `"large" \| "small"` | `"large"` | 16px or 14px. |
 | `required`, `disabled`, `readOnly` | boolean | none | Form states for one option. |
 | `aria-invalid` | boolean | none | Shows the error style. |
 

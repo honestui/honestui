@@ -1,5 +1,6 @@
 import { createElement, type ElementType, type ReactNode } from "react"
-import { define, setAttr } from "../elements/core"
+import { DirectionProvider } from "@base-ui/react/direction-provider"
+import { define, isRtl, setAttr } from "../elements/core"
 import { HuiReactEmbed, type EmbedOptions } from "./embed"
 import { ColorPicker, formatColor, type ModeType } from "../../registry/default/ui/color-picker"
 
@@ -10,6 +11,8 @@ const parts = {
   Alpha: ColorPicker.Alpha,
   Input: ColorPicker.Input,
   Mode: ColorPicker.Mode,
+  Swatches: ColorPicker.Swatches,
+  EyeDropper: ColorPicker.EyeDropper,
   group: "div",
 } satisfies Record<string, ElementType>
 
@@ -26,7 +29,7 @@ function renderParts(entries: unknown): ReactNode {
 }
 
 export class HuiColorPickerPanel extends HuiReactEmbed {
-  static observedAttributes = [...HuiReactEmbed.observedAttributes, "value"]
+  static observedAttributes = [...HuiReactEmbed.observedAttributes, "value", "dir"]
   protected readonly catalog = { picker: async () => ColorPicker }
   #announced = false
   #lastValue: string | null = null
@@ -51,7 +54,7 @@ export class HuiColorPickerPanel extends HuiReactEmbed {
       this.#lastValue = value
       this.emit("color-ready", detail(value ?? initial, mode))
     }
-    return createElement(component, {
+    const picker = createElement(component, {
       ...props,
       value: value ?? undefined,
       onValueChange: (color: string, format: ModeType) => {
@@ -66,6 +69,7 @@ export class HuiColorPickerPanel extends HuiReactEmbed {
       part: "group", className: "flex items-center gap-[var(--hui-space-3)]",
       parts: [{ part: "Input", copyable: true }, { part: "Mode" }],
     }]))
+    return createElement(DirectionProvider, { direction: isRtl(this) ? "rtl" : "ltr" }, picker)
   }
 }
 

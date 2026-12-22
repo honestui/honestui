@@ -106,7 +106,7 @@ A table that is too tall and too wide for its space gets both scrollbars.
 
 ### Fade at the edge
 
-A fade at the bottom shows that there is more to read. It disappears at the end of the content.
+<ForReact>`fade`</ForReact><ForHtml>`data-fade`</ForHtml> fades the content at any edge that hides more of it. The fade grows as people scroll and disappears at the end. It turns off during keyboard focus and in forced colors so text and focus outlines stay visible.
 
 <ComponentPreview name="scroll-area-fade" />
 
@@ -131,7 +131,7 @@ The element adds every part except your content, so you do not write the viewpor
 
 Reaching the end of the region does not start scrolling the page behind it.
 
-The <ForReact>viewport has</ForReact><ForHtml>element and its viewport have</ForHtml> data attributes for styling: `data-has-overflow-x`, `data-has-overflow-y`, `data-overflow-x-start`, `data-overflow-x-end`, `data-overflow-y-start`, and `data-overflow-y-end`. An edge attribute is present while there is hidden content on that side. The fade example uses `data-overflow-y-end`.
+The <ForReact>viewport has</ForReact><ForHtml>element and its viewport have</ForHtml> data attributes for styling: `data-has-overflow-x`, `data-has-overflow-y`, `data-overflow-x-start`, `data-overflow-x-end`, `data-overflow-y-start`, and `data-overflow-y-end`. An edge attribute is present while there is hidden content on that side.
 
 ## Accessibility
 
@@ -222,6 +222,7 @@ Accepts Base UI Scroll Area root props, plus:
 | --- | --- | --- | --- |
 | `orientation` | `"vertical"`, `"horizontal"`, `"both"` | `"vertical"` | Which scrollbars to show |
 | `className` | string | none | Classes for the viewport, including its height |
+| `fade` | boolean | `false` | Fades the content at an edge that hides more of it |
 | `overflowEdgeThreshold` | number or `{ xStart, xEnd, yStart, yEnd }` | `0` | Pixels of hidden content before an edge attribute is set |
 
 ### `ScrollBar`

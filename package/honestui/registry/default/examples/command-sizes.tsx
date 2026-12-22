@@ -28,7 +28,7 @@ export default function CommandSizes() {
             <CommandInput
               size={size}
               leadingIcon={<SearchIcon />}
-              placeholder="Open a document…"
+              placeholder="Search…"
               aria-label={`Search documents, ${label.toLowerCase()} input`}
               autoFocus={false}
             />

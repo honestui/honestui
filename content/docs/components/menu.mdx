@@ -58,6 +58,8 @@ npm install @base-ui/react
 
 <ComponentSource name="menu" title="components/ui/menu.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -122,7 +124,7 @@ The usual "more actions" button. It has no visible text, so it needs an `aria-la
 
 ### On and off settings
 
-<ForReact>`MenuCheckboxItem`</ForReact><ForHtml>`hui-menu-checkbox-item`</ForHtml> shows a check when a setting is on. The menu stays open so people can change several.
+<ForReact>`MenuCheckboxItem`</ForReact><ForHtml>`hui-menu-checkbox-item`</ForHtml> shows a check when a setting is on. The menu stays open so people can change several. <ForReact>Keep each setting in the parent component with `checked` and `onCheckedChange` to preserve it when the popup closes. `variant="switch"` shows a switch at the end of the row instead.</ForReact><ForHtml>With `data-variant="switch"` and a `hui-menu-switch` at the end of the item, the row shows a switch instead.</ForHtml>
 
 <ComponentPreview name="menu-checkbox" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -130,7 +132,7 @@ The usual "more actions" button. It has no visible text, so it needs an `aria-la
 
 <ForReact>
 
-`MenuRadioGroup` allows one choice at a time. Give each `MenuRadioItem` a `value`.
+`MenuRadioGroup` allows one choice at a time. Give each `MenuRadioItem` a `value`. Pass `value` and `onValueChange` to the group to keep the selection between visits.
 
 </ForReact>
 
@@ -150,7 +152,7 @@ Set <ForReact>`closeOnClick={false}`</ForReact><ForHtml>`close-on-click="false"`
 
 ### Links
 
-<ForReact>Render an item as a link</ForReact><ForHtml>Use a link as the item</ForHtml> so people can open it in a new tab or copy its address.
+<ForReact>Use `MenuLinkItem` with an `href`</ForReact><ForHtml>Put the `hui-menu-link-item` class on an `<a>`</ForHtml> so people can open the page in a new tab or copy its address.
 
 <ComponentPreview name="menu-link" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -172,11 +174,13 @@ The menu never grows past the screen and scrolls when it needs to. This one also
 
 <ComponentPreview name="menu-hover" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
-### Open a dialog
+### Account menu
 
-Choose an item to open a [Dialog](/docs/components/dialog). Keep the dialog outside the menu and <ForReact>control it with state</ForReact><ForHtml>open it when the menu fires `select`</ForHtml>.
+A trigger can hold more than a label. This one names the person and the workspace, and the menu opens above it with <ForReact>`side="top"`</ForReact><ForHtml>`side="top"` on `hui-menu`</ForHtml>.
 
-<ComponentPreview name="dialog-from-menu" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+<ComponentPreview name="menu-account" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+To open a [Dialog](/docs/components/dialog#open-from-a-menu) from a menu, keep the dialog outside the menu and <ForReact>control it with state</ForReact><ForHtml>open it when the menu fires `select`</ForHtml>.
 
 ## Anatomy
 
@@ -187,6 +191,7 @@ Choose an item to open a [Dialog](/docs/components/dialog). Keep the dialog outs
       <AnatomyItem name="MenuItem" description="One action">
         <AnatomyItem name="MenuShortcut" description="A printed keyboard hint" />
       </AnatomyItem>
+      <AnatomyItem name="MenuLinkItem" description="An item that opens a page" />
       <AnatomyItem name="MenuGroup" description="Related items under one label">
         <AnatomyItem name="MenuGroupLabel" description="The group's name" />
       </AnatomyItem>
@@ -219,6 +224,8 @@ While a menu is open, the page behind can still scroll. Clicking outside closes 
 
 ## Accessibility
 
+<ForReact>When copying the source manually, include the shared `popup-accessibility.tsx` file once. It keeps the keyboard controls for entering and leaving a submenu outside the parent menu’s list of commands. The CLI installs this dependency automatically.</ForReact>
+
 The trigger, popup, and items get their menu roles, and checked and expanded states are announced. <ForReact>Disabled items can still be reached with the arrow keys, so people can find out they exist.</ForReact><ForHtml>The arrow keys skip disabled items. Make one with `disabled` on a `button`, or `data-disabled` on anything else.</ForHtml> Submenu arrows and item spacing flip in right-to-left layouts.
 
 | Key | What it does |
@@ -244,7 +251,7 @@ Give icon-only triggers an `aria-label`. <ForReact>Pass `label` to an item</ForR
 
 ```tsx
 // Good
-<MenuItem render={<Link href="/docs" />}>Docs</MenuItem>
+<MenuLinkItem render={<Link href="/docs" />}>Docs</MenuLinkItem>
 ```
 
 ```html portable
@@ -254,7 +261,7 @@ Give icon-only triggers an `aria-label`. <ForReact>Pass `label` to an item</ForR
 
 ```html portable
 <!-- Good -->
-<a class="hui-menu-item" href="/docs">Docs</a>
+<a class="hui-menu-link-item" href="/docs">Docs</a>
 ```
 
 Without a real link, people cannot open the page in a new tab or see where it goes.
@@ -301,14 +308,17 @@ Every part accepts its Base UI Menu props. These are the props Honest UI adds:
 
 | Part | Prop | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `MenuPopup` | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment with the trigger. |
+| `MenuPopup` | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Side of the trigger. |
+| | `anchor` | element, ref, or virtual element | the trigger | Positions the menu against something else. |
+| | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment with the trigger. |
 | | `sideOffset` | number or function | `6` | Gap from the trigger, in px. |
 | | `alignOffset` | number or function | `0` | Shift along the trigger's edge, in px. |
 | `MenuSubPopup` | `align` | `"start" \| "center" \| "end"` | `"start"` | Alignment with the submenu trigger. |
 | | `sideOffset` | number or function | `0` | Gap from the parent menu, in px. |
 | | `alignOffset` | number or function | `-4` | Shift along the trigger's edge, in px. |
-| `MenuItem` | `variant` | `"default" \| "destructive"` | `"default"` | Danger color for actions that delete. |
-| `MenuItem`, `MenuSubTrigger`, `MenuGroupLabel` | `inset` | boolean | `false` | Indents the text to line up with checkbox and radio items. |
+| `MenuItem`, `MenuLinkItem` | `variant` | `"default" \| "destructive"` | `"default"` | Danger color for actions that delete. |
+| `MenuCheckboxItem` | `variant` | `"default" \| "switch"` | `"default"` | Shows a check, or a switch at the end of the row. |
+| `MenuItem`, `MenuLinkItem`, `MenuSubTrigger`, `MenuGroupLabel` | `inset` | boolean | `false` | Indents the text to line up with checkbox and radio items. |
 
 Base UI props you are likely to need:
 

@@ -16,14 +16,14 @@ import { Field, FieldControl, FieldLabel } from "@/registry/default/ui/field"
 import { Form } from "@/registry/default/ui/form"
 
 export default function AlertError() {
-  const [url, setUrl] = React.useState("example.com/webhook")
+  const [url, setUrl] = React.useState("example.com/hook")
   const [connected, setConnected] = React.useState(false)
 
   const isValid = url.startsWith("https://")
 
   return (
     <Form
-      className="grid w-full max-w-sm gap-4 rounded-sm border-[0.5px] bg-card p-5"
+      className="grid w-full max-w-sm gap-4 rounded-sm border-[0.5px] bg-card p-4 sm:p-5"
       onSubmit={(event) => {
         event.preventDefault()
         setConnected(isValid)

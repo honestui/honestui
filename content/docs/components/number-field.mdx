@@ -137,6 +137,12 @@ The buttons turn off at `min` and `max`. A typed number outside the limits moves
 
 <ComponentPreview name="number-field-with-formatted-value" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
+### Stacked buttons
+
+<ForReact>Use `NumberFieldSteppers` in place of the plus and minus buttons.</ForReact><ForHtml>Put an empty `hui-number-field-steppers` in the group in place of the plus and minus buttons, and the element fills it.</ForHtml> They take less width, which suits a settings panel. On touch screens each button gets half of a 48px tall field.
+
+<ComponentPreview name="number-field-stacked" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
 ### Drag the label
 
 <ForReact>`NumberFieldScrubArea`</ForReact><ForHtml>`hui-number-field-scrub-area` with a `hui-number-field-label` inside</ForHtml> replaces the label with one people can drag sideways. Typing and the buttons still work.
@@ -164,6 +170,7 @@ The form checks the value on submit and reports the result below the button.
       <AnatomyItem name="NumberFieldDecrement" description="The minus button" />
       <AnatomyItem name="NumberFieldInput" description="The text people edit" />
       <AnatomyItem name="NumberFieldIncrement" description="The plus button" />
+      <AnatomyItem name="NumberFieldSteppers" description="Stacked buttons, instead of plus and minus" />
     </AnatomyItem>
   </AnatomyItem>
 </Anatomy>
@@ -337,5 +344,7 @@ Each part accepts its Base UI props. On `NumberField`:
 | `direction` | `"horizontal" \| "vertical"` | `"horizontal"` | Drag direction. |
 | `pixelSensitivity` | number | `2` | Pixels to move before the value changes. |
 | `teleportDistance` | number | none | How far the cursor travels before it loops back. |
+
+`NumberFieldSteppers` accepts `div` props plus `incrementLabel` (`"Increase"`) and `decrementLabel` (`"Decrease"`), the names of its buttons.
 
 See the [Base UI Number Field API](https://base-ui.com/react/components/number-field#api-reference) for the full list.

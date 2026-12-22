@@ -11,7 +11,9 @@
     { "name": "format", "type": "string", "description": "How the value is written: `Intl.NumberFormat` options as JSON, such as `{\"style\":\"unit\",\"unit\":\"gigabyte\"}`. Without it, the value is a percentage of the range." },
     { "name": "locale", "type": "string", "description": "Language for the number. Without it, the element's `lang` attribute is used, then the browser's language." },
     { "name": "value-text", "type": "string", "description": "Text to show in `hui-progress-value` instead of the number." },
-    { "name": "value-label", "type": "string", "description": "What screen readers hear instead of the number, such as `8 of 10 seats`." }
+    { "name": "value-label", "type": "string", "description": "What screen readers hear instead of the number, such as `8 of 10 seats`." },
+    { "name": "data-size", "type": "\"sm\" | \"default\" | \"lg\"", "default": "default", "description": "Thickness of a bar." },
+    { "name": "data-tone", "type": "\"accent\" | \"neutral\" | \"success\" | \"warning\" | \"danger\"", "default": "accent", "description": "Color of the filled part. Say what it means in text as well." }
   ],
   "properties": [
     { "name": "value", "type": "number | null", "description": "Amount done. Set it to `null` while the amount is unknown." }

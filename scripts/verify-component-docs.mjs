@@ -105,6 +105,7 @@ const docAliases = new Map([
   ["alert-dialog", "alert"],
   ["checkbox-group", "checkbox"],
   ["dropdown-menu", "menu"],
+  ["popup-accessibility", "menu"],
   ["toggle-group", "toggle"],
   ["toast-gooey", "toast"],
   ["toast-gooey-icons", "toast"],

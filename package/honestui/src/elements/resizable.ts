@@ -19,6 +19,12 @@ function constrain(size: number, { min, max, collapsed, collapsible }: ReturnTyp
   return Math.min(max, Math.max(min, size))
 }
 
+function minimumInPair(panel: ReturnType<typeof constraints>, neighbor: ReturnType<typeof constraints>, total: number) {
+  const remaining = total - neighbor.max
+  if (panel.collapsible && remaining <= panel.collapsed) return panel.collapsed
+  return Math.max(panel.min, remaining)
+}
+
 /** Resizes adjacent panels by pointer or keyboard. Panel sizes are percentages. */
 export class HuiResizablePanelGroup extends HuiElement {
   static observedAttributes = ["orientation", "auto-save-id"]
@@ -35,10 +41,16 @@ export class HuiResizablePanelGroup extends HuiElement {
 
   /** Collapse a panel, or restore its last expanded size. */
   togglePanel(panel: HTMLElement) {
-    const { min, collapsed, collapsible } = constraints(panel)
+    const { collapsible } = constraints(panel)
     if (!collapsible || !this.#sizes.has(panel)) return
-    const target = panel.hasAttribute("data-collapsed") ? (this.#expanded.get(panel) ?? min) : collapsed
-    this.#resizePanel(panel, target)
+    this.resizePanel(panel, this.#toggleSize(panel))
+  }
+
+  #toggleSize(panel: HTMLElement) {
+    const { min, collapsed } = constraints(panel)
+    if (!panel.hasAttribute("data-collapsed")) return collapsed
+    const size = this.#expanded.get(panel) ?? number(panel.getAttribute("default-size"), min)
+    return Math.max(min, size > collapsed ? size : 100 / this.#sizes.size)
   }
 
   protected setup() {
@@ -60,24 +72,27 @@ export class HuiResizablePanelGroup extends HuiElement {
       const direction = this.#vertical ? 1 : isRtl(this) ? -1 : 1
       const [decrease, increase] = this.#vertical ? ["ArrowUp", "ArrowDown"]
         : direction < 0 ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"]
-      const current = this.#sizes.get(pair.before) ?? 0
+      const { first: current, min, max, total } = this.#limits(pair.before, pair.after)
       const limits = constraints(pair.before)
+      const neighbor = constraints(pair.after)
+      const adjacent = total - current
       const step = number(handle.getAttribute("keyboard-step"), 1) * (event.shiftKey ? (handle.hasAttribute("keyboard-step") ? 2 : 10) : 1)
       let size: number
-      if (event.key === decrease) size = limits.collapsible && current <= limits.min + 0.01 ? limits.collapsed : current - step
-      else if (event.key === increase) size = limits.collapsible && current < limits.min ? limits.min : current + step
-      else if (event.key === "Home") size = limits.collapsible ? limits.collapsed : limits.min
-      else if (event.key === "End") size = limits.max
+      if (event.key === decrease) {
+        if (limits.collapsible && current <= limits.min + 0.01) size = limits.collapsed
+        else if (neighbor.collapsible && adjacent < neighbor.min) size = total - neighbor.min
+        else size = current - step
+      } else if (event.key === increase) {
+        if (limits.collapsible && current < limits.min) size = limits.min
+        else if (neighbor.collapsible && adjacent <= neighbor.min + 0.01) size = total - neighbor.collapsed
+        else size = current + step
+      } else if (event.key === "Home") size = min
+      else if (event.key === "End") size = max
       else if (event.key === "Enter") {
-        const panel = limits.collapsible ? pair.before : pair.after
-        const { min, collapsed, collapsible } = constraints(panel)
-        if (!collapsible) return
-        this.#resizePanel(panel, panel.hasAttribute("data-collapsed")
-          ? Math.max(min, number(panel.getAttribute("default-size"), min)) : collapsed)
-        event.preventDefault()
-        return
-      }
-      else return
+        if (limits.collapsible) size = this.#toggleSize(pair.before)
+        else if (neighbor.collapsible) size = total - this.#toggleSize(pair.after)
+        else return
+      } else return
       event.preventDefault()
       if (this.#resize(handle, size)) this.#commit()
     })
@@ -107,6 +122,18 @@ export class HuiResizablePanelGroup extends HuiElement {
       const direction = this.#vertical ? 1 : isRtl(this) ? -1 : 1
       const next = this.#vertical ? event.clientY : event.clientX
       if (this.#resize(drag.handle, drag.size + direction * (next - drag.start) * 100 / drag.total)) this.emit("input", { sizes: this.sizes })
+    })
+    // A double click puts the two panels back in their starting proportion.
+    this.listen(this, "dblclick", event => {
+      const handle = this.closestPart(event.target, "resizable-handle")
+      const pair = handle && !isDisabled(handle) ? this.#pair(handle) : null
+      if (!handle || !pair) return
+      const total = (this.#sizes.get(pair.before) ?? 0) + (this.#sizes.get(pair.after) ?? 0)
+      const before = number(pair.before.getAttribute("default-size"), NaN)
+      const after = number(pair.after.getAttribute("default-size"), NaN)
+      const start = before + after > 0 ? total * before / (before + after)
+        : Number.isFinite(before) ? before : total - (Number.isFinite(after) ? after : total / 2)
+      if (this.#resize(handle, start)) this.#commit()
     })
     const finish = (id: number) => {
       if (this.#drag?.id !== id) return
@@ -143,7 +170,9 @@ export class HuiResizablePanelGroup extends HuiElement {
     this.emit("change", { sizes: this.sizes })
   }
 
-  #resizePanel(panel: HTMLElement, size: number) {
+  /** Set a panel's share of the group, respecting both neighbors' limits. */
+  resizePanel(panel: HTMLElement, size: number) {
+    if (!this.#sizes.has(panel) || !Number.isFinite(size)) return
     const next = panel.nextElementSibling
     const previous = panel.previousElementSibling
     if (next instanceof HTMLElement && this.#pair(next)?.before === panel) {
@@ -165,8 +194,10 @@ export class HuiResizablePanelGroup extends HuiElement {
   #limits(before: HTMLElement, after: HTMLElement) {
     const first = this.#sizes.get(before) ?? 0
     const total = first + (this.#sizes.get(after) ?? 0)
-    const min = Math.max(0, number(before.getAttribute("min-size"), 0), total - number(after.getAttribute("max-size"), 100))
-    const max = Math.min(total, number(before.getAttribute("max-size"), 100), total - number(after.getAttribute("min-size"), 0))
+    const previous = constraints(before)
+    const next = constraints(after)
+    const min = minimumInPair(previous, next, total)
+    const max = total - minimumInPair(next, previous, total)
     return { first, total, min: Math.min(first, min), max: Math.max(first, max) }
   }
 
@@ -195,13 +226,21 @@ export class HuiResizablePanelGroup extends HuiElement {
     const savedId = this.getAttribute("auto-save-id")
     if (savedId !== this.#savedId || panels.length !== this.#sizes.size || panels.some(panel => !this.#sizes.has(panel))) {
       this.#savedId = savedId
-      const defaults = panels.map(panel => Math.max(0, number(panel.getAttribute("default-size"), 100 / panels.length)))
-      let layout = defaults
+      const assigned = panels.reduce((sum, panel) => sum + Math.max(0, number(panel.getAttribute("default-size"), 0)), 0)
+      const remaining = panels.filter(panel => !panel.hasAttribute("default-size")).length
+      const share = remaining ? Math.max(0, 100 - assigned) / remaining : 0
+      let layout = panels.map(panel => Math.max(0, number(panel.getAttribute("default-size"), share)))
       if (savedId) {
         try {
           const stored: unknown = JSON.parse(this.ownerDocument.defaultView?.localStorage.getItem("hui-resizable:" + savedId) ?? "null")
           if (Array.isArray(stored) && stored.length === panels.length &&
-            stored.every(size => typeof size === "number" && Number.isFinite(size) && size >= 0) && stored.some(size => size > 0)) layout = stored
+            stored.every(size => typeof size === "number" && Number.isFinite(size) && size >= 0)) {
+            const sum = stored.reduce((a, b) => a + b, 0)
+            if (sum > 0 && stored.every((value, index) => {
+              const size = value / sum * 100
+              return Math.abs(constrain(size, constraints(panels[index])) - size) < 0.01
+            })) layout = stored
+          }
         } catch {
           // Invalid or unavailable storage falls back to the authored layout.
         }
@@ -233,9 +272,8 @@ export class HuiResizablePanelGroup extends HuiElement {
       if (!pair) continue
       const { first, min, max } = this.#limits(pair.before, pair.after)
       setAttr(handle, "aria-controls", ensureId(pair.before, "resizable-panel"))
-      const limits = constraints(pair.before)
-      setAttr(handle, "aria-valuemin", Math.round(limits.collapsible ? limits.collapsed : min))
-      setAttr(handle, "aria-valuemax", Math.round(limits.collapsible ? limits.max : max))
+      setAttr(handle, "aria-valuemin", Math.round(min))
+      setAttr(handle, "aria-valuemax", Math.round(max))
       setAttr(handle, "aria-valuenow", Math.round(first))
     }
   }

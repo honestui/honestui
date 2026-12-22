@@ -4,6 +4,8 @@ import { useRender } from "@base-ui/react/use-render"
 import {
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
+  ChevronsLeft as ChevronsLeftIcon,
+  ChevronsRight as ChevronsRightIcon,
   Ellipsis as MoreHorizontalIcon,
 } from "honestui/icons"
 
@@ -16,7 +18,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
       role="navigation"
       aria-label="Pagination"
       data-slot="pagination"
-      className={cn("mx-auto flex w-full min-w-0 justify-center", className)}
+      className={cn("@container mx-auto flex w-full min-w-0 justify-center", className)}
       {...props}
     />
   )
@@ -99,11 +101,11 @@ function PaginationPrevious({
     <PaginationLink
       aria-label="Go to previous page"
       size="default"
-      className={cn("max-sm:size-[var(--hui-density-control-height,36px)] max-sm:p-0", className)}
+      className={cn("@max-lg:size-[var(--hui-density-control-height,36px)] @max-lg:p-0", className)}
       {...props}
     >
-      <ChevronLeftIcon className="sm:-ms-1 rtl:rotate-180" />
-      <span className="max-sm:hidden">Previous</span>
+      <ChevronLeftIcon aria-hidden="true" className="@lg:-ms-1 rtl:rotate-180" />
+      <span className="@max-lg:hidden">Previous</span>
     </PaginationLink>
   )
 }
@@ -116,11 +118,27 @@ function PaginationNext({
     <PaginationLink
       aria-label="Go to next page"
       size="default"
-      className={cn("max-sm:size-[var(--hui-density-control-height,36px)] max-sm:p-0", className)}
+      className={cn("@max-lg:size-[var(--hui-density-control-height,36px)] @max-lg:p-0", className)}
       {...props}
     >
-      <span className="max-sm:hidden">Next</span>
-      <ChevronRightIcon className="sm:-me-1 rtl:rotate-180" />
+      <span className="@max-lg:hidden">Next</span>
+      <ChevronRightIcon aria-hidden="true" className="@lg:-me-1 rtl:rotate-180" />
+    </PaginationLink>
+  )
+}
+
+function PaginationFirst(props: React.ComponentProps<typeof PaginationLink>) {
+  return (
+    <PaginationLink aria-label="Go to first page" {...props}>
+      <ChevronsLeftIcon aria-hidden="true" className="rtl:rotate-180" />
+    </PaginationLink>
+  )
+}
+
+function PaginationLast(props: React.ComponentProps<typeof PaginationLink>) {
+  return (
+    <PaginationLink aria-label="Go to last page" {...props}>
+      <ChevronsRightIcon aria-hidden="true" className="rtl:rotate-180" />
     </PaginationLink>
   )
 }
@@ -148,5 +166,7 @@ export {
   PaginationItem,
   PaginationPrevious,
   PaginationNext,
+  PaginationFirst,
+  PaginationLast,
   PaginationEllipsis,
 }

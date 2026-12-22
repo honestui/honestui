@@ -159,3 +159,38 @@ test("a radio group reports one change and enables only what it disabled", async
   assert.deepEqual(errors, [])
   await page.close()
 })
+
+test("a rotating carousel stops for keyboard focus, resumes on request and stops at the end", async () => {
+  const { page, errors } = await open("components.html", { reducedMotion: "no-preference" })
+  await page.evaluate(() => {
+    document.body.innerHTML = `
+      <hui-carousel class="hui-carousel" aria-label="Projects" autoplay="60000" style="display:block;width:280px">
+        <button class="hui-carousel-play-pause"></button>
+        <div class="hui-carousel-content">
+          <div class="hui-carousel-item">First</div>
+          <div class="hui-carousel-item">Second</div>
+        </div>
+        <div class="hui-carousel-dots"></div>
+      </hui-carousel>
+      <button>Outside</button>`
+  })
+  await page.mouse.move(600, 300)
+  const control = page.locator(".hui-carousel-play-pause")
+  const status = page.locator(".hui-carousel-status")
+  await page.locator('.hui-carousel-status[aria-live="off"]').waitFor({ state: "attached" })
+  assert.equal(await control.getAttribute("aria-label"), "Pause slideshow")
+  await page.keyboard.press("Tab")
+  assert.equal(await control.evaluate(node => node === document.activeElement), true)
+  assert.equal(await control.getAttribute("aria-label"), "Play slideshow")
+  await page.getByText("Outside").focus()
+  assert.equal(await status.getAttribute("aria-live"), "polite")
+  await page.locator("hui-carousel").evaluate(node => node.setAttribute("autoplay", "100"))
+  await control.press("Space")
+  await page.waitForFunction(() => document.querySelector("hui-carousel").index === 1)
+  await page.getByRole("button", { name: "Play slideshow" }).waitFor()
+  assert.equal(await status.textContent(), "Slide 2 of 2")
+  await page.locator("hui-carousel").evaluate(node => node.removeAttribute("autoplay"))
+  assert.equal(await control.isDisabled(), true)
+  assert.deepEqual(errors, [])
+  await page.close()
+})

@@ -48,16 +48,24 @@ export function DurationRace({ tokens }: { tokens: TokenDefinition[] }) {
 
 /** A control showing one focus or pressed token. */
 export function FeedbackDemo({ name }: { name: string }) {
-  const [pressed, setPressed] = useState(false);
+  // Some browsers don't apply :active while a key is held on a button.
+  const [heldKey, setHeldKey] = useState<string>();
+  const keyboardFeedback = {
+    "data-key-pressed": heldKey ? "" : undefined,
+    onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+      if (event.key === " " || event.key === "Enter") setHeldKey(event.key);
+    },
+    onKeyUp(event: React.KeyboardEvent<HTMLButtonElement>) {
+      if (event.key === heldKey) setHeldKey(undefined);
+    },
+    onBlur: () => setHeldKey(undefined),
+  };
   if (name.includes("scale")) {
     return (
       <button
+        {...keyboardFeedback}
         className={styles.pressMe}
-        onBlur={() => setPressed(false)}
-        onPointerDown={() => setPressed(true)}
-        onPointerLeave={() => setPressed(false)}
-        onPointerUp={() => setPressed(false)}
-        style={{ scale: pressed ? `var(${name})` : undefined }}
+        style={{ "--press-scale": `var(${name})` } as React.CSSProperties}
         type="button"
       >
         Press me
@@ -66,7 +74,12 @@ export function FeedbackDemo({ name }: { name: string }) {
   }
   if (name.includes("transition")) {
     return (
-      <button className={styles.hoverMe} style={{ transition: `var(${name})` }} type="button">
+      <button
+        {...keyboardFeedback}
+        className={styles.hoverMe}
+        style={{ transition: `var(${name})` }}
+        type="button"
+      >
         Point here
       </button>
     );

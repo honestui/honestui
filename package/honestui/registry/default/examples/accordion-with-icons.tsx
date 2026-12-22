@@ -4,13 +4,13 @@ import {
   Lock as LockIcon,
 } from "honestui/icons"
 
-import { Badge } from "@/registry/default/ui/badge"
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/registry/default/ui/accordion"
+import { Badge } from "@/registry/default/ui/badge"
 
 const items = [
   {
@@ -38,35 +38,25 @@ const items = [
 
 export default function AccordionWithIcons() {
   return (
-    <div className="w-full max-w-lg">
-      <Accordion
-        defaultValue={["billing"]}
-        className="space-y-3 border-0"
-      >
-        {items.map((item) => (
-          <AccordionItem
-            key={item.value}
-            value={item.value}
-            className="rounded-sm border-[0.5px] border-border bg-card px-2 last:border-b-[0.5px]"
-          >
-            <AccordionTrigger className="items-center px-1 py-3">
-              <div className="flex items-center gap-3">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-muted">
-                  <item.icon
-                    aria-hidden="true"
-                    className="size-4 text-muted-foreground"
-                  />
-                </div>
-                <span>{item.trigger}</span>
-                {item.badge && <Badge variant="secondary">{item.badge}</Badge>}
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="px-1 pt-0 pb-4 leading-relaxed text-muted-foreground">
-              <div className="ps-11">{item.content}</div>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    </div>
+    <Accordion
+      variant="separated"
+      defaultValue={["billing"]}
+      className="w-full max-w-lg"
+    >
+      {items.map((item) => (
+        <AccordionItem key={item.value} value={item.value}>
+          <AccordionTrigger>
+            <item.icon aria-hidden="true" />
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+              {item.trigger}
+              {item.badge && <Badge variant="secondary">{item.badge}</Badge>}
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="ps-[calc(var(--accordion-inset)+1.75rem)]">
+            {item.content}
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
   )
 }

@@ -42,6 +42,8 @@ npm install @base-ui/react honestui
 
 <ComponentSource name="sheet" title="components/ui/sheet.tsx" />
 
+<ComponentSource name="popup-accessibility.tsx" title="components/ui/popup-accessibility.tsx" />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -105,7 +107,7 @@ import {
 
 ### Long content
 
-The header and footer stay in place while the body scrolls, so the actions are always reachable.
+The header and footer stay in place while the body scrolls. On short screens the footer scrolls with the content to keep the focused field visible.
 
 <ComponentPreview name="sheet-profile-editor" previewClassName="min-h-48 sm:min-h-48" />
 
@@ -123,9 +125,15 @@ A short summary with one full-width action.
 
 ### Sides
 
-Open from any edge with `side`. Left and right sheets are at most 384 px wide. Top and bottom sheets are as wide as the screen and as tall as their content.
+Open from any edge with `side`. Left and right sheets are 416 px wide unless you set a size. Top and bottom sheets are as wide as the screen and as tall as their content.
 
 <ComponentPreview name="sheet-position" previewClassName="min-h-48 sm:min-h-48" />
+
+### Sizes
+
+<ForReact>`size`</ForReact><ForHtml>`data-size` on `hui-sheet-popup`</ForHtml> sets the width of a left or right sheet: 320, 416, 576, or 832 px, or the full window. A sheet always leaves a strip of the page visible.
+
+<ComponentPreview name="sheet-sizes" previewClassName="min-h-48 sm:min-h-48" />
 
 ## Anatomy
 
@@ -277,6 +285,7 @@ Accepts Base UI Dialog popup props, plus:
 | Prop | Values | Default | Description |
 | --- | --- | --- | --- |
 | `side` | `"top"`, `"right"`, `"bottom"`, `"left"` | `"right"` | Edge the panel slides in from |
+| `size` | `"sm"`, `"default"`, `"lg"`, `"xl"`, `"full"` | `"default"` | Width of a left or right sheet |
 | `showBackdrop` | boolean | `true` | Shows the dimmed layer. Does not change `modal` |
 | `showCloseButton` | boolean | `true` | Shows the close button in the corner |
 | `initialFocus` | ref, boolean, or function | first control | What receives focus on open |

@@ -31,9 +31,9 @@ export default function EmptyInviteTeam() {
           Invite a teammate to share projects and leave comments.
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
+      <EmptyContent className="@container/invite">
         <Form
-          className="flex w-full gap-2"
+          className="flex w-full flex-col gap-2 @[17rem]/invite:flex-row"
           onSubmit={(event) => {
             event.preventDefault()
             const email = new FormData(event.currentTarget).get("email")
@@ -45,9 +45,10 @@ export default function EmptyInviteTeam() {
             type="email"
             required
             aria-label="Teammate's email"
-            placeholder="teammate@example.com"
+            placeholder="you@example.com"
+            autoComplete="email"
           />
-          <Button type="submit">Invite</Button>
+          <Button type="submit" className="@max-[17rem]/invite:w-full">Invite</Button>
         </Form>
         <p className="min-h-5 text-muted-foreground" role="status">
           {status}

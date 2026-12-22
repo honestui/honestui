@@ -11,7 +11,7 @@ import {
   type ResizablePanelHandle,
 } from "@/registry/default/ui/resizable"
 
-const channels = ["general", "design-review", "releases", "support"]
+const channels = ["general", "design", "releases", "support"]
 
 export default function ResizableCollapsible() {
   const sidebar = React.useRef<ResizablePanelHandle>(null)
@@ -34,23 +34,26 @@ export default function ResizableCollapsible() {
         onCollapse={() => setCollapsed(true)}
         onExpand={() => setCollapsed(false)}
       >
-        <nav aria-label="Channels" className="flex h-full flex-col overflow-auto gap-[var(--hui-space-1)] p-[var(--hui-space-3)]">
+        <nav aria-label="Channels" className="@container flex h-full flex-col gap-0.5 overflow-auto bg-[var(--hui-color-background-base-secondary)] p-1.5">
           {channels.map((channel) => (
             <span
               key={channel}
-              className="wrap-anywhere text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)]"
+              aria-current={channel === "general" ? "true" : undefined}
+              className="flex min-h-8 items-center gap-1.5 rounded-[var(--hui-radius-1)] px-1 text-xs wrap-anywhere text-muted-foreground aria-current:bg-[var(--hui-color-background-neutral-secondary)] aria-current:font-medium aria-current:text-foreground @min-[7rem]:px-2"
             >
-              # {channel}
+              <span aria-hidden="true" className="hidden text-muted-foreground @min-[6rem]:inline">#</span>
+              {channel}
             </span>
           ))}
         </nav>
       </ResizablePanel>
       <ResizableHandle withHandle aria-label="Resize channel list" />
       <ResizablePanel defaultSize={72} minSize={40}>
-        <div className="flex h-full flex-col overflow-auto gap-[var(--hui-space-3)] p-[var(--hui-space-3)]">
+        <div className="flex h-full flex-col items-start gap-3 overflow-auto p-3">
           <Button
             variant="ghost"
             size="sm"
+            className="max-w-full whitespace-normal"
             aria-controls="channels-sidebar"
             aria-expanded={!collapsed}
             onClick={() => (collapsed ? sidebar.current?.expand() : sidebar.current?.collapse())}
@@ -58,9 +61,13 @@ export default function ResizableCollapsible() {
             <PanelLeftIcon aria-hidden="true" />
             {collapsed ? "Show channels" : "Hide channels"}
           </Button>
-          <p className="m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)]">
-            Drag the divider past the minimum width, press Enter on it, or use the button to collapse the channel list.
-          </p>
+          <div className="grid gap-1 px-1">
+            <p className="m-0 text-sm font-semibold">General</p>
+            <p className="m-0 text-pretty text-[13px] leading-5 text-muted-foreground">
+              Drag the divider or press Enter on it to toggle the channel list.
+              Your layout is saved on this device.
+            </p>
+          </div>
         </div>
       </ResizablePanel>
     </ResizablePanelGroup>
