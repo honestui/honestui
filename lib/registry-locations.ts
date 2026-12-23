@@ -15,6 +15,7 @@ export function getRegistryLocations() {
     },
     {
       path: path.join(process.cwd(), "registry/default/ui/charts"),
+      chartHelpers: true,
       type: "registry:ui" as const,
       includeInCatalog: true,
     },
@@ -151,7 +152,9 @@ async function collectRegistryItems(
         continue;
       }
 
-      addItem(entry.name.replace(/\.(?:css|ts|tsx)$/, ""), location.type);
+      // The chart formatter and the regular Tooltip are different modules.
+      const name = entry.name.replace(/\.(?:css|ts|tsx)$/, "");
+      addItem(location.chartHelpers && name === "tooltip" ? "chart-tooltip" : name, location.type);
     }
   }
 

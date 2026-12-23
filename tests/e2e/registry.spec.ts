@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { getRegistryCatalog, getRegistryIndex } from "../../lib/registry-locations";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
 
 async function validateCatalogItems(
@@ -72,6 +73,12 @@ test("publishes a curated shadcn registry catalog", async ({ request }) => {
     name: "honestui",
     homepage: "https://www.honestui.com",
   });
+  // A truncated deployment can still serve a valid, internally consistent catalog.
+  const expected = await getRegistryCatalog();
+  expect(names.sort()).toEqual(expected.items.map((item) => item.name).sort());
+  const index = await request.get("/r/index.json");
+  expect(index.ok()).toBe(true);
+  expect(await index.json()).toEqual(await getRegistryIndex());
   expect(names).toContain("button");
   expect(names).toContain("light-rays");
   expect(names).not.toContain("use-prefers-reduced-motion");
@@ -118,4 +125,15 @@ test("publishes shader support files without requiring matching CSS", async ({
       shaderResponse.url(),
     ).toString(),
   );
+});
+
+test("chart helpers install alongside the regular tooltip", async ({ request }) => {
+  const plot = await (await request.get("/r/plot.json")).json();
+  const formatter = await (await request.get("/r/chart-tooltip.json")).json();
+  const tooltip = await (await request.get("/r/tooltip.json")).json();
+  expect(plot.registryDependencies).toContainEqual(expect.stringMatching(/\/r\/chart-tooltip\.json$/));
+  expect(plot.files[0].content).toContain('from "./chart-tooltip"');
+  expect(formatter.files[0].target).toBe("components/ui/chart-tooltip.tsx");
+  expect(formatter.files[0].content).toContain('from "./chart"');
+  expect(tooltip.files[0].target).toBe("components/ui/tooltip.tsx");
 });

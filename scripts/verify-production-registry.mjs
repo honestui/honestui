@@ -106,9 +106,17 @@ if (catalogResponse.status !== 200) {
   }
 }
 
-const queuedItemUrls = catalogItems.map(
-  (item) => new URL(`/r/${item.name}.json`, catalogResponse.url).href,
-);
+const aiCatalog = await fetchJson("/r/ai/registry.json");
+const aiResult = registrySchema.safeParse(aiCatalog.data);
+const aiItems = aiResult.success ? aiResult.data.items ?? [] : [];
+if (aiCatalog.status !== 200 || !aiItems.length) {
+  failures.push("/r/ai/registry.json: missing or invalid AI catalog");
+}
+
+const queuedItemUrls = [
+  ...catalogItems.map((item) => new URL(`/r/${item.name}.json`, catalogResponse.url).href),
+  ...aiItems.map((item) => new URL(`/r/ai/${item.name}.json`, aiCatalog.url).href),
+];
 const visitedItemUrls = new Set();
 let catalogCursor = 0;
 async function validateNextCatalogItem() {
@@ -133,6 +141,11 @@ async function validateNextCatalogItem() {
     }
 
     const resolvedItemUrl = new URL(response.url);
+    const name = resolvedItemUrl.pathname.split("/").at(-1).replace(/\.json$/, "");
+    if (result.data.name !== name || !result.data.files?.length ||
+        result.data.files.some((file) => !file.content?.trim() || !file.target)) {
+      failures.push(`${itemUrl}: missing or mismatched installable source`);
+    }
     for (const dependency of result.data.registryDependencies ?? []) {
       const dependencyUrl = new URL(dependency, resolvedItemUrl);
       if (
@@ -201,5 +214,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `Validated the registry index, ${catalogItems.length} catalog items with ${visitedItemUrls.size - catalogItems.length} support dependencies, shader support, and missing-item response at ${baseUrl.href}`,
+  `Validated the registry index, ${catalogItems.length} catalog items and ${aiItems.length} AI items with ${visitedItemUrls.size - catalogItems.length - aiItems.length} support dependencies, shader support, and missing-item response at ${baseUrl.href}`,
 );

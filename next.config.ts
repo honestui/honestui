@@ -2,7 +2,24 @@ import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 import honestui from "./package/honestui/package.json";
 
+// These routes enumerate files and read their source at request time. A
+// compiled React import alone does not put the original file in a function.
+const registrySources = [
+  "./registry/default/{ui,animated,blocks,examples,marketing,product,saas,shaders}/**/*.{ts,tsx,css,json}",
+  "./lib/*.{ts,tsx,css}",
+  "./lib/hooks/*.{ts,tsx}",
+];
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/r/*": [
+      ...registrySources,
+      "./registry/honest-ai/**/*.{ts,tsx,css,md,json}",
+      "./registry/honest-ai/generative/LICENSE",
+    ],
+    "/api/v1/*": registrySources,
+    "/mcp": registrySources,
+  },
   reactStrictMode: true,
   experimental: {
     // Keep production compilation and page generation within the Vercel build budget.

@@ -51,6 +51,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next typegen && npm run typecheck && HONESTUI_BUILD_TYPECHECKED=1 NODE_OPTIONS=--max-old-space-size=4096 next build --webpack",
+    "postbuild": "node scripts/verify-registry-traces.mjs",
     "postinstall": "fumadocs-mdx && node scripts/ai/copy-maplibre-worker.mjs",
     "typecheck": "NODE_OPTIONS=--max-old-space-size=6144 tsc --noEmit",
     "test:e2e": "playwright test",

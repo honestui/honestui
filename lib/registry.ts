@@ -42,6 +42,12 @@ export async function getRegistryItem(name: string) {
       type: location.type,
     })),
   );
+  if (name === "chart-tooltip") {
+    candidates.unshift({
+      path: path.join(process.cwd(), "registry/default/ui/charts/tooltip.tsx"),
+      type: "registry:ui",
+    });
+  }
   const productCandidate = {
     path: path.join(
       process.cwd(),
@@ -114,8 +120,18 @@ export async function getRegistryItem(name: string) {
   // Read every file concurrently, the reads are independent of each other.
   const processedFiles = await Promise.all(
     files.map(async (file) => {
-      const content = await getFileContent(file);
-      const relativePath = path.relative(process.cwd(), file.path);
+      let content = await getFileContent(file);
+      let relativePath = path.relative(process.cwd(), file.path);
+      // Chart helpers install alongside other UI files. Keep their imports
+      // relative and distinguish the chart formatter from the UI tooltip.
+      if (path.dirname(relativePath) === path.join("registry/default/ui/charts")) {
+        content = content
+          .replaceAll("@/components/ui/charts/", "./")
+          .replace(/(["'])\.\/tooltip\1/g, "$1./chart-tooltip$1");
+        if (name === "chart-tooltip") {
+          relativePath = path.join(path.dirname(relativePath), "chart-tooltip.tsx");
+        }
+      }
 
       return {
         ...file,
