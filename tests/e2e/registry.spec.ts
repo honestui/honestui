@@ -158,3 +158,8 @@ test("table and editor installs request compatible packages", async ({ request }
   const editor = await (await request.get("/r/ai/prose-syntax-codemirror.json")).json();
   expect(editor.dependencies).toContain(`@codemirror/view@${honestui.peerDependencies["@codemirror/view"]}`);
 });
+
+test("color picker includes the declarations required by strict TypeScript", async ({ request }) => {
+  const picker = await (await request.get("/r/color-picker.json")).json();
+  expect(picker.dependencies).toEqual(expect.arrayContaining(["culori", "@types/culori"]));
+});

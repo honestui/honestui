@@ -70,7 +70,11 @@ type ToastPosition =
 
 type ToastVariant = "default" | "standard" | "gooey"
 type StandardToastOptions = Parameters<typeof standardToastManager.add>[0]
-type StandardToastUpdateOptions = Parameters<typeof standardToastManager.update>[1]
+// Base UI also accepts a callback. This wrapper reads the options object.
+type StandardToastUpdateOptions = Exclude<
+  Parameters<typeof standardToastManager.update>[1],
+  (...args: never[]) => unknown
+>
 
 interface ToastOptions extends StandardToastOptions {
   /** Show the toast beside this element instead of in a corner of the screen. */

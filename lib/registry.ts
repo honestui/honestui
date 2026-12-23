@@ -502,8 +502,9 @@ function getDependencies(sources: string[]) {
       continue;
     }
 
-    // Table v9 removed useReactTable and getCoreRowModel.
     const dependency = getPackageName(specifier);
+    if (dependency === "culori") dependencies.add("@types/culori");
+    // Table v9 removed useReactTable and getCoreRowModel.
     dependencies.add(
       dependency === "@tanstack/react-table"
         ? `${dependency}@${site.dependencies[dependency]}`
