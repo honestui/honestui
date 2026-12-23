@@ -48,7 +48,7 @@
     "lib/ease.ts": "a24fb30b2859fbd652f8a4c5a7db0ff50f66adb4e581aa009e5105ea54a07105",
     "lib/utils.ts": "d64f48a270120946d93de900b8d222a86e76417a3436aa974fd5ee78c74c5372",
     "registry-catalog.json": "629ecf432eb7206849d6159c6429a3f02d433f983ee42ccb6a2f531ab7fd7865",
-    "registry-items.json": "364c0179ea09fae303a3689a3f3886f0747420a4bfdabe48b727e08512a13fa6",
+    "registry-items.json": "b7b55ab260bd18d7d666315dc25d5795649fdd20d0dc03e46455e128d909e789",
     "registry/ai/agent-handoff.tsx": "8f69897660c18ceb32e079352bef4120ed6f41ef501fc189cbcd0f4776802171",
     "registry/ai/agent-screen.tsx": "1cbe6af89eadda0d810cf3f314c67a3a1612bd004d3e44b4939bb30d17206ec2",
     "registry/ai/approval-card.tsx": "5dad345110b6a082db3713248fc1a11d76a00b29585cc3cb64f023048f18c75a",

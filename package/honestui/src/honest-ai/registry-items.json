@@ -306,10 +306,10 @@
     "type": "registry:lib",
     "dependencies": [
       "@ag-ui/core",
-      "ai",
-      "eve",
+      "ai@7.0.138",
+      "eve@^0.77.0",
       "honestui",
-      "openai",
+      "openai@6.22.0",
       "zustand"
     ],
     "registryDependencies": [
@@ -654,9 +654,9 @@
     "name": "generative-server",
     "type": "registry:lib",
     "dependencies": [
-      "@langchain/core",
-      "ai",
-      "openai"
+      "@langchain/core@^1.2.17",
+      "ai@7.0.138",
+      "openai@6.22.0"
     ],
     "registryDependencies": [
       "@honestui/generative-ui"
@@ -787,7 +787,6 @@
       "next-themes",
       "quickjs-emscripten-core@0.32.0",
       "react-day-picker",
-      "react-dom",
       "react-markdown",
       "zod",
       "zustand"
@@ -2426,9 +2425,9 @@
     "name": "markdown-math",
     "type": "registry:lib",
     "dependencies": [
-      "katex",
-      "rehype-katex",
-      "remark-math"
+      "katex@^0.18.2",
+      "rehype-katex@7.0.1",
+      "remark-math@6.0.0"
     ],
     "registryDependencies": [
       "@honestui/markdown"
@@ -2446,7 +2445,7 @@
     "name": "markdown-shiki",
     "type": "registry:lib",
     "dependencies": [
-      "shiki"
+      "shiki@4.3.1"
     ],
     "registryDependencies": [
       "@honestui/markdown"
@@ -2656,10 +2655,10 @@
     "name": "prose-syntax-codemirror",
     "type": "registry:lib",
     "dependencies": [
-      "@codemirror/language",
-      "@codemirror/state",
-      "@codemirror/view",
-      "@lezer/highlight"
+      "@codemirror/language@6.13.1",
+      "@codemirror/state@6.7.6",
+      "@codemirror/view@6.43.14",
+      "@lezer/highlight@1.2.5"
     ],
     "registryDependencies": [
       "@honestui/prose-syntax-shared",

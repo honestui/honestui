@@ -47,6 +47,12 @@ await inspect(root);
 
 // Check the files the installer actually gives each consumer. A successful
 // site build can mask a relative import into a different optional bundle.
+// The host supplies React and React DOM together. Verify the package
+// actually requires both peers before counting them as available.
+const ui = JSON.parse(await readFile("package/honestui/package.json", "utf8"));
+const hostPeers = new Set(["react", "react-dom"].filter(
+  name => ui.peerDependencies?.[name] && !ui.peerDependenciesMeta?.[name]?.optional,
+));
 const registry = JSON.parse(await readFile("package/honestui/src/honest-ai/registry-items.json", "utf8"));
 for (const name of ["generative-ui", "generative-chat", "generative-server"]) {
   const item = registry[name];
@@ -61,7 +67,7 @@ for (const name of ["generative-ui", "generative-chat", "generative-server"]) {
         const base = path.posix.join(path.posix.dirname(file.target), fileName.replace(/\.js$/, ""));
         if (!["", ".ts", ".tsx", "/index.ts", "/index.tsx"].some(ext => paths.has(base + ext)))
           failures.push(`${name}: missing ${fileName} from ${file.target}`);
-      } else if (!fileName.startsWith("@/") && packageName(fileName) !== "react" &&
+      } else if (!fileName.startsWith("@/") && !hostPeers.has(packageName(fileName)) &&
                  !dependencies.has(packageName(fileName))) {
         failures.push(`${name}: missing dependency ${fileName} from ${file.target}`);
       }
