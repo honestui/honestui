@@ -7,6 +7,7 @@ import { getMarketingBlock, MARKETING_SHARED_ITEMS } from "@/lib/marketing/catal
 import { getRegistryLocations } from "@/lib/registry-locations";
 import { getSaasBlock } from "@/lib/saas/catalog";
 import { Index } from "@/registry/__index__";
+import site from "../package.json";
 
 export function getRegistryComponent(name: string) {
   return Index[name]?.component;
@@ -490,6 +491,9 @@ function getDependencies(sources: string[]) {
 
     if (
       specifier.startsWith("@/") ||
+      // Installing react-dom@latest can break the host's matched React pair.
+      specifier === "react-dom" ||
+      specifier.startsWith("react-dom/") ||
       specifier === "react" ||
       specifier.startsWith("react/") ||
       specifier === "next" ||
@@ -498,7 +502,13 @@ function getDependencies(sources: string[]) {
       continue;
     }
 
-    dependencies.add(getPackageName(specifier));
+    // Table v9 removed useReactTable and getCoreRowModel.
+    const dependency = getPackageName(specifier);
+    dependencies.add(
+      dependency === "@tanstack/react-table"
+        ? `${dependency}@${site.dependencies[dependency]}`
+        : dependency,
+    );
   }
 
   return {

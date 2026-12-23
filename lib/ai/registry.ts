@@ -1,6 +1,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
+import honestui from "../../package/honestui/package.json";
+import site from "../../package.json";
 import { getGenerativeRegistryItem, generativeRegistryNames } from "./generative-registry";
 import { AiIndex as Index } from "@/registry/honest-ai/index";
 
@@ -33,6 +35,18 @@ const packageDependencies: Record<string, string[]> = {
 
 };
 
+// The CLI requests @latest for bare names, which can conflict with the
+// optional peers required by the installed Honest UI package.
+const versions = new Map(Object.entries({
+  ...honestui.peerDependencies,
+  shiki: site.dependencies.shiki,
+}));
+
+function installDependency(name: string) {
+  const version = versions.get(name);
+  return version ? `${name}@${version}` : name;
+}
+
 export type RegistryItem = {
   name: string;
   type: (typeof locations)[number]["type"];
@@ -53,7 +67,9 @@ export async function getRegistryItem(name: string): Promise<RegistryItem | null
   if (!/^[a-z0-9-]+$/.test(name)) return null;
 
   const generativeItem = await getGenerativeRegistryItem(name, getDependencies, toInstalledImports);
-  if (generativeItem) return generativeItem;
+  if (generativeItem) {
+    return { ...generativeItem, dependencies: generativeItem.dependencies.map(installDependency) };
+  }
 
   for (const location of locations) {
     for (const extension of location.extensions) {
@@ -69,7 +85,9 @@ export async function getRegistryItem(name: string): Promise<RegistryItem | null
       return {
         name,
         type: location.type,
-        dependencies: [...new Set([...dependencies, ...(packageDependencies[name] ?? [])])].map(dependency => name === "prose-syntax" && dependency === "shiki" ? "shiki@4.3.1" : dependency).sort(),
+        dependencies: [...new Set([...dependencies, ...(packageDependencies[name] ?? [])])]
+          .map(installDependency)
+          .sort(),
         honestUiDependencies,
         localDependencies: [...localDependencies, ...(styleDependencies[name] ?? [])].sort(),
         files: [
@@ -147,6 +165,9 @@ function getDependencies(source: string) {
     } else if (
       !specifier.startsWith("@/") &&
       !specifier.startsWith(".") &&
+      // Installing react-dom@latest can break the host's matched React pair.
+      specifier !== "react-dom" &&
+      !specifier.startsWith("react-dom/") &&
       specifier !== "react" &&
       !specifier.startsWith("react/") &&
       specifier !== "next" &&

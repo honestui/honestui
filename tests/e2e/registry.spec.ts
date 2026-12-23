@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { peerDependencies } from "../../package/honestui/package.json";
 import { getRegistryCatalog, getRegistryIndex } from "../../lib/registry-locations";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
 
@@ -136,4 +137,24 @@ test("chart helpers install alongside the regular tooltip", async ({ request }) 
   expect(formatter.files[0].target).toBe("components/ui/chart-tooltip.tsx");
   expect(formatter.files[0].content).toContain('from "./chart"');
   expect(tooltip.files[0].target).toBe("components/ui/tooltip.tsx");
+});
+
+test("registry installs preserve the host React and React DOM versions", async ({ request }) => {
+  for (const name of ["morphing-dialog", "popup-accessibility", "ai/generative-ui"]) {
+    const response = await request.get(`/r/${name}.json`);
+    expect(response.ok()).toBe(true);
+    const item = registryItemSchema.parse(await response.json());
+    for (const dependency of item.dependencies ?? []) {
+      expect(dependency).not.toMatch(/^react(?:-dom)?(?:@|$)/);
+    }
+  }
+});
+
+test("table and editor installs request compatible packages", async ({ request }) => {
+  for (const name of ["data-grid", "data-table", "analytics-dashboard"]) {
+    const item = await (await request.get(`/r/${name}.json`)).json();
+    expect(item.dependencies).toContainEqual(expect.stringMatching(/^@tanstack\/react-table@\^8\./));
+  }
+  const editor = await (await request.get("/r/ai/prose-syntax-codemirror.json")).json();
+  expect(editor.dependencies).toContain(`@codemirror/view@${peerDependencies["@codemirror/view"]}`);
 });

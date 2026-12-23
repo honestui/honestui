@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test"
+import { peerDependencies } from "../../../package/honestui/package.json"
+import { dependencies } from "../../../package.json"
 import AxeBuilder from "@axe-core/playwright"
 
 type Page = import("@playwright/test").Page
@@ -885,9 +887,13 @@ test.describe("Site and registry", () => {
     expect(repair.dependencies).toBeUndefined()
     expect(repair.registryDependencies).toBeUndefined()
     const math = await (await request.get("/r/ai/markdown-math.json")).json()
-    expect(math.dependencies).toEqual(["katex", "rehype-katex", "remark-math"])
+    expect(math.dependencies).toEqual([
+      `katex@${peerDependencies.katex}`,
+      `rehype-katex@${peerDependencies["rehype-katex"]}`,
+      `remark-math@${peerDependencies["remark-math"]}`,
+    ])
     const shiki = await (await request.get("/r/ai/markdown-shiki.json")).json()
-    expect(shiki.dependencies).toEqual(["shiki"])
+    expect(shiki.dependencies).toEqual([`shiki@${dependencies.shiki}`])
     expect(shiki.files[0].content).not.toContain("@/registry/")
   })
 
