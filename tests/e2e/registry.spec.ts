@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { peerDependencies } from "../../package/honestui/package.json";
+import honestui from "../../package/honestui/package.json" with { type: "json" };
 import { getRegistryCatalog, getRegistryIndex } from "../../lib/registry-locations";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
 
@@ -156,5 +156,5 @@ test("table and editor installs request compatible packages", async ({ request }
     expect(item.dependencies).toContainEqual(expect.stringMatching(/^@tanstack\/react-table@\^8\./));
   }
   const editor = await (await request.get("/r/ai/prose-syntax-codemirror.json")).json();
-  expect(editor.dependencies).toContain(`@codemirror/view@${peerDependencies["@codemirror/view"]}`);
+  expect(editor.dependencies).toContain(`@codemirror/view@${honestui.peerDependencies["@codemirror/view"]}`);
 });
