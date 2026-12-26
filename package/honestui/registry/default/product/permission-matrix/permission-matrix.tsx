@@ -193,8 +193,7 @@ function PermissionMatrix({
       <div
         data-slot="permission-matrix"
         className={cn(
-          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
-          hairline,
+          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
         )}
@@ -229,10 +228,10 @@ function PermissionMark({ value, inherited }: { value: PermissionState; inherite
       className={cn(
         "inline-flex size-6 shrink-0 items-center justify-center rounded-full motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)]",
         inherited
-          ? "border border-dashed border-[var(--hui-color-border-base-tertiary)] text-[var(--hui-color-foreground-base-secondary)]"
+          ? "border border-dashed border-[var(--hui-color-border-choice)] text-[var(--hui-color-foreground-base-secondary)]"
           : value === "allow"
-            ? "bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)] forced-colors:border"
-            : "border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-primary)]"
+            ? "bg-[var(--hui-color-background-accent-emphasis)] text-[var(--hui-color-foreground-accent-emphasis)] shadow-[var(--hui-shadow-choice)] forced-colors:border"
+            : "border border-[var(--hui-color-border-field)] bg-[var(--hui-color-background-neutral-primary)] text-[var(--hui-color-foreground-base-primary)]"
       )}
     >
       <Icon className="size-3.5" />
@@ -398,7 +397,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
   return (
     <div
       data-slot="permission-matrix-grid"
-      className={cn("group/matrix relative min-w-0 overflow-auto overscroll-x-contain [scroll-padding-inline-start:var(--matrix-label-width)] [scroll-padding-block-start:var(--matrix-heading-height)] [--resource-width:clamp(6.5rem,42cqw,9rem)]", className)}
+      className={cn("group/matrix relative min-w-0 overflow-auto overscroll-x-contain [scroll-padding-inline-start:var(--matrix-label-width)] [scroll-padding-block-start:var(--matrix-heading-height)] [--resource-width:min(54cqw,11rem)] [--resource-indent:var(--hui-space-4)] @lg:[--resource-indent:var(--hui-space-6)]", className)}
       style={{ maxHeight, ...style }}
       {...rest}
     >
@@ -421,7 +420,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
               ref={cornerRef}
               scope="col"
               className={cn(
-                "sticky start-0 top-0 z-[3] w-[var(--resource-width)] max-w-[var(--resource-width)] min-w-[var(--resource-width)] border-b-[0.5px] @lg:w-auto @lg:max-w-none @lg:min-w-48 bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start align-bottom text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]",
+                "sticky start-0 top-0 z-[3] w-[var(--resource-width)] max-w-[var(--resource-width)] min-w-[var(--resource-width)] border-b-[0.5px] @lg:w-auto @lg:max-w-none @lg:min-w-48 bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-3)] @lg:px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start align-bottom text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]",
                 hairline,
                 metaText
               )}
@@ -512,7 +511,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                 <th
                   scope="row"
                   className={cn(
-                    "sticky start-0 z-[1] max-w-[var(--resource-width)] group-focus-within/row:bg-[var(--hui-color-background-neutral-secondary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-3)] @lg:max-w-none py-[var(--hui-space-1)] text-start [font-weight:var(--hui-font-weight-regular)] group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,var(--hui-color-background-base-primary))]",
+                    "sticky start-0 z-[1] max-w-[var(--resource-width)] group-focus-within/row:bg-[var(--hui-color-background-neutral-secondary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-1)] @lg:px-[var(--hui-space-3)] @lg:max-w-none py-[var(--hui-space-1)] text-start [font-weight:var(--hui-font-weight-regular)] group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,var(--hui-color-background-base-primary))]",
                     border
                   )}
                 >
@@ -526,7 +525,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                           />
                         )}
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className={cn("line-clamp-2 [overflow-wrap:anywhere]", depth === 0 && "[font-weight:var(--hui-font-weight-semibold)]", labelText)}>
+                          <span className={cn("text-pretty [overflow-wrap:anywhere]", depth === 0 && "[font-weight:var(--hui-font-weight-semibold)]", labelText)}>
                             {resource.name}
                           </span>
                           {resource.description && (
@@ -542,7 +541,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                       "data-matrix-pos": `${row}:0`,
                       tabIndex: tabIndexAt(row, 0),
                       onFocus: () => setFocus({ row, col: 0 }),
-                      style: { paddingInlineStart: `calc(var(--hui-space-2) + ${depth} * var(--hui-space-6))` },
+                      style: { paddingInlineStart: `calc(var(--hui-space-2) + min(25%, ${depth} * var(--resource-indent)))` },
                     }
                     if (editableRoles.length === 0) {
                       return (

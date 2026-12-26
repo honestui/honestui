@@ -73,7 +73,6 @@ const labelText =
 /** 14px: the values themselves. */
 const bodyText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:20px]"
-const hairline = "border-[var(--hui-color-border-base-primary)]"
 
 type ChangeReviewSource =
   | {
@@ -212,8 +211,7 @@ function ChangeReview({
         data-slot="change-review-root"
         data-layout={layout}
         className={cn(
-          "@container group/review flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
-          hairline,
+          "@container group/review flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] text-[var(--hui-color-foreground-base-primary)]",
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
         )}

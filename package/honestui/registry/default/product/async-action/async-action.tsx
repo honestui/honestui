@@ -40,7 +40,7 @@ const bodyText =
 
 /** Compact recovery buttons: a hairline edge on the bar, 12px medium label. */
 const statusButton =
-  "min-h-8 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
+  "min-h-8 pointer-coarse:min-h-11 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
 
 /** Filled buttons lose their fill in forced colors, so they get an edge instead. */
 const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonText]"
@@ -249,7 +249,7 @@ function ActionStatus({ action, labels: labelsProp, className, ...props }: Actio
               variant="link"
               size="icon-sm"
               aria-label={labels.dismiss}
-              className="size-7 rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)]"
+              className="size-7 pointer-coarse:size-11 rounded-[var(--hui-radius-control-sm)] text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)]"
               onClick={action.reset}
             >
               <CloseIcon aria-hidden="true" />

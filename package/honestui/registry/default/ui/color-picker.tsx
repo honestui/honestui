@@ -477,7 +477,7 @@ function ColorPickerArea({
       aria-valuetext={valueText}
       data-slot="color-picker-area"
       className={cn(
-        "relative aspect-square w-full cursor-crosshair touch-none rounded-[var(--hui-radius-2)] shadow-[inset_0_0_0_0.5px_var(--hui-color-border-base-primary)] select-none forced-color-adjust-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] forced-colors:focus-visible:outline-[Highlight]",
+        "relative aspect-square w-full cursor-crosshair touch-none rounded-[var(--hui-radius-3)] shadow-[inset_0_0_0_1px_var(--hui-color-border-overlay)] select-none forced-color-adjust-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] forced-colors:focus-visible:outline-[Highlight]",
         className
       )}
       style={isOklch ? style : {
@@ -504,7 +504,7 @@ function ColorPickerArea({
       {isOklch && <OklchGradient hue={h} />}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute block size-4 rounded-full border-2 border-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.4),0_1px_4px_rgb(0_0_0/0.3)]"
+        className="pointer-events-none absolute block size-4 rounded-full border-2 border-white shadow-[var(--hui-shadow-picker)]"
         style={{
           backgroundColor: formatOklch({ l, c, h }),
           left: `${round(left * 100, 4)}%`,
@@ -523,11 +523,11 @@ const sliderRootClassName =
   "relative flex w-full touch-none items-center select-none data-disabled:opacity-50"
 const sliderControlClassName = "flex h-6 w-full cursor-pointer items-center pointer-coarse:h-8"
 const sliderTrackClassName =
-  "relative h-[var(--hui-space-4)] w-full grow forced-color-adjust-none rounded-[var(--hui-radius-full)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
+  "relative h-[var(--hui-space-4)] w-full grow forced-color-adjust-none rounded-[var(--hui-radius-full)] border border-[var(--hui-color-border-overlay)] shadow-[var(--hui-shadow-track)]"
 const sliderIndicatorClassName =
   "absolute h-full rounded-[var(--hui-radius-full)] bg-transparent"
 const sliderThumbClassName =
-  "absolute block size-4 rounded-full border-2 border-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.3)] outline-none has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] forced-colors:has-focus-visible:outline-[Highlight]"
+  "absolute block size-4 rounded-full border-2 border-white shadow-[var(--hui-shadow-picker)] outline-none has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] forced-colors:has-focus-visible:outline-[Highlight]"
 
 type ColorPickerHueProps = Omit<
   SliderPrimitive.Root.Props,
@@ -792,7 +792,7 @@ function ColorPickerInput({
           onKeyDown?.(event)
         }}
         className={cn(
-          copyable && "[&_[data-slot=color-picker-input]]:pe-9",
+          copyable && "[&_[data-slot=color-picker-input]]:pe-9 pointer-coarse:[&_[data-slot=color-picker-input]]:pe-11",
           className
         )}
         data-slot="color-picker-input"

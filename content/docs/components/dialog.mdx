@@ -114,7 +114,7 @@ export function ShareDialog() {
 
 ### Form with a saving state
 
-While the invitation sends, the buttons are disabled and the dialog cannot be closed. It closes when the request finishes.
+While the invitation sends, the spinner replaces the send icon. The button keeps keyboard focus and ignores repeated presses. The dialog stays open until the request succeeds.
 
 <ComponentPreview name="dialog-form-submit" previewClassName="min-h-56 sm:min-h-56" />
 

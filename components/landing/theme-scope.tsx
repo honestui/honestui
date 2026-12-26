@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react"
 
+import { radiusScale } from "@/lib/theme-radius"
+
 const noop = () => () => {}
 
 /** True after hydration, without a setState-in-effect round trip. */
@@ -32,13 +34,11 @@ export const GRAYS = [
 
 export const DENSITIES = ["compact", "default", "comfortable"] as const
 
-const RADII = [6, 10, 12, 16, 20, 28]
+const RADII = [6, 10, 12, 16, 20, 28] as const
 
 /** The radius scale multiplied by `scale`, as token declarations. */
 export function radiusVariables(scale: number) {
-  return Object.fromEntries(
-    RADII.map((radius, index) => [`--hui-radius-${index + 1}`, `${Math.round(radius * scale * 10) / 10}px`]),
-  )
+  return radiusScale(RADII, scale)
 }
 
 export type ThemeState = {

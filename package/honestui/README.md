@@ -179,7 +179,9 @@ Apps initialized with Honest UI can keep their existing theme. For a standalone 
 
 For dark mode, change both `data-theme` and the class to `dark`. The class also controls syntax highlighting and Tailwind dark variants.
 
-The theme includes Honest UI's one component style: rounded corners, 14px control labels, pale hairlines, faint shadows, and a blue default accent. There is no style attribute to set; older `data-style` values are ignored. An explicit `data-accent-color` or `data-density` scope keeps its own settings.
+Buttons, inputs, selects, and number fields share heights of 28, 36, and 44px at the default density. Mix controls of the same size in a row to align their edges. Buttons have a raised edge, fields have a recessed edge, and the active tab sits above its track. Use `variant="accent"` for a button that should stand out in color.
+
+The default accent is blue. An explicit `data-accent-color` or `data-density` scope keeps its own settings. Older `data-style` values are ignored.
 
 Set `--font-geist-sans` and `--font-jetbrains-mono` to use your fonts. Set your page's background and text color with `--hui-color-background-base-primary` and `--hui-color-foreground-base-primary`.
 

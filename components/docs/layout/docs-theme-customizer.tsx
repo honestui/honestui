@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { radiusScale } from "@/lib/theme-radius";
 
 type ColorChoice = "blue" | "orange" | "mint" | "red" | "green" | "amber";
 type TypographyChoice =
@@ -212,13 +213,13 @@ const COLOR_PROPERTIES: Record<ColorChoice, Record<string, string>> = {
     ...semanticAccentProperties("danger"),
     // Small red labels sit on tinted badges and raised toggle groups.
     "--hui-accent-11": "color-mix(in oklch, var(--hui-danger-11) 75%, var(--hui-danger-12))",
-    "--hui-color-background-accent-emphasis": "color-mix(in oklch, var(--hui-danger-9) 90%, black)",
+    "--hui-color-background-accent-emphasis": "color-mix(in oklch, var(--hui-danger-9) 88%, black)",
     "--hui-color-background-accent-emphasis-hover": "color-mix(in oklch, var(--hui-danger-9) 80%, black)",
   },
   green: {
     ...semanticAccentProperties("success"),
-    "--hui-color-background-accent-emphasis": "color-mix(in oklch, var(--hui-success-9) 83%, black)",
-    "--hui-color-background-accent-emphasis-hover": "color-mix(in oklch, var(--hui-success-9) 75%, black)",
+    "--hui-color-background-accent-emphasis": "color-mix(in oklch, var(--hui-success-9) 80%, black)",
+    "--hui-color-background-accent-emphasis-hover": "color-mix(in oklch, var(--hui-success-9) 73%, black)",
     "--hui-color-border-accent-emphasis": "var(--hui-success-11)",
   },
   amber: {
@@ -338,51 +339,43 @@ const SPACING_PROPERTIES: Record<SpacingChoice, Record<string, string>> = {
 };
 
 const RADIUS_PROPERTIES: Record<RadiusChoice, Record<string, string>> = {
-  none: {
-    "--hui-radius-1": "0",
-    "--hui-radius-2": "0",
-    "--hui-radius-3": "0",
-    "--hui-radius-4": "0",
-    "--hui-radius-5": "0",
-    "--hui-radius-6": "0",
-  },
-  "extra-small": {
-    "--hui-radius-1": "0.5px",
-    "--hui-radius-2": "1px",
-    "--hui-radius-3": "2px",
-    "--hui-radius-4": "3px",
-    "--hui-radius-5": "5px",
-    "--hui-radius-6": "8px",
-  },
-  small: {
-    "--hui-radius-1": "1px",
-    "--hui-radius-2": "2px",
-    "--hui-radius-3": "4px",
-    "--hui-radius-4": "6px",
-    "--hui-radius-5": "8px",
-    "--hui-radius-6": "12px",
-  },
+  none: radiusScale([0, 0, 0, 0, 0, 0]),
+  "extra-small": radiusScale([1, 3, 4, 5, 6, 8]),
+  small: radiusScale([3, 6, 8, 10, 12, 16]),
   medium: {},
-  large: {
-    "--hui-radius-1": "4px",
-    "--hui-radius-2": "8px",
-    "--hui-radius-3": "12px",
-    "--hui-radius-4": "16px",
-    "--hui-radius-5": "24px",
-    "--hui-radius-6": "32px",
-  },
-  "extra-large": {
-    "--hui-radius-1": "6px",
-    "--hui-radius-2": "12px",
-    "--hui-radius-3": "18px",
-    "--hui-radius-4": "24px",
-    "--hui-radius-5": "32px",
-    "--hui-radius-6": "40px",
-  },
+  large: radiusScale([8, 14, 16, 20, 24, 32]),
+  "extra-large": radiusScale([10, 20, 22, 26, 32, 40]),
+};
+
+const FLAT_CONTROLS = {
+  "--hui-control-sheen": "none",
+  "--hui-control-sheen-subtle": "none",
+  "--hui-control-sheen-inverse": "none",
+  "--hui-shadow-action": "0 0 transparent",
+  "--hui-shadow-action-pressed": "0 0 transparent",
+  "--hui-shadow-inset": "0 0 transparent",
+  "--hui-shadow-key": "0 0 transparent",
+  "--hui-shadow-field": "0 0 transparent",
+  "--hui-shadow-rail": "0 0 transparent",
+  "--hui-shadow-track": "0 0 transparent",
+  "--hui-shadow-choice": "0 0 transparent",
+  "--hui-shadow-fill": "0 0 transparent",
+  "--hui-shadow-thumb": "0 0 0 1px var(--hui-color-border-action)",
+  "--hui-shadow-segment": "0 0 0 1px var(--hui-color-border-overlay)",
+};
+
+const RAISED_CONTROLS = {
+  "--hui-shadow-action": "var(--hui-shadow-feather)",
+  "--hui-shadow-segment": "var(--hui-shadow-feather)",
+  "--hui-shadow-overlay": "var(--hui-shadow-lifted)",
+  "--hui-shadow-dialog": "var(--hui-shadow-floating)",
 };
 
 const EFFECTS_PROPERTIES: Record<EffectsChoice, Record<string, string>> = {
   flat: {
+    ...FLAT_CONTROLS,
+    "--hui-shadow-overlay": "0 0 transparent",
+    "--hui-shadow-dialog": "0 0 transparent",
     "--hui-shadow-feather": "none",
     "--hui-shadow-soft": "none",
     "--hui-shadow-lifted": "none",
@@ -392,6 +385,9 @@ const EFFECTS_PROPERTIES: Record<EffectsChoice, Record<string, string>> = {
     "--hui-scale-pressed-strong": "1",
   },
   minimal: {
+    ...FLAT_CONTROLS,
+    "--hui-shadow-overlay": "var(--hui-shadow-lifted)",
+    "--hui-shadow-dialog": "var(--hui-shadow-floating)",
     "--hui-shadow-feather": "none",
     "--hui-shadow-soft": "0 0 0 0.5px var(--hui-color-border-base-primary)",
     "--hui-shadow-lifted":
@@ -404,6 +400,7 @@ const EFFECTS_PROPERTIES: Record<EffectsChoice, Record<string, string>> = {
   },
   balanced: {},
   elevated: {
+    ...RAISED_CONTROLS,
     "--hui-shadow-feather":
       "0 1px 2px oklch(0 0 0 / 0.1), 0 3px 8px oklch(0 0 0 / 0.06)",
     "--hui-shadow-soft":
@@ -417,6 +414,7 @@ const EFFECTS_PROPERTIES: Record<EffectsChoice, Record<string, string>> = {
     "--hui-scale-pressed-strong": "0.93",
   },
   expressive: {
+    ...RAISED_CONTROLS,
     "--hui-shadow-feather":
       "0 1px 2px oklch(0 0 0 / 0.12), 0 5px 12px oklch(0 0 0 / 0.08)",
     "--hui-shadow-soft":
@@ -1042,7 +1040,7 @@ function CustomizerSelectRow({
         <SelectTrigger id={id} aria-label={label} size="sm" className="w-40">
           <SelectValue>{selectedOption?.label ?? value}</SelectValue>
         </SelectTrigger>
-        <SelectPopup>
+        <SelectPopup positionMethod="fixed">
           {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
@@ -1062,7 +1060,6 @@ export function DocsThemeCustomizer() {
     <SheetTrigger
       className={styles.quiet}
       handle={customizerHandle}
-      id="docs-theme-customizer-trigger"
     >
       <span
         aria-hidden="true"
@@ -1094,9 +1091,6 @@ function DocsThemeCustomizationSheet() {
     <SheetContent
       side="right"
       showBackdrop={false}
-      finalFocus={() =>
-        document.getElementById("docs-theme-customizer-trigger")
-      }
       className="gap-0 sm:max-w-[360px]"
     >
       <SheetHeader className="gap-[var(--hui-space-1)] px-[var(--hui-space-6)] pt-[var(--hui-space-6)] pb-[var(--hui-space-4)]">

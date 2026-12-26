@@ -210,7 +210,7 @@ function OnboardingChecklist({
       data-complete={progress.complete ? "" : undefined}
       data-open={open ? "" : undefined}
       className={cn(
-        "@container/checklist w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
+        "@container/checklist w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
         className
       )}
       {...props}
@@ -425,7 +425,7 @@ function StepItem({
       data-done={isDone ? "" : undefined}
       data-next={isNext ? "" : undefined}
       data-expanded={isExpanded && hasDetail ? "" : undefined}
-      className="relative flex flex-col px-[var(--hui-space-5)] py-3 data-expanded:bg-[var(--hui-color-background-base-secondary)] data-next:before:absolute data-next:before:inset-y-3 data-next:before:start-0 data-next:before:w-0.5 data-next:before:rounded-full data-next:before:bg-current"
+      className="relative flex flex-col px-[var(--hui-space-5)] py-3 data-expanded:bg-[var(--hui-color-background-base-secondary)] data-next:before:absolute data-next:before:inset-y-3 data-next:before:start-0 data-next:before:w-0.5 data-next:before:rounded-full data-next:before:bg-[var(--hui-color-background-accent-indicator)]"
     >
       <div className="flex min-h-7 min-w-0 items-center gap-[var(--hui-space-4)]">
         {isManual ? (
@@ -436,11 +436,11 @@ function StepItem({
             aria-label={labels.markDone(step.title)}
             data-slot="onboarding-checklist-mark"
             className={cn(
-              "relative flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:[outline:var(--hui-focus-ring)] pointer-coarse:after:absolute pointer-coarse:after:size-11",
+              "relative flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:[outline:var(--hui-focus-ring)] after:absolute after:size-6 pointer-coarse:after:size-11",
               "motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),border-color_var(--hui-duration-fast)_var(--hui-ease-out)]",
               isDone
-                ? "bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)] forced-colors:bg-[CanvasText] forced-colors:text-[Canvas]"
-                : "border-[1.5px] border-[var(--hui-color-border-base-primary)] hover:border-[var(--hui-color-foreground-base-secondary)] forced-colors:border-[CanvasText]"
+                ? "bg-[var(--hui-color-background-accent-emphasis)] text-[var(--hui-color-foreground-accent-emphasis)] shadow-[var(--hui-shadow-choice)] forced-colors:bg-[CanvasText] forced-colors:text-[Canvas]"
+                : "border border-[var(--hui-color-border-choice)] bg-[var(--hui-color-background-panel)] shadow-[var(--hui-shadow-feather)] hover:border-[var(--hui-neutral-11)] forced-colors:border-[CanvasText]"
             )}
             onClick={() => onDoneChange(!isDone)}
           >
@@ -466,7 +466,7 @@ function StepItem({
             className={cn(
               "flex size-5 shrink-0 items-center justify-center rounded-full",
               isDone
-                ? "bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)] forced-colors:bg-[CanvasText] forced-colors:text-[Canvas]"
+                ? "bg-[var(--hui-color-background-accent-emphasis)] text-[var(--hui-color-foreground-accent-emphasis)] shadow-[var(--hui-shadow-choice)] forced-colors:bg-[CanvasText] forced-colors:text-[Canvas]"
                 : "text-[var(--hui-color-foreground-base-secondary)]"
             )}
           >
@@ -618,7 +618,7 @@ function ProgressRing({ value }: { value: number }) {
         strokeLinecap="round"
         strokeDasharray={length}
         strokeDashoffset={length * (1 - Math.min(1, Math.max(0, value)))}
-        className="stroke-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 forced-colors:stroke-[CanvasText]"
+        className="stroke-[var(--hui-color-background-accent-indicator)] motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 forced-colors:stroke-[CanvasText]"
       />
     </svg>
   )

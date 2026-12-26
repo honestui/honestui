@@ -274,7 +274,7 @@ function ScheduleBuilder({
         data-invalid={error ? "" : undefined}
         aria-labelledby={props["aria-label"] || props["aria-labelledby"] ? undefined : `${id}-summary-label`}
         className={cn(
-          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
+          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] text-[var(--hui-color-foreground-base-primary)]",
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
         )}
@@ -313,7 +313,7 @@ function Row({
     <div
       className={cn(
         "flex min-w-0 max-w-full flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-2)]",
-        fillNarrow && "@max-sm:w-full",
+        fillNarrow && "@max-sm:w-full @max-sm:flex-col @max-sm:items-stretch",
         alignStart && "flex-1 basis-80 items-start"
       )}
     >
@@ -357,7 +357,7 @@ function TimeInput({
         const match = /^(\d{2}):(\d{2})/.exec(event.currentTarget.value)
         if (match) onChange({ hour: Number(match[1]), minute: Number(match[2]) })
       }}
-      className="w-32 tabular-nums [&_input]:[color-scheme:light_dark]"
+      className="w-32 tabular-nums"
     />
   )
 }
@@ -499,7 +499,7 @@ function ScheduleBuilderControls({ className, ...props }: React.ComponentProps<"
                 key={day}
                 value={String(day)}
                 aria-label={formatWeekday(day, locale)}
-                className="min-h-8 min-w-0 px-0 forced-colors:not-disabled:data-pressed:[-webkit-text-fill-color:ButtonText] forced-colors:data-pressed:outline-2 forced-colors:data-pressed:-outline-offset-2 forced-colors:data-pressed:outline-[Highlight] data-pressed:bg-[var(--hui-color-foreground-base-primary)]! data-pressed:text-[var(--hui-color-background-base-primary)]! @sm:min-w-10 @sm:px-[var(--hui-space-2)]"
+                className="min-w-0 px-0 pointer-coarse:min-w-0 forced-colors:not-disabled:data-pressed:[-webkit-text-fill-color:ButtonText] forced-colors:data-pressed:outline-2 forced-colors:data-pressed:-outline-offset-2 forced-colors:data-pressed:outline-[Highlight] @sm:min-w-11 @sm:px-[var(--hui-space-2)]"
               >
                 <span aria-hidden="true" className="@max-sm:hidden">{formatWeekday(day, locale, "short")}</span>
                 <span aria-hidden="true" className="@sm:hidden">{formatWeekday(day, locale, "narrow")}</span>

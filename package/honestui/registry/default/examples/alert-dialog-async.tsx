@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { UserMinus } from "honestui/icons"
 
 import { Alert, AlertTitle } from "@/registry/default/ui/alert"
 import {
@@ -83,6 +84,7 @@ export default function AlertDialogAsync() {
               loading={pending}
               onClick={() => setStatus("pending")}
             >
+              <UserMinus aria-hidden="true" />
               Remove Dana
             </Button>
           </AlertDialogFooter>

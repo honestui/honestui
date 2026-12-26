@@ -54,7 +54,7 @@ export default function DensityDemo() {
     <div className="grid w-full min-w-0 max-w-3xl gap-[var(--hui-space-7)]">
       <section
         aria-labelledby="density-demo-invoices"
-        className="grid min-w-0 gap-[var(--hui-space-3)]"
+        className="@container/density grid min-w-0 gap-[var(--hui-space-3)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-[var(--hui-space-3)]">
           <p
@@ -66,13 +66,14 @@ export default function DensityDemo() {
           <div
             role="group"
             aria-label="Invoice table density"
-            className="flex flex-wrap gap-[var(--hui-space-2)]"
+            className="flex flex-wrap gap-0.5 @[18rem]/density:gap-[var(--hui-space-2)]"
           >
             {densities.map((value) => (
               <Button
                 key={value}
                 variant={density === value ? "secondary" : "ghost"}
                 size="sm"
+                className="pointer-coarse:min-h-11 @max-[18rem]/density:px-1.5"
                 aria-pressed={density === value}
                 onClick={() => setDensity(value)}
               >
@@ -85,11 +86,11 @@ export default function DensityDemo() {
         <DensityScope
           density={density}
           data-testid="density-demo-table-scope"
-          className="grid min-w-0 gap-[var(--hui-density-gap)]"
+          className="@container/invoices grid min-w-0 gap-[var(--hui-density-gap)]"
         >
           <div className="flex flex-wrap items-center gap-[var(--hui-density-gap)]">
             <Select items={statuses} value={status} onValueChange={(value) => setStatus(value ?? "all")}>
-              <SelectTrigger aria-label="Filter by status" className="w-40">
+              <SelectTrigger aria-label="Filter by status" className="w-40 @max-[18rem]/density:flex-1">
                 <SelectValue />
               </SelectTrigger>
               <SelectPopup>
@@ -107,8 +108,8 @@ export default function DensityDemo() {
             <TableHeader>
               <TableRow>
                 <TableHead scope="col">Invoice</TableHead>
-                <TableHead scope="col">Customer</TableHead>
-                <TableHead scope="col">Status</TableHead>
+                <TableHead scope="col" className="@max-[28rem]/invoices:hidden">Customer</TableHead>
+                <TableHead scope="col" className="@max-[28rem]/invoices:hidden">Status</TableHead>
                 <TableHead scope="col" className="text-right">Amount</TableHead>
                 <TableHead scope="col">
                   <span className="sr-only">Actions</span>
@@ -118,10 +119,18 @@ export default function DensityDemo() {
             <TableBody>
               {visibleInvoices.map((invoice) => (
                 <TableRow key={invoice.id}>
-                  <TableCell>{invoice.id}</TableCell>
-                  <TableCell>{invoice.customer}</TableCell>
-                  <TableCell>{invoice.status}</TableCell>
-                  <TableCell className="text-right tabular-nums">{invoice.amount}</TableCell>
+                  <TableCell>
+                    {invoice.id}
+                    <span className="block text-xs font-normal text-muted-foreground @[28rem]/invoices:hidden">
+                      {invoice.customer}
+                    </span>
+                  </TableCell>
+                  <TableCell className="@max-[28rem]/invoices:hidden">{invoice.customer}</TableCell>
+                  <TableCell className="@max-[28rem]/invoices:hidden">{invoice.status}</TableCell>
+                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                    {invoice.amount}
+                    <span className="block text-xs @[28rem]/invoices:hidden">{invoice.status}</span>
+                  </TableCell>
                   <TableCell className="w-px">
                     <Menu>
                       <MenuTrigger

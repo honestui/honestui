@@ -310,10 +310,12 @@ Every part accepts its Base UI Menu props. These are the props Honest UI adds:
 | --- | --- | --- | --- | --- |
 | `MenuPopup` | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Side of the trigger. |
 | | `anchor` | element, ref, or virtual element | the trigger | Positions the menu against something else. |
+| | `positionMethod` | `"absolute" \| "fixed"` | `"absolute"` | Use `"fixed"` inside a fixed toolbar so revealing an item leaves the page in place. |
 | | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment with the trigger. |
 | | `sideOffset` | number or function | `6` | Gap from the trigger, in px. |
 | | `alignOffset` | number or function | `0` | Shift along the trigger's edge, in px. |
 | `MenuSubPopup` | `align` | `"start" \| "center" \| "end"` | `"start"` | Alignment with the submenu trigger. |
+| | `positionMethod` | `"absolute" \| "fixed"` | `"absolute"` | Use the same positioning as the parent menu. |
 | | `sideOffset` | number or function | `0` | Gap from the parent menu, in px. |
 | | `alignOffset` | number or function | `-4` | Shift along the trigger's edge, in px. |
 | `MenuItem`, `MenuLinkItem` | `variant` | `"default" \| "destructive"` | `"default"` | Danger color for actions that delete. |

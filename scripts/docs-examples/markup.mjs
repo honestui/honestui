@@ -50,7 +50,7 @@ const dataOptions = {
   "dialog-popup": ["mobileLayout"], label: ["required"], "field-label": ["required"],
   "menu-item": ["inset"], "menu-link-item": ["inset"], "dropdown-menu-item": ["inset"], "dropdown-menu-link-item": ["inset"], "context-menu-item": ["inset"],
 };
-const styledFields = new Set(["combobox-chips", "field-control", "input-group", "native-select", "number-field-group", "textarea", "select-trigger", "select-content"]);
+const styledFields = new Set(["combobox-chips", "field-control", "input-group", "native-select", "number-field-group", "otp-field-input", "textarea", "select-trigger", "select-content"]);
 const blockRoots = new Set(["collapsible", "dialog", "drawer", "sheet", "navigation-menu", "scroll-area"]);
 const ToggleGroup = createContext(undefined);
 const LabelContext = createContext(false);
@@ -67,7 +67,7 @@ const partNode = (tag, name, props, ...children) =>
 const spinnerMark = () => createElement("svg", {
   className: "hui-spinner-icon", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
   strokeWidth: 2.75, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true,
-}, createElement("circle", { cx: 12, cy: 12, r: 9, opacity: 0.18 }), createElement("path", { d: "M12 3a9 9 0 0 1 9 9" }));
+}, createElement("circle", { cx: 12, cy: 12, r: 9, opacity: 0.22 }), createElement("path", { d: "M8.56 3.685a9 9 0 0 1 12.27 10.07" }));
 const plusMinus = () => createElement("svg", {
   className: "hui-accordion-trigger-plus", viewBox: "0 0 16 16", fill: "none", stroke: "currentColor",
   strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true,
@@ -165,13 +165,16 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
         createElement(Ellipsis, { "aria-hidden": true, className: "hui-breadcrumb-ellipsis-icon" }),
         partNode("span", "breadcrumb-ellipsis-label", null, props.label ?? "More"));
     case "button": {
-      if (!props.loading) return createElement(tag, result, children);
-      // Plain HTML has no click guard, so a loading button is disabled.
-      delete result.loading;
-      return createElement(tag, { ...result, disabled: true, "aria-busy": true, "data-loading": "" },
-        partNode("span", "spinner", { "aria-hidden": true, "data-size": "default" },
-          spinnerMark()),
-        children);
+      // Interactive examples swap the leading icon for the spinner in place.
+      const interactive = props.loading === false &&
+        (props.type === "submit" || props["data-dialog-action"] || props["data-save-duration"]);
+      if (!props.loading && !interactive) return createElement(tag, result, children);
+      // Static busy examples have no click guard, so use native disabled.
+      if (props.loading) Object.assign(result, { disabled: true, "aria-busy": true, "data-loading": "" });
+      return createElement(tag, result, partNode("span", "spinner", {
+        "aria-hidden": true, "data-size": "default", hidden: !props.loading,
+        "data-form-spinner": interactive ? "" : undefined,
+      }, spinnerMark()), children);
     }
     case "skeleton":
       result["aria-hidden"] ??= true;
@@ -341,7 +344,7 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
         children ?? partNode("span", "otp-field-separator-line", { "aria-hidden": true }));
     case "otp-field":
       return createElement(tag, result, children ?? Array.from({ length: props.length ?? 6 }, (_, index) =>
-        partNode("input", "otp-field-input", { key: index })));
+        partNode("input", "otp-field-input", { key: index, "data-hui": "" })));
     case "slider":
       if (children) result.className += " h-auto! items-stretch!";
       return createElement(tag, result, children);

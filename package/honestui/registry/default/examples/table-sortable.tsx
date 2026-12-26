@@ -40,7 +40,11 @@ export default function TableSortable() {
   })
 
   return (
-    <Table aria-label="Page performance" containerClassName="max-w-xl rounded-[var(--hui-radius-3)] border-[0.5px]">
+    <Table
+      aria-label="Page performance"
+      className="[--hui-density-cell-padding-inline:7px] @sm/performance:[--hui-density-cell-padding-inline:1rem]"
+      containerClassName="@container/performance max-w-xl rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-overlay)] shadow-[var(--hui-shadow-soft)]"
+    >
       <TableHeader>
         <TableRow>
           <TableHead scope="col" {...sortBy("name")}>Page</TableHead>
@@ -48,14 +52,15 @@ export default function TableSortable() {
             Visits
           </TableHead>
           <TableHead scope="col" className="text-end" {...sortBy("conversion")}>
-            Conversion
+            <span className="@max-[18rem]/performance:sr-only">Conversion</span>
+            <span aria-hidden="true" data-short="Conv." className="@[18rem]/performance:hidden before:content-[attr(data-short)]" />
           </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.map(({ name, visits, conversion }) => (
           <TableRow key={name}>
-            <TableCell>{name}</TableCell>
+            <TableCell className="whitespace-nowrap">{name}</TableCell>
             <TableCell className="text-end tabular-nums">{count.format(visits)}</TableCell>
             <TableCell className="text-end tabular-nums">{conversion.toFixed(1)}%</TableCell>
           </TableRow>

@@ -67,9 +67,17 @@ function AutocompleteInput({
       <AutocompletePrimitive.Input
         data-slot="autocomplete-input"
         className={cn(
+          // Reserve the button's hit area, including the 8px on either
+          // side added for touch. Tapping the last character edits the text.
           sizeValue === "sm"
-            ? "has-[+[data-slot=autocomplete-trigger],+[data-slot=autocomplete-clear]]:*:data-[slot=autocomplete-input]:pe-6.5"
-            : "has-[+[data-slot=autocomplete-trigger],+[data-slot=autocomplete-clear]]:*:data-[slot=autocomplete-input]:pe-7",
+            ? [
+                "has-[+[data-slot=autocomplete-trigger],+[data-slot=autocomplete-clear]]:*:data-[slot=autocomplete-input]:pe-7.5",
+                "pointer-coarse:has-[+[data-slot=autocomplete-trigger],+[data-slot=autocomplete-clear]]:*:data-[slot=autocomplete-input]:pe-9.5",
+              ]
+            : [
+                "has-[+[data-slot=autocomplete-trigger],+[data-slot=autocomplete-clear]]:*:data-[slot=autocomplete-input]:pe-8",
+                "pointer-coarse:has-[+[data-slot=autocomplete-trigger],+[data-slot=autocomplete-clear]]:*:data-[slot=autocomplete-input]:pe-10",
+              ],
           startAddon != null &&
             (sizeValue === "sm"
               ? "*:data-[slot=autocomplete-input]:ps-8"
@@ -143,7 +151,7 @@ function AutocompletePopup({
         align={align}
         alignOffset={alignOffset}
       >
-        <span className="relative flex max-h-full origin-(--transform-origin) overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] has-data-starting-style:opacity-0 has-data-ending-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:has-data-starting-style:scale-[0.97] motion-safe:has-data-ending-style:scale-[0.97]">
+        <span className="relative flex max-h-full origin-(--transform-origin) overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] has-data-starting-style:opacity-0 has-data-ending-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:has-data-starting-style:scale-[0.97] motion-safe:has-data-ending-style:scale-[0.97]">
           <AutocompletePrimitive.Popup
             data-slot="autocomplete-popup"
             data-density={density}
@@ -170,7 +178,7 @@ function AutocompleteItem({
     <AutocompletePrimitive.Item
       data-slot="autocomplete-item"
       className={cn(
-        "flex cursor-pointer items-center gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] data-disabled:[&_svg]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] [&_svg:not([class*='size-'])]:size-4 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-control,16px)] outline-none select-none data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:bg-[var(--hui-color-background-overlay-hover)] data-highlighted:text-[var(--hui-color-foreground-base-primary)]",
+        "flex cursor-pointer items-center [font-weight:var(--hui-font-weight-item,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-control)] gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] data-disabled:[&_svg]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] [&_svg:not([class*='size-'])]:size-4 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-control,16px)] outline-none select-none data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:bg-[var(--hui-color-background-overlay-hover)] data-highlighted:text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       {...props}
@@ -186,7 +194,7 @@ function AutocompleteSeparator({
 }: AutocompletePrimitive.Separator.Props) {
   return (
     <AutocompletePrimitive.Separator
-      className={cn("my-[var(--hui-space-2)] h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] [margin-inline:calc(var(--hui-space-2)*-1)] last:hidden", className)}
+      className={cn("my-1.5 h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] mx-1.5 last:hidden", className)}
       data-slot="autocomplete-separator"
       aria-hidden="true"
       {...props}
@@ -214,7 +222,7 @@ function AutocompleteGroupLabel({
   return (
     <AutocompletePrimitive.GroupLabel
       className={cn(
-        "px-2.5 pt-2 pb-1.5 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-secondary)]",
+        "px-2.5 pt-2 pb-1 [font-size:var(--hui-font-size-control-xs,12px)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] text-[var(--hui-color-foreground-base-secondary)]",
         className
       )}
       data-slot="autocomplete-group-label"

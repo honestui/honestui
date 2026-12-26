@@ -1416,6 +1416,9 @@
 }
 
 .demoStage {
+  /* A demo starts with the same text color as a consumer's page. */
+  color: var(--hui-color-foreground-base-primary);
+  letter-spacing: normal;
   overflow: hidden;
   border-radius: 20px;
   background: var(--background);

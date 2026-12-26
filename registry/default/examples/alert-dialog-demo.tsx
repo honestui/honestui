@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Trash } from "honestui/icons"
 
 import {
   Alert,
@@ -11,6 +12,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogPopup,
   AlertDialogTitle,
   AlertDialogTrigger,
@@ -43,9 +45,9 @@ export default function AlertDialogDemo() {
   }
 
   return (
-    <section className="grid w-full max-w-sm gap-4 rounded-sm border-[0.5px] bg-card p-5">
+    <section className="grid w-full max-w-sm gap-4 rounded-[var(--hui-radius-card)] border border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] p-5 shadow-[var(--hui-shadow-soft)]">
       <div className="space-y-1">
-        <h3 className="text-base font-medium text-foreground">Delete workspace</h3>
+        <h3 className="text-base font-semibold tracking-tight text-foreground">Delete workspace</h3>
         <p className="text-sm text-muted-foreground">
           Permanently remove the Design workspace and its data.
         </p>
@@ -56,6 +58,9 @@ export default function AlertDialogDemo() {
         </AlertDialogTrigger>
         <AlertDialogPopup>
           <AlertDialogHeader>
+            <AlertDialogMedia tone="danger">
+              <Trash />
+            </AlertDialogMedia>
             <AlertDialogTitle>Delete Design workspace?</AlertDialogTitle>
           </AlertDialogHeader>
           <AlertDialogBody>

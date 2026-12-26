@@ -308,9 +308,10 @@
 	min-width: 0;
 	white-space: normal;
 	overflow-wrap: anywhere;
-	font-size: 0.825rem;
+	font-size: var(--hui-font-size-control-sm, 0.8125rem);
+	letter-spacing: var(--hui-letter-spacing-control, -0.01em);
 	line-height: 1rem;
-	font-weight: 500;
+	font-weight: var(--hui-font-weight-control, 560);
 	color: var(--gooey-tone, var(--gooey-text));
 }
 
@@ -381,7 +382,8 @@
 	text-align: start;
 	overflow-wrap: anywhere;
 	padding: 1rem;
-	font-size: 0.875rem;
+	font-size: var(--hui-font-size-control, 0.875rem);
+	letter-spacing: var(--hui-letter-spacing-control, -0.01em);
 	line-height: 1.25rem;
 	contain: layout style;
 	content-visibility: auto;
@@ -401,8 +403,9 @@
 	margin-top: 0.75rem;
 	border-radius: 9999px;
 	border: 0;
-	font-size: 0.75rem;
-	font-weight: 500;
+	font-size: var(--hui-font-size-control-xs, 0.75rem);
+	letter-spacing: var(--hui-letter-spacing-control, -0.01em);
+	font-weight: var(--hui-font-weight-control, 560);
 	cursor: pointer;
 	color: var(--gooey-btn-color, currentColor);
 	background-color: var(--gooey-btn-bg, transparent);

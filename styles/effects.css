@@ -22,15 +22,14 @@
 :root {
   /* Transitions */
   --hui-transition-interactive:
-    background-color var(--hui-duration-normal) var(--hui-ease-out),
-    border-color var(--hui-duration-normal) var(--hui-ease-out),
-    color var(--hui-duration-normal) var(--hui-ease-out),
-    box-shadow var(--hui-duration-normal) var(--hui-ease-out),
-    opacity var(--hui-duration-normal) var(--hui-ease-out),
+    background-color var(--hui-duration-fast) var(--hui-ease-out),
+    border-color var(--hui-duration-fast) var(--hui-ease-out),
+    color var(--hui-duration-fast) var(--hui-ease-out),
+    box-shadow var(--hui-duration-fast) var(--hui-ease-out),
+    opacity var(--hui-duration-fast) var(--hui-ease-out),
     scale var(--hui-duration-press) var(--hui-ease-out);
-  /* Pressed states: colors change at once on pointer-down, so even a quick tap
-       shows; only movement is eased. Apply on `:active`; releasing falls back to
-       --hui-transition-interactive (200ms). */
+  /* Change color and shadow on pointer-down so even a quick tap registers.
+     Releasing returns to --hui-transition-interactive. */
   --hui-transition-pressed:
     transform var(--hui-duration-press) var(--hui-ease-out),
     scale var(--hui-duration-press) var(--hui-ease-out);
@@ -60,9 +59,9 @@
   /* iOS-like drawer slide */
   --hui-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --hui-duration-press: 100ms; /* pressed/active feedback */
-  --hui-duration-fast: 150ms; /* tooltips, menus, small popups */
-  --hui-duration-normal: 200ms; /* popovers, dialogs, switches */
-  --hui-duration-moderate: 250ms; /* tabs indicator, preview card, tour steps */
+  --hui-duration-fast: 150ms; /* control feedback, tooltips, menus */
+  --hui-duration-normal: 200ms; /* tab indicator, popovers, dialogs, switches */
+  --hui-duration-moderate: 250ms; /* preview card, tour steps */
   --hui-duration-slow: 400ms; /* toasts */
   --hui-duration-drawer: 450ms; /* drawer */
 

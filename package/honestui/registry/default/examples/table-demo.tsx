@@ -55,7 +55,7 @@ export default function TableDemo() {
     <div className="@container w-full min-w-0 max-w-4xl">
       <Table
         className="[--hui-density-cell-padding-inline:0.375rem] @sm:[--hui-density-cell-padding-inline:1rem]"
-        containerClassName="rounded-[var(--hui-radius-3)] border shadow-[var(--hui-shadow-feather)]"
+        containerClassName="rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-overlay)] shadow-[var(--hui-shadow-soft)]"
       >
         <TableCaption className="sr-only">Project budgets this quarter</TableCaption>
         <TableHeader>
@@ -74,7 +74,7 @@ export default function TableDemo() {
               <TableRow key={name}>
                 <TableHead scope="row">
                   <div className="flex items-center gap-3">
-                    <span className="hidden size-8 shrink-0 place-items-center rounded-[var(--hui-radius-2)] border bg-background @md:grid">
+                    <span className="hidden size-8 shrink-0 place-items-center rounded-[var(--hui-radius-control-sm,7px)] bg-[var(--hui-color-background-panel)] text-[var(--hui-color-foreground-base-primary)] inset-ring-1 inset-ring-[var(--hui-color-border-overlay)] shadow-[var(--hui-shadow-feather)] @md:grid">
                       <Icon aria-hidden="true" className="size-4" />
                     </span>
                     <span className="min-w-0 [overflow-wrap:anywhere]">

@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
+import { Input } from "@/registry/default/ui/input"
 import {
   Menu,
   MenuGroup,
@@ -76,7 +77,6 @@ const secondaryText = cn("text-[var(--hui-color-foreground-base-secondary)]", me
 /** 13px: headings, diffs, the entry sentence. */
 const labelText =
   "[font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:20px]"
-const hairline = "border-[var(--hui-color-border-base-primary)]"
 const quietButton =
   "h-6 px-[var(--hui-space-2)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)]"
 
@@ -205,8 +205,7 @@ function AuditLog({
       data-slot="audit-log"
       aria-label={props["aria-labelledby"] ? undefined : labels.title}
       className={cn(
-        "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
-        hairline,
+        "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] text-[var(--hui-color-foreground-base-primary)]",
         "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
         className
       )}
@@ -236,9 +235,10 @@ function AuditLog({
             </span>
           </p>
           {searchable && (
-            <label className="flex min-h-8 min-w-0 items-center gap-2 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] px-2.5 text-[var(--hui-color-foreground-base-secondary)] focus-within:[outline:var(--hui-focus-ring)] @max-sm:w-full">
-              <SearchIcon aria-hidden="true" className="size-3.5 shrink-0" />
-              <input
+            <label className="relative w-full min-w-0 text-[var(--hui-color-foreground-base-secondary)] focus-within:text-[var(--hui-color-foreground-accent-primary)] @sm:w-48">
+              <SearchIcon aria-hidden="true" className="pointer-events-none absolute start-2.5 top-1/2 z-1 size-3.5 -translate-y-1/2" />
+              <Input
+                size="sm"
                 type="search"
                 aria-label={labels.search ?? defaultAuditLogLabels.search}
                 placeholder={labels.search}
@@ -250,7 +250,7 @@ function AuditLog({
                   event.stopPropagation()
                   setFilter({ ...filter, query: "" })
                 }}
-                className="min-w-0 flex-1 bg-transparent text-xs text-[var(--hui-color-foreground-base-primary)] outline-none placeholder:text-[var(--hui-color-foreground-base-secondary)]"
+                className="[&>input]:ps-[29px] [&>input::-webkit-search-cancel-button]:appearance-auto"
               />
             </label>
           )}

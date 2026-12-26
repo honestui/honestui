@@ -59,7 +59,7 @@ function DrawerBackdrop({ className, ...props }: DrawerPrimitive.Backdrop.Props)
       className={cn(
         // The Sheet backdrop, faded by swipe progress so it lightens as the
         // drawer is dragged away. Release timing follows the swipe velocity.
-        "fixed inset-0 z-[var(--hui-z-index-portal)] min-h-dvh bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] opacity-[calc(1-var(--drawer-swipe-progress,0))] [transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:[transition-duration:calc(var(--drawer-swipe-strength,1)*var(--hui-duration-drawer))] data-swiping:[transition-duration:0ms] [@media(prefers-reduced-transparency:reduce)]:bg-[var(--hui-color-overlay-black-a9)]",
+        "fixed inset-0 [backdrop-filter:var(--hui-blur-lg,blur(2px))] [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none] z-[var(--hui-z-index-portal)] min-h-dvh bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] opacity-[calc(1-var(--drawer-swipe-progress,0))] [transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] data-ending-style:opacity-0 data-starting-style:opacity-0 data-ending-style:[transition-duration:calc(var(--drawer-swipe-strength,1)*var(--hui-duration-drawer))] data-swiping:[transition-duration:0ms] [@media(prefers-reduced-transparency:reduce)]:bg-[var(--hui-color-overlay-black-a9)]",
         className
       )}
       {...props}
@@ -81,25 +81,25 @@ const popupClasses: Record<DrawerSide, string> = {
   bottom: cn(
     // Phone width edge to edge; on wider screens a centered column, so lines
     // and buttons do not stretch across the whole display.
-    "w-full max-w-[34rem] max-h-[calc(100dvh-var(--hui-space-12))] rounded-t-[var(--hui-radius-dialog,var(--hui-radius-4))] border-t-[0.5px] min-[34rem]:border-x-[0.5px]",
+    "w-full max-w-[34rem] max-h-[calc(100dvh-var(--hui-space-12))] rounded-t-[var(--hui-radius-dialog,var(--hui-radius-4))] border-t-[length:var(--hui-border-width-surface,1px)] min-[34rem]:border-x-[length:var(--hui-border-width-surface,1px)]",
     "[transform:translateY(calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px)))]",
     "[padding-bottom:max(env(safe-area-inset-bottom,0px),calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px)))] data-starting-style:[padding-bottom:0] data-ending-style:[padding-bottom:0]",
     "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-[var(--hui-space-12)] after:bg-inherit after:content-['']",
     "motion-safe:data-starting-style:[transform:translateY(100%)] motion-safe:data-ending-style:[transform:translateY(100%)]"
   ),
   top: cn(
-    "w-full max-w-[34rem] max-h-[calc(100dvh-var(--hui-space-12))] rounded-b-[var(--hui-radius-dialog,var(--hui-radius-4))] border-b-[0.5px] min-[34rem]:border-x-[0.5px] pt-[env(safe-area-inset-top,0px)]",
+    "w-full max-w-[34rem] max-h-[calc(100dvh-var(--hui-space-12))] rounded-b-[var(--hui-radius-dialog,var(--hui-radius-4))] border-b-[length:var(--hui-border-width-surface,1px)] min-[34rem]:border-x-[length:var(--hui-border-width-surface,1px)] pt-[env(safe-area-inset-top,0px)]",
     "[transform:translateY(var(--drawer-swipe-movement-y,0px))]",
     "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-full after:h-[var(--hui-space-12)] after:bg-inherit after:content-['']",
     "motion-safe:data-starting-style:[transform:translateY(-100%)] motion-safe:data-ending-style:[transform:translateY(-100%)]"
   ),
   right: cn(
-    "h-full w-[calc(100%-(--spacing(12)))] max-w-sm border-s-[0.5px]",
+    "h-full w-[calc(100%-(--spacing(12)))] max-w-sm border-s-[length:var(--hui-border-width-surface,1px)]",
     "[transform:translateX(var(--drawer-swipe-movement-x,0px))]",
     "motion-safe:data-starting-style:[transform:translateX(100%)] motion-safe:data-ending-style:[transform:translateX(100%)]"
   ),
   left: cn(
-    "h-full w-[calc(100%-(--spacing(12)))] max-w-sm border-e-[0.5px]",
+    "h-full w-[calc(100%-(--spacing(12)))] max-w-sm border-e-[length:var(--hui-border-width-surface,1px)]",
     "[transform:translateX(var(--drawer-swipe-movement-x,0px))]",
     "motion-safe:data-starting-style:[transform:translateX(-100%)] motion-safe:data-ending-style:[transform:translateX(-100%)]"
   ),
@@ -111,7 +111,7 @@ function DrawerHandle({ className, ...props }: React.ComponentProps<"div">) {
       aria-hidden="true"
       data-slot="drawer-handle"
       className={cn(
-        "mx-auto my-[var(--hui-space-3)] h-1 w-9 shrink-0 rounded-[var(--hui-radius-full)] bg-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] forced-colors:bg-[CanvasText]",
+        "mx-auto my-[var(--hui-space-3)] h-1 w-10 shrink-0 rounded-[var(--hui-radius-full)] bg-[var(--hui-color-border-field-hover,var(--hui-color-border-base-tertiary))] forced-colors:bg-[CanvasText]",
         className
       )}
       {...props}
@@ -156,7 +156,7 @@ function DrawerPopup({
           data-side={side}
           data-close-button={closeButton ? "" : undefined}
           className={cn(
-            "relative flex min-h-0 flex-col border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] outline-none",
+            "relative flex min-h-0 flex-col border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-dialog,var(--hui-shadow-overlay,var(--hui-shadow-floating)))] outline-none",
             // Drags follow the pointer with no easing; the release settles
             // with the drawer curve, faster after a quick flick.
             "[transition:transform_var(--hui-duration-drawer)_var(--hui-ease-drawer),padding-bottom_var(--hui-duration-drawer)_var(--hui-ease-drawer),opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:will-change-transform data-swiping:select-none data-swiping:[transition-duration:0ms] data-ending-style:[transition-duration:calc(var(--drawer-swipe-strength,1)*var(--hui-duration-drawer))]",
@@ -179,7 +179,7 @@ function DrawerPopup({
           </DrawerPrimitive.Content>
           {handle && side === "top" && <DrawerHandle />}
           {closeButton && (
-            <DrawerPrimitive.Close className="absolute end-[14px] top-[18px] z-2 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-2)] border border-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-overlay-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+            <DrawerPrimitive.Close className="absolute end-[14px] top-[18px] z-2 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-control-sm,7px)] border border-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-overlay-hover)] hover:text-[var(--hui-color-foreground-base-primary)] active:bg-[var(--hui-color-background-track)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
               <XIcon />
               <span className="sr-only">Close</span>
             </DrawerPrimitive.Close>

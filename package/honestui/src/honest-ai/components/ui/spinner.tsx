@@ -50,10 +50,10 @@ function Spinner({
         strokeWidth="2.75"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="size-full motion-safe:animate-spin motion-reduce:animate-[pulse_2s_ease-in-out_infinite] forced-colors:text-[CanvasText]"
+        className="size-full motion-safe:animate-spin forced-colors:text-[CanvasText]"
       >
-        <circle cx="12" cy="12" r="9" opacity="0.18" />
-        <path d="M12 3a9 9 0 0 1 9 9" />
+        <circle cx="12" cy="12" r="9" opacity="0.22" />
+        <path d="M8.56 3.685a9 9 0 0 1 12.27 10.07" />
       </svg>
       {!decorative && <span className="sr-only">{label}</span>}
     </span>

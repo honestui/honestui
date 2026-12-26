@@ -59,14 +59,14 @@ function ScrollBar({
       data-slot="scroll-area-scrollbar"
       orientation={orientation}
       className={cn(
-        "m-0.5 flex opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)_300ms] data-hovering:opacity-100 data-hovering:[transition-delay:0ms] data-scrolling:opacity-100 data-scrolling:[transition-delay:0ms] data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-1.5",
+        "m-0.5 flex opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)_400ms] data-hovering:opacity-100 data-hovering:[transition-delay:0ms] data-scrolling:opacity-100 data-scrolling:[transition-delay:0ms] data-[orientation=horizontal]:h-1.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-1.5",
         className
       )}
       {...props}
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_24%,transparent)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_40%,transparent)] active:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_50%,transparent)]"
+        className="relative flex-1 rounded-full forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none bg-[color-mix(in_srgb,var(--hui-color-foreground-base-primary)_36%,transparent)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_52%,transparent)] active:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_65%,transparent)]"
       />
     </ScrollAreaPrimitive.Scrollbar>
   )

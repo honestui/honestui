@@ -4,7 +4,10 @@ export default function KanbanListKanbanDemo() {
   return (
     <KanbanList
       ariaLabel="Call queue"
-      columns={["to-call", "called"]}
+      columns={[
+        { id: "to-call", name: "To call", progress: 0 },
+        { id: "called", name: "Called", progress: 1, color: "var(--hui-color-foreground-success-primary)" },
+      ]}
       defaultItems={[
         { id: "ava", company: "Northstar", name: "Ava Rodriguez", stage: "to-call", action: "+1 415 555 0142", note: "Referred by Marcus Lee", age: "12m" },
         { id: "liam", company: "Layers", name: "Liam Chen", stage: "to-call", action: "+1 206 555 0188", note: "Asked about the team plan", age: "38m" },

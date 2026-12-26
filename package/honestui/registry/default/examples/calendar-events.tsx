@@ -19,6 +19,7 @@ export default function CalendarEvents() {
         timeOff: "[&:not([data-selected])>button]:bg-[var(--hui-success-3)] [&:not([data-selected])>button]:text-[var(--hui-success-11)] forced-colors:[&>button]:underline forced-colors:[&>button]:underline-offset-4 forced-colors:[&:not([data-selected])>button]:bg-[Canvas] forced-colors:[&:not([data-selected])>button]:text-[CanvasText]",
       }}
       labels={{
+        labelNav: () => "Events navigation",
         labelDayButton: (date, modifiers) =>
           [
             date.toLocaleDateString("en-US", { dateStyle: "full" }),

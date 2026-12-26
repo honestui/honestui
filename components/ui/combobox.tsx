@@ -88,7 +88,7 @@ function ComboboxInput({
       <ComboboxPrimitive.Input
         data-slot="combobox-input"
         className={cn(
-          "min-w-12 flex-1 [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [line-height:var(--hui-line-height-regular)] outline-none [[data-slot=combobox-chip]+&]:ps-0.5",
+          "min-w-12 flex-1 [font-weight:var(--hui-font-weight-value,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-control)] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [line-height:var(--hui-line-height-regular)] outline-none [[data-slot=combobox-chip]+&]:ps-0.5",
           sizeValue === "sm" ? "ps-1.5" : "ps-2",
           className
         )}
@@ -132,9 +132,17 @@ function ComboboxInput({
       <ComboboxPrimitive.Input
         data-slot="combobox-input"
         className={cn(
+          // Reserve the button's hit area, including the 8px on either
+          // side added for touch. Tapping the last character edits the text.
           sizeValue === "sm"
-            ? "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-6.5"
-            : "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-7",
+            ? [
+                "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-7.5",
+                "pointer-coarse:has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-9.5",
+              ]
+            : [
+                "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-8",
+                "pointer-coarse:has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-10",
+              ],
           startAddon != null &&
             (sizeValue === "sm"
               ? "*:data-[slot=combobox-input]:ps-8"
@@ -233,7 +241,7 @@ function ComboboxPopup({
             data-slot="combobox-popup"
             data-density={density}
             className={cn(
-              "box-border flex max-h-[min(var(--available-height),320px)] min-w-[min(var(--anchor-width),var(--available-width))] max-w-(--available-width) origin-(--transform-origin) flex-col overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! data-ending-style:opacity-0 motion-safe:data-starting-style:scale-[0.97] data-starting-style:opacity-0 [&:has([data-slot=combobox-list]:empty):not(:has([data-slot=combobox-empty]:not(:empty)))]:border-0",
+              "box-border flex max-h-[min(var(--available-height),320px)] min-w-[min(var(--anchor-width),var(--available-width))] max-w-(--available-width) origin-(--transform-origin) flex-col overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! data-ending-style:opacity-0 motion-safe:data-starting-style:scale-[0.97] data-starting-style:opacity-0 [&:has([data-slot=combobox-list]:empty):not(:has([data-slot=combobox-empty]:not(:empty)))]:border-0",
               className
             )}
             {...props}
@@ -257,7 +265,7 @@ function ComboboxItem({
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       className={cn(
-        "relative flex items-center gap-[var(--hui-space-3)] whitespace-normal break-words min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] text-[var(--hui-color-foreground-base-primary)] outline-none in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:cursor-pointer data-highlighted:bg-[var(--hui-color-background-overlay-hover)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[var(--hui-space-5)]",
+        "relative flex items-center [font-weight:var(--hui-font-weight-item,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-control)] gap-[var(--hui-space-3)] whitespace-normal break-words min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] text-[var(--hui-color-foreground-base-primary)] outline-none in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:cursor-pointer data-highlighted:bg-[var(--hui-color-background-overlay-hover)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[var(--hui-space-5)]",
         className
       )}
       {...props}
@@ -278,7 +286,7 @@ function ComboboxSeparator({
   return (
     <ComboboxPrimitive.Separator
       className={cn(
-        "my-[var(--hui-space-2)] h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] [margin-inline:calc(var(--hui-space-2)*-1)] last:hidden",
+        "my-1.5 h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] mx-1.5 last:hidden",
         className
       )}
       data-slot="combobox-separator"
@@ -305,7 +313,7 @@ function ComboboxGroupLabel({
   return (
     <ComboboxPrimitive.GroupLabel
       className={cn(
-        "px-2.5 pt-2 pb-1.5 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-secondary)]",
+        "px-2.5 pt-2 pb-1 [font-size:var(--hui-font-size-control-xs,12px)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] text-[var(--hui-color-foreground-base-secondary)]",
         className
       )}
       data-slot="combobox-group-label"
@@ -383,7 +391,7 @@ function ComboboxStatus({
     <ComboboxPrimitive.Status
       data-slot="combobox-status"
       className={cn(
-        "px-3 py-2 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] font-medium text-[var(--hui-color-foreground-base-secondary)] empty:m-0 empty:p-0",
+        "px-3.5 py-2 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] font-medium text-[var(--hui-color-foreground-base-secondary)] empty:m-0 empty:p-0",
         className
       )}
       {...props}
@@ -406,7 +414,7 @@ function ComboboxChips({ className, ...props }: ComboboxPrimitive.Chips.Props) {
       data-hui=""
       data-slot="combobox-chips"
       className={cn(
-        "relative inline-flex min-h-[var(--hui-density-control-height,36px)] w-full flex-wrap items-center gap-1 rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] bg-clip-padding not-focus-within:not-has-aria-invalid:not-has-disabled:not-has-[input:read-only]:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-disabled:border-[var(--hui-color-border-base-primary)] p-[calc(--spacing(1)-1px)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] *:min-h-6 focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:outline-2 focus-within:outline-solid focus-within:outline-transparent focus-within:shadow-[var(--hui-focus-ring-field)] focus-within:outline-offset-[var(--hui-focus-ring-offset-inset-border)] has-disabled:pointer-events-none has-disabled:bg-[var(--hui-color-background-base-secondary)] has-aria-invalid:border-[var(--hui-color-border-danger-emphasis)] focus-within:has-aria-invalid:shadow-[var(--hui-focus-ring-field-danger)] focus-within:has-aria-invalid:border-[var(--hui-color-border-danger-emphasis-hover)] has-data-[size=lg]:min-h-[var(--hui-control-height-lg,44px)] has-data-[size=lg]:*:min-h-7 has-data-[size=sm]:min-h-[var(--hui-control-height-sm,var(--hui-space-8))] has-data-[size=sm]:*:min-h-5 dark:not-in-data-[slot=group]:bg-clip-border",
+        "relative inline-flex min-h-[var(--hui-density-control-height,36px)] w-full flex-wrap items-center gap-1 rounded-[var(--hui-radius-control,var(--hui-radius-2))] border border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] bg-clip-padding not-focus-within:not-has-aria-invalid:not-has-disabled:not-has-[input:read-only]:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-disabled:border-[var(--hui-color-border-base-primary)] p-[calc(--spacing(1)-1px)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] *:min-h-6 focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:outline-2 focus-within:outline-solid focus-within:outline-transparent focus-within:shadow-[var(--hui-focus-ring-field)] focus-within:outline-offset-[var(--hui-focus-ring-offset-inset-border)] has-disabled:pointer-events-none has-disabled:bg-[var(--hui-color-background-base-secondary)] has-aria-invalid:border-[var(--hui-color-border-danger-emphasis)] focus-within:has-aria-invalid:shadow-[var(--hui-focus-ring-field-danger)] focus-within:has-aria-invalid:border-[var(--hui-color-border-danger-emphasis-hover)] has-data-[size=lg]:min-h-[var(--hui-control-height-lg,44px)] has-data-[size=lg]:*:min-h-7 has-data-[size=sm]:min-h-[var(--hui-control-height-sm,var(--hui-space-8))] has-data-[size=sm]:*:min-h-5 dark:not-in-data-[slot=group]:bg-clip-border",
         className
       )}
       {...props}
@@ -432,7 +440,7 @@ function ComboboxChip({
       <ComboboxPrimitive.Chip
         data-slot="combobox-chip"
         className={cn(
-          "flex min-w-0 max-w-full items-center forced-colors:border-[0.5px] forced-colors:border-[CanvasText] rounded-[calc(var(--hui-radius-2)-3px)] bg-[var(--hui-color-background-base-primary-hover)] ps-2 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] font-medium text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+          "flex min-w-0 max-w-full items-center forced-colors:border forced-colors:border-[CanvasText] rounded-[max(0px,calc(var(--hui-radius-control,9px)-4px))] bg-[var(--hui-color-background-track)] [font-weight:var(--hui-font-weight-item,var(--hui-font-weight-regular))] ps-2 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] font-medium text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
           className
         )}
         {...props}

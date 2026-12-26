@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 // leaves room for the chevron drawn over the control.
 const nativeSelectVariants = cva(
   [
-    "box-border w-full min-w-0 cursor-pointer appearance-none truncate rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] motion-safe:[transition:var(--hui-transition-interactive)]",
+    "box-border w-full min-w-0 cursor-pointer appearance-none truncate rounded-[var(--hui-radius-control,var(--hui-radius-2))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-value,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] motion-safe:[transition:var(--hui-transition-interactive)]",
     // Focus: the field ring, the same as Input and the Select trigger.
     "focus:border-[var(--hui-color-border-accent-emphasis)] focus:outline-2 focus:outline-solid focus:outline-transparent focus:shadow-[var(--hui-focus-ring-field)] focus:outline-offset-[var(--hui-focus-ring-offset-inset-border)]",
     // Invalid: from Field validation (data-invalid) or a hand-set aria-invalid.
@@ -27,7 +27,7 @@ const nativeSelectVariants = cva(
     // padded rows with the overlay hover, and a trailing check on the chosen
     // row only. Other browsers keep the platform picker above.
     "supports-[appearance:base-select]:[appearance:base-select] supports-[appearance:base-select]:flex supports-[appearance:base-select]:items-center supports-[appearance:base-select]:py-0 supports-[appearance:base-select]:[&::picker-icon]:hidden",
-    "supports-[appearance:base-select]:[&::picker(select)]:[appearance:base-select] supports-[appearance:base-select]:[&::picker(select)]:box-border supports-[appearance:base-select]:[&::picker(select)]:my-1.5 supports-[appearance:base-select]:[&::picker(select)]:rounded-[var(--hui-radius-popup,var(--hui-radius-2))] supports-[appearance:base-select]:[&::picker(select)]:[border:0.5px_solid_var(--hui-color-border-overlay)] supports-[appearance:base-select]:[&::picker(select)]:bg-[var(--hui-color-background-overlay)] supports-[appearance:base-select]:[&::picker(select)]:p-[var(--hui-space-2)] supports-[appearance:base-select]:[&::picker(select)]:text-[var(--hui-color-foreground-base-primary)] supports-[appearance:base-select]:[&::picker(select)]:shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))]",
+    "supports-[appearance:base-select]:[&::picker(select)]:[appearance:base-select] supports-[appearance:base-select]:[&::picker(select)]:box-border supports-[appearance:base-select]:[&::picker(select)]:my-1.5 supports-[appearance:base-select]:[&::picker(select)]:rounded-[var(--hui-radius-popup,var(--hui-radius-2))] supports-[appearance:base-select]:[&::picker(select)]:[border:1px_solid_var(--hui-color-border-overlay)] supports-[appearance:base-select]:[&::picker(select)]:bg-[var(--hui-color-background-overlay)] supports-[appearance:base-select]:[&::picker(select)]:p-[var(--hui-space-2)] supports-[appearance:base-select]:[&::picker(select)]:text-[var(--hui-color-foreground-base-primary)] supports-[appearance:base-select]:[&::picker(select)]:shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))]",
     "supports-[appearance:base-select]:[&_option]:flex supports-[appearance:base-select]:[&_option]:cursor-pointer supports-[appearance:base-select]:[&_option]:items-center supports-[appearance:base-select]:[&_option]:gap-[var(--hui-space-3)] supports-[appearance:base-select]:[&_option]:min-h-[var(--hui-density-item-min-height,0px)] supports-[appearance:base-select]:[&_option]:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] supports-[appearance:base-select]:[&_option]:px-2.5 supports-[appearance:base-select]:[&_option]:py-[var(--hui-density-item-padding-block,var(--hui-space-3))] supports-[appearance:base-select]:[&_option]:bg-transparent supports-[appearance:base-select]:[&_option]:outline-none supports-[appearance:base-select]:[&_option]:[font-size:var(--hui-font-size-control,13px)] supports-[appearance:base-select]:[&_option]:[font-weight:var(--hui-font-weight-regular)] supports-[appearance:base-select]:[&_option:is(:hover,:focus-visible)]:bg-[var(--hui-color-background-overlay-hover)] supports-[appearance:base-select]:[&_option:disabled]:cursor-not-allowed supports-[appearance:base-select]:[&_option:disabled]:bg-transparent supports-[appearance:base-select]:[&_option:disabled]:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
     // The check is the Check icon as a mask, shown only on the chosen row so
     // other rows don't reserve empty space for it.
@@ -40,14 +40,14 @@ const nativeSelectVariants = cva(
   {
     variants: {
       size: {
-        sm: "h-[var(--hui-control-height-sm,var(--hui-space-8))] ps-[var(--hui-field-padding-inline,var(--hui-space-3))] pe-[calc(var(--hui-field-padding-inline,var(--hui-space-3))+var(--hui-space-4)+var(--hui-space-2))] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control-sm,var(--hui-font-size-small)))]",
+        sm: "h-[var(--hui-control-height-sm,var(--hui-space-8))] rounded-[var(--hui-radius-control-sm,var(--hui-radius-1))] [--hui-field-padding-inline:var(--hui-field-padding-inline-sm,9px)] [--hui-font-size-control:var(--hui-font-size-control-sm,13px)] ps-[var(--hui-field-padding-inline,var(--hui-space-3))] pe-[calc(var(--hui-field-padding-inline,var(--hui-space-3))+var(--hui-space-4)+var(--hui-space-2))] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control-sm,var(--hui-font-size-small)))]",
         default:
           "h-[var(--hui-density-control-height,36px)] ps-[var(--hui-field-padding-inline,var(--hui-space-3))] pe-[calc(var(--hui-field-padding-inline,var(--hui-space-3))+var(--hui-space-5)+var(--hui-space-3))]",
-        lg: "h-[var(--hui-control-height-lg,44px)] ps-[var(--hui-space-4)] pe-[calc(var(--hui-space-4)+var(--hui-space-5)+var(--hui-space-3))]",
+        lg: "h-[var(--hui-control-height-lg,44px)] rounded-[var(--hui-radius-control-lg,var(--hui-radius-3))] [--hui-field-padding-inline:var(--hui-field-padding-inline-lg,13px)] [--hui-font-size-control:var(--hui-font-size-control-lg,15px)] ps-[var(--hui-field-padding-inline)] pe-[calc(var(--hui-field-padding-inline)+var(--hui-space-5)+var(--hui-space-3))]",
       },
       variant: {
         outline:
-          "border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] not-focus:not-disabled:not-data-disabled:not-data-invalid:not-aria-invalid:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] disabled:border-[var(--hui-color-border-base-primary)] data-disabled:border-[var(--hui-color-border-base-primary)]",
+          "border border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] not-focus:not-disabled:not-data-disabled:not-data-invalid:not-aria-invalid:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] disabled:border-[var(--hui-color-border-base-primary)] data-disabled:border-[var(--hui-color-border-base-primary)]",
         text: "border-0 not-disabled:not-data-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] not-disabled:not-data-disabled:active:bg-[var(--hui-color-background-neutral-secondary)]",
       },
     },
@@ -95,11 +95,11 @@ function NativeSelect({
         aria-hidden="true"
         data-slot="native-select-icon"
         className={cn(
-          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-[var(--hui-color-foreground-base-secondary)]",
+          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-[var(--hui-color-foreground-base-secondary)] [select:disabled+&]:text-[var(--hui-color-foreground-base-disabled)] forced-colors:text-[ButtonText] forced-colors:[select:disabled+&]:text-[GrayText]",
           size === "sm"
-            ? "end-[var(--hui-field-padding-inline,var(--hui-space-3))] size-[var(--hui-space-4)]"
+            ? "end-[var(--hui-field-padding-inline-sm,9px)] size-3.5"
             : size === "lg"
-              ? "end-[var(--hui-space-4)] size-[var(--hui-space-5)]"
+              ? "end-[var(--hui-field-padding-inline-lg,13px)] size-[var(--hui-space-5)]"
               : "end-[var(--hui-field-padding-inline,var(--hui-space-3))] size-[var(--hui-space-5)]"
         )}
       />

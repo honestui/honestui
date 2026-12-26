@@ -76,11 +76,11 @@ function PaginationLink({
     // A rendered element such as a router Link keeps the button styling.
     className: cn(
       buttonVariants({
-        // Outline, not the primary fill: the current page is a place, and the
-        // screen's main action should stay the strongest thing on it.
+        // Use a raised edge and accent ink to distinguish the current page.
         variant: isActive ? "outline" : "ghost",
         size,
       }),
+      isActive && "text-[var(--hui-accent-11)] border-[var(--hui-color-border-accent-primary)] [font-weight:var(--hui-font-weight-semibold)]",
       "tabular-nums aria-disabled:cursor-not-allowed aria-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] aria-disabled:hover:bg-transparent aria-disabled:active:scale-100",
       className
     ),
@@ -150,7 +150,7 @@ function PaginationEllipsis({
   return (
     <span
       data-slot="pagination-ellipsis"
-      className={cn("flex min-w-7 justify-center text-[var(--hui-color-foreground-base-secondary)]", className)}
+      className={cn("flex min-w-6 items-center justify-center text-[var(--hui-color-foreground-base-tertiary)]", className)}
       {...props}
     >
       <MoreHorizontalIcon aria-hidden="true" className="size-4" />

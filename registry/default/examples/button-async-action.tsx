@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Check } from "honestui/icons";
 
 import { Button } from "@/registry/default/ui/button";
 
@@ -20,10 +21,10 @@ export default function ButtonAsyncAction() {
   return (
     <div className="flex flex-col items-center gap-3">
       <Button
-        className="min-w-36"
         loading={status === "saving"}
         onClick={() => setStatus("saving")}
       >
+        <Check aria-hidden="true" />
         Save changes
       </Button>
       <p

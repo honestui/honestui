@@ -37,7 +37,7 @@ export function HighlightedDemoCode({
       tabIndex={0}
     >
       {html ? <div dangerouslySetInnerHTML={{ __html: html }} /> : (
-        <pre className="no-scrollbar overflow-x-auto p-4">
+        <pre className="no-scrollbar min-w-0 overflow-x-auto px-4 py-3.5">
           <code>{code}</code>
         </pre>
       )}

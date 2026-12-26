@@ -28,12 +28,12 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 
 export default function ScheduleBuilderJobList() {
   return (
-    <div className="w-full max-w-2xl min-w-0">
+    <div className="@container/jobs w-full max-w-2xl min-w-0">
       <Table aria-label="Scheduled jobs">
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Job</TableHead>
-            <TableHead scope="col">Runs</TableHead>
+            <TableHead scope="col" className="@max-[24rem]/jobs:hidden">Runs</TableHead>
             <TableHead scope="col">Next run in Berlin</TableHead>
           </TableRow>
         </TableHeader>
@@ -45,11 +45,17 @@ export default function ScheduleBuilderJobList() {
               timeZone: "Europe/Berlin",
             })
 
+            const schedule = describeCron(job.cron, { locale: "en-US" })
             return (
               <TableRow key={job.name}>
-                <TableCell>{job.name}</TableCell>
-                <TableCell>{describeCron(job.cron, { locale: "en-US" })}</TableCell>
-                <TableCell>{next ? dateFormat.format(next.date) : "Never"}</TableCell>
+                <TableCell>
+                  {job.name}
+                  <span className="block text-xs font-normal text-balance text-muted-foreground @[24rem]/jobs:hidden">
+                    {schedule}
+                  </span>
+                </TableCell>
+                <TableCell className="@max-[24rem]/jobs:hidden">{schedule}</TableCell>
+                <TableCell className="text-balance tabular-nums">{next ? dateFormat.format(next.date) : "Never"}</TableCell>
               </TableRow>
             )
           })}

@@ -18,14 +18,14 @@ const projects = [
 
 export default function TableFramed() {
   return (
-    <Frame className="w-full min-w-0 max-w-2xl">
+    <Frame className="@container/budgets w-full min-w-0 max-w-2xl">
       <FramePanel>
         <Table aria-label="Project budgets">
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Project</TableHead>
-              <TableHead scope="col">Team</TableHead>
-              <TableHead scope="col">Phase</TableHead>
+              <TableHead scope="col" className="@max-[26rem]/budgets:hidden">Team</TableHead>
+              <TableHead scope="col" className="@max-[26rem]/budgets:hidden">Phase</TableHead>
               <TableHead scope="col" className="text-end">
                 Budget
               </TableHead>
@@ -34,20 +34,29 @@ export default function TableFramed() {
           <TableBody>
             {projects.map((project) => (
               <TableRow key={project.name}>
-                <TableCell className="font-medium">{project.name}</TableCell>
-                <TableCell>{project.team}</TableCell>
-                <TableCell>
+                <TableCell className="font-medium">
+                  {project.name}
+                  <span className="block text-xs font-normal text-muted-foreground @[26rem]/budgets:hidden">
+                    {project.team}
+                  </span>
+                </TableCell>
+                <TableCell className="@max-[26rem]/budgets:hidden">{project.team}</TableCell>
+                <TableCell className="@max-[26rem]/budgets:hidden">
                   <Badge variant="outline">Active</Badge>
                 </TableCell>
                 <TableCell className="text-end whitespace-nowrap tabular-nums">
                   {project.budget}
+                  <span className="mt-1 block @[26rem]/budgets:hidden">
+                    <Badge variant="outline">Active</Badge>
+                  </span>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
           <TableFooter>
             <TableRow>
-              <TableCell colSpan={3}>Total</TableCell>
+              <TableCell className="@[26rem]/budgets:hidden">Total</TableCell>
+              <TableCell colSpan={3} className="@max-[26rem]/budgets:hidden">Total</TableCell>
               <TableCell className="text-end whitespace-nowrap tabular-nums">$25,050</TableCell>
             </TableRow>
           </TableFooter>

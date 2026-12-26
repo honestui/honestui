@@ -57,6 +57,7 @@ export function DocsFrameworkSwitcher() {
       <DropdownMenuContent
         align="center"
         className={styles.frameworkMenu}
+        positionMethod="fixed"
         side="top"
         sideOffset={10}
       >

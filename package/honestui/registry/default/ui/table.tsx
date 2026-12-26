@@ -75,7 +75,7 @@ function TableFooter({ className, ...props }: ComponentPropsWithoutRef<"tfoot">)
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "[&>tr:last-child>*]:border-b-0 [&>tr:first-child>*]:border-t-[0.5px] [&>tr:first-child>*]:border-[var(--hui-color-border-base-primary)] [&>tr>*]:text-[var(--hui-color-foreground-base-primary)] [&>tr>*]:[font-weight:var(--hui-font-weight-semibold)]",
+        "bg-[var(--hui-color-background-base-secondary)] [&>tr]:bg-inherit [&>tr:last-child>*]:border-b-0 [&>tr:first-child>*]:border-t [&>tr:first-child>*]:border-[var(--hui-color-border-base-primary)] [&>tr>*]:text-[var(--hui-color-foreground-base-primary)] [&>tr>*]:[font-weight:var(--hui-font-weight-semibold)]",
         className
       )}
       {...props}
@@ -91,7 +91,7 @@ function TableRow({
     <tr
       data-slot="table-row"
       className={cn(
-        "h-[var(--hui-density-row-min-height,auto)] bg-[var(--table-row-background,var(--hui-color-background-base-primary))] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] in-data-[slot=table-body]:hover:bg-[var(--hui-color-background-base-secondary)] data-[state=selected]:bg-[var(--hui-color-background-row-selected,var(--hui-color-background-accent-primary))] data-[state=selected]:hover:bg-[var(--hui-color-background-accent-primary)] data-[state=selected]:[&>:first-child]:shadow-[inset_3px_0_var(--hui-color-background-accent-emphasis)] rtl:data-[state=selected]:[&>:first-child]:shadow-[inset_-3px_0_var(--hui-color-background-accent-emphasis)]",
+        "h-[var(--hui-density-row-min-height,auto)] bg-[var(--table-row-background,var(--hui-color-background-base-primary))] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] in-data-[slot=table-body]:hover:bg-[var(--hui-color-background-base-primary-hover)] data-[state=selected]:bg-[var(--hui-color-background-row-selected,var(--hui-color-background-accent-primary))] data-[state=selected]:hover:bg-[color-mix(in_oklab,var(--hui-accent-9)_12%,var(--hui-color-background-base-primary))] data-[state=selected]:[&>:first-child]:shadow-[inset_3px_0_var(--hui-color-background-accent-emphasis)] rtl:data-[state=selected]:[&>:first-child]:shadow-[inset_-3px_0_var(--hui-color-background-accent-emphasis)]",
         className
       )}
       {...props}
@@ -139,11 +139,11 @@ function TableHead({
         sort === "asc" ? "ascending" : sort === "desc" ? "descending" : undefined
       }
       className={cn(
-        "border-b-[0.5px] border-[var(--hui-color-border-base-primary)] bg-inherit px-[var(--hui-density-cell-padding-inline,var(--hui-space-4))] py-[var(--hui-density-header-padding-block,10px)] text-start align-middle text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-style:normal] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] [&[scope=row]]:[font-size:var(--hui-font-size-table-row-head,var(--hui-font-size-small))] [&[scope=row]]:[line-height:var(--hui-line-height-table-row-head,var(--hui-line-height-small))]",
+        "border-b-[0.5px] border-[var(--hui-color-border-base-primary)] bg-inherit px-[var(--hui-density-cell-padding-inline,var(--hui-space-4))] py-[var(--hui-density-header-padding-block,10px)] text-start align-middle text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-style:normal] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-small)] [&[scope=row]]:[font-size:var(--hui-font-size-table-row-head,var(--hui-font-size-small))] [&[scope=row]]:[line-height:var(--hui-line-height-table-row-head,var(--hui-line-height-small))]",
         // Anchor the button's hit area to the heading. A pinned cell already
         // establishes its own positioning context.
         !pinned && "has-[>[data-slot=table-sort]]:relative",
-        "has-[>[data-slot=table-sort]:hover]:bg-[var(--hui-color-background-base-primary-hover)]",
+        "has-[>[data-slot=table-sort]:hover]:bg-[var(--hui-color-background-neutral-secondary)] motion-safe:transition-colors",
         pinnedClassName(pinned),
         className
       )}
@@ -155,12 +155,12 @@ function TableHead({
           data-slot="table-sort"
           data-sorted={sort ? "" : undefined}
           onClick={() => onSort(sort === "asc" ? "desc" : "asc")}
-          className="group/table-sort [.text-end_&]:flex-row-reverse -mx-1.5 -my-1 inline-flex cursor-pointer items-center gap-1 align-middle rounded-[var(--hui-radius-1)] border-0 bg-transparent px-1.5 py-1 text-inherit outline-none [font:inherit] [letter-spacing:inherit] after:absolute after:inset-0 after:content-[''] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:after:[outline:var(--hui-focus-ring)] focus-visible:after:-outline-offset-2 data-sorted:text-[var(--hui-color-foreground-base-primary)]"
+          className="group/table-sort [.text-end_&]:flex-row-reverse -mx-1.5 -my-1 inline-flex cursor-pointer items-center gap-1 align-middle rounded-[var(--hui-radius-1)] border-0 bg-transparent px-1.5 py-1 text-inherit outline-none motion-safe:transition-colors [font:inherit] [letter-spacing:inherit] after:absolute after:inset-0 after:content-[''] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:after:[outline:var(--hui-focus-ring)] focus-visible:after:-outline-offset-2 data-sorted:text-[var(--hui-color-foreground-base-primary)]"
         >
           {children}
           <SortIcon
             aria-hidden="true"
-            className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] group-hover/table-sort:text-[var(--hui-color-foreground-base-secondary)] group-data-sorted/table-sort:text-[var(--hui-color-foreground-base-primary)]"
+            className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] group-hover/table-sort:text-[var(--hui-color-foreground-base-secondary)] group-data-sorted/table-sort:text-[var(--hui-accent-11)]"
           />
         </button>
       ) : (
@@ -183,7 +183,7 @@ function TableCell({
     <td
       data-slot="table-cell"
       className={cn(
-        "border-b-[0.5px] border-[var(--hui-color-border-base-primary)] bg-inherit px-[var(--hui-density-cell-padding-inline,var(--hui-space-4))] py-[var(--hui-density-cell-padding-block,var(--hui-space-4))] whitespace-normal [overflow-wrap:anywhere] text-[var(--table-cell-color,var(--hui-color-foreground-base-secondary))] in-data-[slot=table-body]:not-[[colspan]]:first:[--table-cell-weight:var(--hui-font-weight-medium)] in-data-[slot=table-body]:not-[[colspan]]:first:[--table-cell-color:var(--hui-color-foreground-base-primary)] in-data-[slot=table-body]:[td:first-child:has([data-slot=checkbox])+&]:[--table-cell-color:var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-style:normal] [font-weight:var(--table-cell-weight,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+        "border-b-[0.5px] border-[var(--hui-color-border-base-primary)] bg-inherit px-[var(--hui-density-cell-padding-inline,var(--hui-space-4))] py-[var(--hui-density-cell-padding-block,var(--hui-space-4))] whitespace-normal [overflow-wrap:anywhere] text-[var(--table-cell-color,var(--hui-color-foreground-base-secondary))] in-data-[slot=table-body]:not-[[colspan]]:first:[--table-cell-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] in-data-[slot=table-body]:not-[[colspan]]:first:[--table-cell-color:var(--hui-color-foreground-base-primary)] in-data-[slot=table-body]:[td:first-child:has([data-slot=checkbox])+&]:[--table-cell-color:var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-style:normal] [font-weight:var(--table-cell-weight,var(--hui-font-weight-value,400))] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-regular)]",
         pinnedClassName(pinned),
         className
       )}
@@ -200,7 +200,7 @@ function TableSectionHeader({
     <tr
       data-slot="table-section-header"
       className={cn(
-        "bg-[var(--hui-color-background-base-secondary)] text-start [&>th]:bg-inherit [&>th]:border-b-[0.5px] [&>th]:border-[var(--hui-color-border-base-primary)] [&>th]:px-[var(--hui-density-cell-padding-inline,var(--hui-space-4))] [&>th]:py-[var(--hui-space-3)] [&>th]:text-[var(--hui-color-foreground-base-primary)] [&>th]:[font-size:var(--hui-font-size-small)] [&>th]:[font-style:normal] [&>th]:[font-weight:var(--hui-font-weight-medium)] [&>th]:[letter-spacing:var(--hui-letter-spacing-small)] [&>th]:[line-height:var(--hui-line-height-small)]",
+        "bg-[var(--hui-color-background-neutral-primary)] text-start [&>th]:bg-inherit [&>th]:border-b-[0.5px] [&>th]:border-[var(--hui-color-border-base-primary)] [&>th]:px-[var(--hui-density-cell-padding-inline,var(--hui-space-4))] [&>th]:py-[var(--hui-space-3)] [&>th]:text-[var(--hui-color-foreground-base-primary)] [&>th]:[font-size:var(--hui-font-size-small)] [&>th]:[font-style:normal] [&>th]:[font-weight:var(--hui-font-weight-semibold)] [&>th]:[letter-spacing:var(--hui-letter-spacing-control)] [&>th]:[line-height:var(--hui-line-height-small)]",
         className
       )}
       {...props}

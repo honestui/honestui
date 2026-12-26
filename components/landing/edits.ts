@@ -11,7 +11,7 @@ export const EDITS: Record<string, readonly Edit[]> = {
   button: [
     {
       label: "Round the corners",
-      changes: [["rounded-[var(--hui-radius-3)]", "rounded-full"]],
+      changes: [["rounded-[var(--hui-radius-control-lg,var(--hui-radius-3))]", "rounded-full"]],
       preview: "[&_[data-slot=button]]:rounded-full",
     },
     {
@@ -21,7 +21,7 @@ export const EDITS: Record<string, readonly Edit[]> = {
     },
     {
       label: "Use a bolder label",
-      changes: [["[font-weight:var(--hui-font-weight-medium)]", "font-bold"]],
+      changes: [["[font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))]", "font-bold"]],
       preview: "[&_[data-slot=button]]:font-bold",
     },
   ],

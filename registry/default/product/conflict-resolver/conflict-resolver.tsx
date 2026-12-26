@@ -196,8 +196,7 @@ function ConflictResolver({
         data-slot="conflict-resolver"
         data-complete={complete ? "" : undefined}
         className={cn(
-          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
-          hairline,
+          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] text-[var(--hui-color-foreground-base-primary)]",
           divided,
           className
         )}
@@ -565,8 +564,8 @@ const optionCard = cn(
   "group/option relative flex min-w-0 cursor-pointer flex-col gap-2 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
   "motion-safe:transition-colors motion-safe:duration-150",
   "not-has-[:disabled]:hover:bg-[var(--hui-color-background-base-secondary)]",
-  "has-[:checked]:border-transparent has-[:checked]:bg-[var(--hui-color-background-neutral-primary)]",
-  "has-[:checked]:not-has-[:disabled]:hover:bg-[var(--hui-color-background-neutral-secondary)]",
+  "has-[:checked]:border-transparent has-[:checked]:bg-[var(--hui-color-background-row-selected)]",
+  "has-[:checked]:not-has-[:disabled]:hover:bg-[var(--hui-accent-3)]",
   optionFocus,
   "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
   "forced-colors:border-[CanvasText] forced-colors:has-[:checked]:border-[Highlight]!"
@@ -576,9 +575,9 @@ function RadioDot() {
   return (
     <span
       aria-hidden="true"
-      className="flex size-3.5 shrink-0 items-center justify-center rounded-full border-[0.5px] border-[var(--hui-color-border-base-tertiary)] bg-[var(--hui-color-background-base-primary)] group-has-[:checked]/option:border-transparent group-has-[:checked]/option:bg-[var(--hui-color-background-neutral-emphasis)] forced-colors:border-[CanvasText]"
+      className="flex size-3.5 shrink-0 items-center justify-center rounded-full border border-[var(--hui-color-border-choice)] bg-[var(--hui-color-background-panel)] shadow-[var(--hui-shadow-feather)] motion-safe:transition-colors group-has-[:checked]/option:border-transparent group-has-[:checked]/option:bg-[var(--hui-color-background-accent-emphasis)] group-has-[:checked]/option:shadow-[var(--hui-shadow-choice)] forced-colors:border-[CanvasText]"
     >
-      <span className="size-1.5 rounded-full bg-[var(--hui-color-foreground-base-emphasis)] opacity-0 group-has-[:checked]/option:opacity-100 forced-colors:bg-[Highlight]" />
+      <span className="size-1.5 rounded-full bg-[var(--hui-color-foreground-accent-emphasis)] opacity-0 group-has-[:checked]/option:opacity-100 forced-colors:bg-[Highlight]" />
     </span>
   )
 }
@@ -665,7 +664,7 @@ function CustomOption({
     >
       <label
         className={cn(
-          "group/option inline-flex w-fit cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-1)] py-[var(--hui-space-1)] hover:text-[var(--hui-color-foreground-base-primary)]",
+          "group/option inline-flex min-h-6 w-fit cursor-pointer items-center gap-[var(--hui-space-3)] pointer-coarse:min-h-11 rounded-[var(--hui-radius-1)] py-[var(--hui-space-1)] hover:text-[var(--hui-color-foreground-base-primary)]",
           optionFocus,
           secondaryText
         )}

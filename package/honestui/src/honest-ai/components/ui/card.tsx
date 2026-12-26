@@ -9,7 +9,7 @@ const cardVariants = cva(
     variants: {
       variant: {
         default:
-          "border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-soft)]",
+          "border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-soft)]",
         soft: "bg-[var(--hui-color-background-neutral-primary)]",
         mixed:
           "border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)]",
@@ -19,7 +19,7 @@ const cardVariants = cva(
       size: {
         default:
           "[--card-gap:var(--hui-space-6)] [--card-inset:var(--hui-space-7)] [--card-title-line-height:var(--hui-line-height-large)] [--card-title-size:var(--hui-panel-title-size,18px)] [--card-title-spacing:-0.028em]",
-        sm: "rounded-[var(--hui-radius-4)] [--card-gap:var(--hui-space-4)] [--card-inset:var(--hui-space-5)] [--card-title-line-height:var(--hui-line-height-regular)] [--card-title-size:var(--hui-font-size-regular)] [--card-title-spacing:-0.01em]",
+        sm: "rounded-[var(--hui-radius-4)] [--card-gap:var(--hui-space-4)] [--card-inset:var(--hui-space-5)] [--card-title-line-height:var(--hui-line-height-regular)] [--card-title-size:var(--hui-font-size-regular)] [--card-title-spacing:-0.018em]",
       },
     },
     defaultVariants: {
@@ -77,7 +77,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-description"
       className={cn(
-        "min-w-0 @max-[22rem]/card-header:col-span-full [overflow-wrap:anywhere] text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control-sm,13px)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+        "min-w-0 @max-[22rem]/card-header:col-span-full [overflow-wrap:anywhere] text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control-sm,13px)] [font-weight:var(--hui-font-weight-value,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-regular)]",
         className
       )}
       {...props}

@@ -111,11 +111,22 @@ test("a local drawing responds to keyboard input and source edits without a mode
   const exposure = view.getByRole("slider", { name: "Exposure" });
   const sky = view.getByRole("img", { name: /star trails/ });
   const trail = sky.locator("path").first();
+  // The renderer bounds the length of each path. Each trail starts with
+  // a move and an arc. Each stationary star has a move and a short stroke.
+  const skyMarks = () => sky.locator("path[stroke]").evaluateAll(paths => {
+    const commands = paths.map(path => path.getAttribute("d")).join("");
+    const trails = commands.match(/A/gi)?.length ?? 0;
+    const stars = (commands.match(/M/gi)?.length ?? 0) - trails;
+    return { trails, stars };
+  });
   const before = await trail.getAttribute("d");
+  expect(await skyMarks()).toEqual({ trails: 265, stars: 92 });
   await exposure.press("End");
   await expect(exposure).toHaveAttribute("aria-valuetext", "6 hr");
   await expect(trail).not.toHaveAttribute("d", before!);
   await expect(sky).toHaveAccessibleName(/90.3 degrees/);
+  expect(await skyMarks()).toEqual({ trails: 265, stars: 92 });
+  await expect(sky.locator("path:not([d])")).toHaveCount(0);
   await expect(exposure).toBeFocused();
   await view.getByRole("button", { name: "Open editor" }).click();
   const studio = page.locator('[data-slot="local-example"]');

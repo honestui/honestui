@@ -24,7 +24,7 @@ function FieldsetLegend({
     <FieldsetPrimitive.Legend
       data-slot="fieldset-legend"
       className={cn(
-        "mb-[var(--hui-space-3)] p-0 text-pretty text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-base)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-base)]",
+        "m-0 p-0 text-pretty text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-large)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.02em] [line-height:var(--hui-line-height-large)]",
         className
       )}
       {...props}

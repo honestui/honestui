@@ -29,6 +29,12 @@ const browser = await chromium.launch();
 async function showProductState(page, stage, slug) {
   const button = (name) => stage.getByRole("button", { name, exact: true });
   switch (slug) {
+    case "product/audit-log": {
+      const search = stage.getByRole("searchbox");
+      await search.fill("Northwind");
+      await search.blur();
+      break;
+    }
     case "product/async-action":
       await button("Archive Docs refresh").click();
       await button("Undo").waitFor();
@@ -78,7 +84,8 @@ async function settle(surface) {
 
 // Extend the preview's own background where a full form or table needs space.
 async function fitPreview(shot, file) {
-  const [r, g, b] = await sharp(shot).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer();
+  // Stay inside the stage when a fractional boundary rounds out to a page pixel.
+  const [r, g, b] = await sharp(shot).extract({ left: 4, top: 4, width: 1, height: 1 }).raw().toBuffer();
   await sharp(shot)
     .resize(WIDTH * 1.5, HEIGHT * 1.5, { fit: "contain", background: { r, g, b } })
     .webp({ quality: 84 })
@@ -138,17 +145,22 @@ const componentPopups = {
   "components/combobox": "combobox-popup",
   "components/context-menu": "context-menu-content",
   "components/dialog": "dialog-popup",
+  "components/drawer": "drawer-popup",
   "components/menu": "menu-popup",
   "components/menubar": "menubar-content",
+  "components/navigation-menu": "navigation-menu-popup",
   "components/popover": "popover-content",
+  "components/preview-card": "preview-card-content",
   "components/select": "select-content",
   "components/sheet": "sheet-popup",
   "components/toast": "toast-viewport",
+  "components/tooltip": "tooltip-content",
 };
 
 async function capturePopup(page, stage, slug, file) {
   const original = page.viewportSize();
   const sheet = slug === "components/sheet";
+  const drawer = slug === "components/drawer";
   const part = componentPopups[slug];
   const popup = page.locator(part === "toast-viewport"
     ? '[data-slot="toast-viewport"] > [data-position]'
@@ -167,6 +179,17 @@ async function capturePopup(page, stage, slug, file) {
       const canvas = stage.locator('[data-slot="context-menu-trigger"]');
       await canvas.click({ button: "right", position: { x: 128, y: 16 } });
       targets.push(canvas);
+    } else if (slug === "components/preview-card" || slug === "components/tooltip") {
+      // Keyboard focus keeps the hint open while hiding the page around it.
+      const trigger = slug === "components/tooltip"
+        ? stage.getByRole("button", { name: "Copy link" })
+        : stage.locator('[data-slot="preview-card-trigger"]');
+      await page.keyboard.press("Tab");
+      await trigger.focus();
+      targets.push(trigger.locator(".."));
+    } else if (slug === "components/navigation-menu") {
+      await stage.getByRole("button", { name: "Product", exact: true }).press("Enter");
+      targets.push(stage.locator('[data-slot="navigation-menu"]'));
     } else {
       const button = stage.locator("button").first();
       await button.click();
@@ -186,10 +209,10 @@ async function capturePopup(page, stage, slug, file) {
       [data-preview-surface], [data-preview-surface] * { visibility: visible !important; caret-color: transparent !important; }
       body { background: var(--background) !important; }
       [data-slot="context-menu-trigger"] > span { opacity: 0 !important; }
-      [data-slot="sheet-backdrop"] { visibility: visible !important; }
+      [data-slot="sheet-backdrop"], [data-slot="drawer-backdrop"] { visibility: visible !important; }
       [data-slot="toast-viewport"] { right: calc(50% - 180px) !important; bottom: 50% !important; }
     ` });
-    const clip = await page.evaluate(({ sheet }) => {
+    const clip = await page.evaluate(({ sheet, drawer }) => {
       const rects = [...document.querySelectorAll("[data-preview-surface]")].map(el => el.getBoundingClientRect());
       const left = Math.min(...rects.map(r => r.left));
       const right = Math.max(...rects.map(r => r.right));
@@ -197,8 +220,9 @@ async function capturePopup(page, stage, slug, file) {
       const bottom = Math.max(...rects.map(r => r.bottom));
       const width = Math.ceil(Math.max(right - left + 64, (bottom - top + 48) * 1.6));
       if (sheet) return { x: innerWidth - innerHeight * 1.6, y: 0, width: innerHeight * 1.6, height: innerHeight };
+      if (drawer) return { x: (innerWidth - width) / 2, y: innerHeight - width / 1.6, width, height: width / 1.6 };
       return { x: (left + right - width) / 2, y: (top + bottom - width / 1.6) / 2, width, height: width / 1.6 };
-    }, { sheet });
+    }, { sheet, drawer });
     const shot = await page.screenshot({ clip, caret: "hide", animations: "disabled" });
     await sharp(shot).resize(WIDTH * 1.5, HEIGHT * 1.5).webp({ quality: 86 }).toFile(file);
   } finally {
@@ -216,8 +240,10 @@ async function capture(page, slug, theme) {
   await page.addStyleTag({
     content: `
       nextjs-portal, [class*="notchLayer"], [class*="bottomBlur"], [class*="demoBar"] { display: none !important }
+      [class*="demoFrame"]::before { content: none !important }
+      [class*="demoFrame"] { background: var(--background) !important }
       [class*="demoStage"] { border-radius: 0 !important; box-shadow: none !important }
-      ${/^(shaders|ai)\//.test(slug) ? "" : '[class*="demoStage"] [data-align] { min-height: 480px !important }'}
+      ${/^(shaders|ai)\//.test(slug) ? "" : '[class*="demoStage"] [data-align]:has(> [data-slot="preview"]) { min-height: 480px !important }'}
       ${slug.startsWith("charts/") && slug.endsWith("/static")
         ? '[class*="demoStage"] [data-align] { aspect-ratio: 8 / 5; min-height: 0 !important }'
         : ""}
@@ -227,7 +253,37 @@ async function capture(page, slug, theme) {
   const stage = page.locator('[class*="demoStage"]').first();
   if (!(await stage.count())) return false;
   await stage.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(3500);
+  if (slug === "components/skeleton") {
+    await stage.locator('[data-slot="skeleton"]').first().waitFor();
+    await settle(stage);
+  } else {
+    await page.waitForTimeout(3500);
+  }
+  if (slug === "components/progress") {
+    await stage.getByRole("button", { name: "Start import" }).click();
+    // The progress value changes every 400ms. Poll on frames so a retry
+    // interval cannot skip over the desired value.
+    await page.waitForFunction(() =>
+      document.querySelector('[class*="demoStage"] [role="progressbar"][aria-valuenow="60"]'),
+    );
+    await stage.getByRole("button", { name: "Pause" }).click();
+    await page.mouse.move(0, 0);
+    await settle(stage);
+  }
+  if (slug === "components/otp-field") {
+    await stage.locator('[data-slot="otp-field-input"]').first().pressSequentially("482");
+    await settle(stage);
+  }
+  if (slug === "components/input") {
+    await stage.getByRole("textbox", { name: "Email address" }).fill("ada@example.com");
+    await settle(stage);
+  }
+  if (slug === "components/input-group") {
+    const search = stage.getByRole("searchbox");
+    await search.fill("Desk lamp");
+    await search.blur();
+    await settle(stage);
+  }
   if (Object.hasOwn(componentPopups, slug)) {
     await capturePopup(page, stage, slug, file);
     return true;
@@ -238,8 +294,8 @@ async function capture(page, slug, theme) {
   }
   const popup = slug.startsWith("product/") ? await showProductState(page, stage, slug) : null;
   if (slug.startsWith("product/")) await settle(popup ?? stage);
-  const component = slug.startsWith("components/");
-  const clip = await (popup ?? stage).evaluate((element, component) => {
+  const fitControls = /^(components|product)\//.test(slug);
+  const clip = await (popup ?? stage).evaluate((element, fitControls) => {
     const box = element.getBoundingClientRect();
     if (element.dataset.slot === "popover-content") {
       const width = Math.max(box.width + 56, (box.height + 48) * 1.6);
@@ -256,15 +312,28 @@ async function capture(page, slug, theme) {
       const rect = node.getBoundingClientRect();
       const media = /^(canvas|svg|img|video)$/i.test(node.tagName);
       if (rect.width < 2 || rect.height < 2 || (!media && rect.width > box.width - 30)) continue;
-      if (getComputedStyle(node).visibility === "hidden") continue;
+      const style = getComputedStyle(node);
+      if (style.visibility === "hidden") continue;
+      // Empty centering wrappers and translated fills don't paint their
+      // whole bounding box. Measure the controls and tracks inside instead.
+      if (fitControls) {
+        if (node.matches('[data-slot="progress-indicator"], [data-slot="meter-indicator"]')) continue;
+        const wrapper = node.childElementCount && !media && rect.width > box.width - 60
+          && style.borderWidth === "0px" && style.backgroundColor === "rgba(0, 0, 0, 0)"
+          && style.backgroundImage === "none" && style.boxShadow === "none"
+          && ![...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+        if (wrapper) continue;
+      }
       left = Math.min(left, Math.max(rect.left, box.left));
       top = Math.min(top, Math.max(rect.top, box.top));
       right = Math.max(right, Math.min(rect.right, box.right));
       bottom = Math.max(bottom, Math.min(rect.bottom, box.bottom));
     }
     if (left === Infinity) [left, top, right, bottom] = [box.left, box.top, box.right, box.bottom];
-    const width = Math.min(box.width, box.height * 1.6, Math.max(400, right - left + 72, Math.min((bottom - top + 48) * 1.6, component ? box.width : 560)));
-    const height = Math.min(box.height, Math.max(width / 1.6, component ? bottom - top + 48 : 0));
+    const contentHeight = bottom - top + 48;
+    const width = Math.min(box.width, box.height * 1.6,
+      Math.max(400, right - left + 72, Math.min(contentHeight * 1.6, fitControls ? box.width : 560)));
+    const height = Math.min(box.height, Math.max(width / 1.6, fitControls ? contentHeight : 0));
     const fits = bottom - top + 32 <= height;
     const x = (left + right) / 2 - width / 2;
     const y = fits ? (top + bottom) / 2 - height / 2 : top - 24;
@@ -274,15 +343,15 @@ async function capture(page, slug, theme) {
       width,
       height,
     };
-  }, component);
+  }, fitControls);
   const shot = await page.screenshot({ clip, fullPage: true });
-  if (component && clip.height > clip.width / 1.6) {
+  if (fitControls && clip.height > clip.width / 1.6) {
     await fitPreview(shot, file);
     return true;
   }
   await sharp(shot)
     .resize(WIDTH * 1.5, HEIGHT * 1.5, { fit: "cover", position: "top" })
-    .webp({ quality: 74 })
+    .webp({ quality: fitControls ? 86 : 74 })
     .toFile(file);
   return true;
 }

@@ -51,13 +51,13 @@ export function DataTableColumnHeader<TData, TValue>({
       >
         <span>{title}</span>
         {sorted === "asc" ? (
-          <ArrowUpIcon aria-hidden className="size-3" />
+          <ArrowUpIcon aria-hidden className="size-3 text-[var(--hui-accent-11)]" />
         ) : sorted === "desc" ? (
-          <ArrowDownIcon aria-hidden className="size-3" />
+          <ArrowDownIcon aria-hidden className="size-3 text-[var(--hui-accent-11)]" />
         ) : (
           <ChevronsUpDownIcon
             aria-hidden
-            className="size-3 opacity-0 motion-safe:transition-opacity group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60"
+            className="size-3 opacity-0 pointer-coarse:opacity-80 motion-safe:transition-opacity group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60"
           />
         )}
       </Button>

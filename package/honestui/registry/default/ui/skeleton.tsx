@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 const ANIMATIONS = {
   shimmer:
-    "motion-safe:animate-[hui-skeleton_2s_linear_infinite] [--skeleton-highlight:--alpha(var(--color-white)/52%)] motion-safe:bg-[image:linear-gradient(105deg,transparent_32%,var(--skeleton-highlight)_50%,transparent_68%)] motion-safe:bg-[length:200%_100%] motion-safe:bg-fixed dark:[--skeleton-highlight:--alpha(var(--color-white)/4%)]",
+    "motion-safe:animate-[hui-skeleton_2s_linear_infinite] [--skeleton-highlight:var(--hui-skeleton-highlight,rgb(255_255_255/52%))] motion-safe:bg-[image:linear-gradient(105deg,transparent_32%,var(--skeleton-highlight)_50%,transparent_68%)] motion-safe:bg-[length:200%_100%] motion-safe:bg-fixed",
   // Cheaper to paint than the shimmer, for a long table or a whole page.
   pulse: "motion-safe:animate-pulse",
   none: "",

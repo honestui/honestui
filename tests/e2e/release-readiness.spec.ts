@@ -580,6 +580,12 @@ test("landing edit switches change the component and its source", async ({
   await expect
     .poll(async () => (await button.boundingBox())!.height)
     .toBeGreaterThan(before);
+  await edits.getByText("Round the corners").click();
+  await expect(button).toHaveCSS("border-top-left-radius", "11px");
+  await expect(source.locator("ins", { hasText: "rounded-full" })).toBeHidden();
+  await edits.getByText("Use a bolder label").click();
+  await expect(button).toHaveCSS("font-weight", "700");
+  await expect(source.locator("ins", { hasText: "font-bold" })).toBeVisible();
 });
 
 test("landing switch edits resize the actual track and thumb together", async ({ page }) => {
@@ -778,7 +784,12 @@ test("landing accent control recolors the wave", async ({ page }) => {
   await expect(code).toHaveText('data-accent-color="orange"');
   await bar.getByRole("slider", { name: "Radius" }).press("ArrowRight");
   await expect(code).toContainText('style={{ "--hui-radius-1": "6.3px"');
+  const signUp = page.getByRole("button", { name: "Continue with GitHub" });
+  await expect(signUp).toHaveCSS("border-top-left-radius", "9.5px");
+  await bar.getByRole("slider", { name: "Radius" }).press("Home");
+  await expect(signUp).toHaveCSS("border-top-left-radius", "0px");
   await bar.getByRole("button", { name: "Reset" }).click();
+  await expect(signUp).toHaveCSS("border-top-left-radius", "9px");
   await expect(code).toBeHidden();
   await expect(bar.getByRole("button", { name: "Copy attributes" })).toBeDisabled();
 });
@@ -1085,26 +1096,137 @@ for (const colorScheme of ["light", "dark"] as const) {
     await preview.scrollIntoViewIfNeeded();
     const upgrade = preview.locator("button").filter({ hasText: "Upgrade" });
     await expect(upgrade).toBeVisible();
-    await page.getByRole("button", { name: "Customize" }).click();
 
     const backgrounds = new Set<string>();
     for (const accent of ["Red", "Green", "Amber", "Mint", "Orange", "Blue"]) {
+      await page.getByRole("button", { name: "Customize" }).click();
       await chooseCustomizerOption(page, "Accent color", accent);
+      await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+      await page.mouse.move(0, 0);
       const [color, background] = await upgrade.evaluate((button) => {
         const style = getComputedStyle(button);
         return [style.color, style.backgroundColor];
       });
       expect(wcagContrast(color, background), accent).toBeGreaterThanOrEqual(4.5);
       backgrounds.add(background);
+
+      // The highlight changes the actual color behind the label. Sample the
+      // rendered fill in each pointer state, including while the mouse is down.
+      expect(await renderedLabelContrast(upgrade), accent).toBeGreaterThanOrEqual(4.5);
+      await upgrade.hover();
+      expect(await renderedLabelContrast(upgrade), `${accent} hover`).toBeGreaterThanOrEqual(4.5);
+      await page.mouse.down();
+      expect(await renderedLabelContrast(upgrade), `${accent} pressed`).toBeGreaterThanOrEqual(4.5);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
     }
     expect(backgrounds.size).toBe(6);
-
-    // Blue is selected last. Check the highlight behind the white label.
-    await page.getByRole("button", { name: "Done" }).click();
-    await upgrade.hover();
-    expect(await renderedLabelContrast(upgrade)).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+test("each radius preset rounds every step and its button in the same direction", async ({ page }) => {
+  await page.goto("/docs/components/button");
+  const button = page.locator('[data-component-preview="button-demo"]').getByRole("button", { name: "Publish" });
+  await expect(button).toBeVisible();
+  await page.getByRole("button", { name: "Customize" }).click();
+
+  let previous: number[] | undefined;
+  for (const [name, radius] of [
+    ["None", "0px"],
+    ["Extra small", "2px"],
+    ["Small", "5px"],
+    ["Medium", "9px"],
+    ["Large", "13px"],
+    ["Extra large", "19px"],
+  ]) {
+    await chooseCustomizerOption(page, "Radius", name);
+    await expect(button).toHaveCSS("border-top-left-radius", radius);
+    const steps = await button.evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return [1, 2, 3, 4, 5, 6].map((step) =>
+        parseFloat(styles.getPropertyValue(`--hui-radius-${step}`)),
+      );
+    });
+    if (previous) {
+      for (const [index, step] of steps.entries()) {
+        expect(step, `${name} radius ${index + 1}`).toBeGreaterThan(previous[index]);
+      }
+    } else {
+      expect(steps).toEqual([0, 0, 0, 0, 0, 0]);
+    }
+    previous = steps;
+  }
+});
+
+test("revealing options in a fixed panel or toolbar leaves the document in place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/components/button");
+  const y = await page.evaluate(() => {
+    window.scrollTo({ top: 120, behavior: "instant" });
+    return window.scrollY;
+  });
+  const reveal = (item: Locator) => item.evaluate((element) => {
+    element.scrollIntoView({ block: "start", behavior: "instant" });
+    return window.scrollY;
+  });
+  await page.getByRole("button", { name: /^Documentation framework:/ }).click();
+  const html = page.getByRole("menuitemradio", { name: "HTML", exact: true });
+  await expect(html).toBeVisible();
+  expect.soft(await reveal(html)).toBe(y);
+  await page.keyboard.press("Escape");
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.getByRole("combobox", { name: "Effects" }).click();
+  const flat = page.getByRole("option", { name: "Flat" });
+  await expect(flat).toBeVisible();
+  expect(await reveal(flat)).toBe(y);
+});
+
+test("closing the customizer restores focus unless a preview has already taken it", async ({ page }) => {
+  await page.goto("/docs/components/button");
+  const trigger = page.getByRole("button", { name: "Customize" });
+  const sheet = page.locator('[data-slot="sheet-popup"]');
+  await trigger.focus();
+  await trigger.press("Enter");
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  const publish = page.locator('[data-component-preview="button-demo"]').getByRole("button", { name: "Publish" });
+  await sheet.getByRole("button", { name: "Done" }).click();
+  await publish.focus();
+  await expect(sheet).toHaveCount(0);
+  await expect(publish).toBeFocused();
+});
+
+test("flat buttons show a press through color without adding depth", async ({ page }) => {
+  await page.goto("/docs/components/button");
+  const demo = page.locator('[data-component-preview="button-demo"]');
+  await page.getByRole("button", { name: "Customize" }).click();
+  await chooseCustomizerOption(page, "Effects", "Flat");
+  await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+
+  for (const name of ["Publish", "Save draft"]) {
+    const button = demo.getByRole("button", { name });
+    await expect(button).toHaveCSS("background-image", "none");
+    await button.hover();
+    const hoverColor = await button.evaluate((element) => getComputedStyle(element).backgroundColor);
+    await page.mouse.down();
+    try {
+      const pressed = await button.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { active: element.matches(":active"), color: style.backgroundColor, shadow: style.boxShadow };
+      });
+      expect(pressed.active).toBe(true);
+      expect(pressed.color).not.toBe(hoverColor);
+      expect(pressed.shadow).not.toContain("inset");
+    } finally {
+      await page.mouse.up();
+    }
+  }
+});
 
 test("every theme customizer dimension updates previews and persists", async ({
   page,
@@ -1127,7 +1249,7 @@ test("every theme customizer dimension updates previews and persists", async ({
         "0 1px 2px oklch(0 0 0 / 0.12), 0 5px 12px oklch(0 0 0 / 0.08)",
       fontTitle: 'Georgia, "Times New Roman", serif',
       gray: "mauve",
-      radius: "4px",
+      radius: "8px",
       spacing: "10px",
     });
 
@@ -1148,7 +1270,7 @@ test("every theme customizer dimension updates previews and persists", async ({
         "0 1px 2px oklch(0 0 0 / 0.12), 0 5px 12px oklch(0 0 0 / 0.08)",
       fontTitle: 'Georgia, "Times New Roman", serif',
       gray: "mauve",
-      radius: "4px",
+      radius: "8px",
       spacing: "10px",
     });
   const swatch = page.getByRole("button", { name: "Customize" }).locator("[style*='--swatch']");
@@ -1172,7 +1294,7 @@ test("theme customization reaches dialog and select portal content", async ({
     .toMatchObject({
       accent: "orange",
       fontTitle: 'Georgia, "Times New Roman", serif',
-      radius: "4px",
+      radius: "8px",
       spacing: "10px",
     });
 
@@ -1190,7 +1312,7 @@ test("theme customization reaches dialog and select portal content", async ({
     .toMatchObject({
       accent: "orange",
       fontTitle: 'Georgia, "Times New Roman", serif',
-      radius: "4px",
+      radius: "8px",
       spacing: "10px",
     });
 });

@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/registry/default/ui/button"
 import {
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
@@ -65,11 +64,7 @@ export function DataTablePagination({
       value: String(size),
     }))
 
-  const iconButtonClass = buttonVariants({
-    variant: "link",
-    size: "icon",
-    className: "h-7 min-w-7 w-auto px-1 pointer-coarse:h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:after:hidden",
-  })
+  const pageButtonClass = "h-7 w-auto min-w-7 px-1 text-[length:var(--hui-font-size-control-sm,13px)] pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:after:hidden"
 
   return (
     <div
@@ -111,8 +106,10 @@ export function DataTablePagination({
         {rangeStart}-{rangeEnd} of {totalRows}
       </span>
 
+      {/* This row sizes to its page links. Inline-size containment would
+          give the navigation zero intrinsic width in the wrapping footer. */}
       <Pagination
-        className="mx-0 w-auto justify-end"
+        className="@container-normal mx-0 w-auto max-w-full justify-end"
         aria-label={caption?.trim() ? `${caption} pagination` : "Table pagination"}
       >
         <PaginationContent>
@@ -126,7 +123,7 @@ export function DataTablePagination({
                   onClick={() => table.previousPage()}
                 />
               }
-              className={cn(iconButtonClass)}
+              className={pageButtonClass}
             >
               <ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />
             </PaginationLink>
@@ -144,13 +141,7 @@ export function DataTablePagination({
                       onClick={() => table.setPageIndex(item.page)}
                     />
                   }
-                  className={cn(
-                    iconButtonClass,
-                    "tabular-nums",
-                    item.page === pageIndex
-                      ? "text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]"
-                      : "text-[var(--hui-color-foreground-base-secondary)]"
-                  )}
+                  className={pageButtonClass}
                 >
                   {item.page + 1}
                 </PaginationLink>
@@ -172,7 +163,7 @@ export function DataTablePagination({
                   onClick={() => table.nextPage()}
                 />
               }
-              className={cn(iconButtonClass)}
+              className={pageButtonClass}
             >
               <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
             </PaginationLink>

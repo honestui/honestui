@@ -496,7 +496,7 @@ export function DataGridRoot<TData>({
         className={cn(
           "@container/grid w-full min-w-0",
           children ? "space-y-[var(--hui-density-gap,var(--hui-space-4))]" :
-            "overflow-clip rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]",
+            "overflow-clip rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]",
           className
         )}
       >
@@ -557,7 +557,7 @@ export function DataGridFrame({
     <div
       data-slot="data-grid-frame"
       className={cn(
-        "min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)]",
+        "min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-feather)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-base-primary)]",
         className,
       )}
       {...props}

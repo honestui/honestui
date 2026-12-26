@@ -2,14 +2,36 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { open } from "./harness.mjs"
 
-async function render(html) {
-  const { page, errors } = await open("components.html")
+async function render(html, options) {
+  const { page, errors } = await open("components.html", options)
   await page.evaluate((markup) => {
     document.body.innerHTML = markup
     return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   }, html)
   return { page, errors }
 }
+
+test("tapping the end of a value edits it without clearing the selection", async () => {
+  const { page, errors } = await render(`
+    <hui-combobox value="sfo" aria-label="City">
+      <div class="hui-combobox-item" data-value="sfo">San Francisco, California</div>
+    </hui-combobox>`, { hasTouch: true, viewport: { width: 320, height: 720 } })
+  const input = page.getByRole("combobox", { name: "City" })
+  const clear = page.getByRole("button", { name: "Clear selection" })
+  await clear.waitFor()
+  assert.equal(await input.inputValue(), "San Francisco, California")
+  const position = await input.evaluate(node => ({
+    x: node.clientWidth - parseFloat(getComputedStyle(node).paddingInlineEnd) - 1,
+    y: node.clientHeight / 2,
+  }))
+  await input.tap({ position })
+  assert.equal(await input.evaluate(node => node === document.activeElement), true)
+  assert.equal(await input.inputValue(), "San Francisco, California")
+  await clear.tap()
+  assert.equal(await input.inputValue(), "")
+  assert.deepEqual(errors, [])
+  await page.close()
+})
 
 test("typeahead and selected values use the option text without its leading icon", async () => {
   const { page, errors } = await render(`

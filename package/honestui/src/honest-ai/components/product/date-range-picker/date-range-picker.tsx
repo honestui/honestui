@@ -592,10 +592,11 @@ function triggerClassNames({ invalid }: TriggerStyleInput): string {
   return cn(
     // Sized and typeset like Input and Select, so the trigger lines up with them
     // in a form row.
-    "inline-flex h-[var(--hui-density-control-height,36px)] pointer-coarse:min-h-[44px] pointer-coarse:after:hidden w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] bg-[var(--hui-color-background-base-primary)]! text-start text-[var(--hui-color-foreground-base-primary)] shadow-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [transition:var(--hui-transition-interactive)]",
+    "inline-flex h-[var(--hui-density-control-height,36px)] pointer-coarse:min-h-11 pointer-coarse:after:hidden w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-control,var(--hui-radius-2))] border text-start text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-field)] [font-size:var(--hui-font-size-control,14px)] [font-weight:var(--hui-font-weight-value,400)] [letter-spacing:var(--hui-letter-spacing-control)] motion-safe:[transition:var(--hui-transition-interactive)]",
+    "data-readonly:bg-[var(--hui-color-background-base-secondary)]! disabled:bg-[var(--hui-color-background-base-secondary)]! disabled:border-[var(--hui-color-border-base-primary)] disabled:shadow-none",
     invalid
-      ? "border-[var(--hui-color-border-danger-emphasis)]"
-      : "border-[var(--hui-color-border-base-secondary)]! data-open:border-[var(--hui-color-foreground-base-secondary)]!"
+      ? "border-[var(--hui-color-border-danger-emphasis)] bg-[var(--hui-color-background-field-invalid)]! data-open:shadow-[var(--hui-focus-ring-field-danger)] forced-colors:border-dashed"
+      : "border-[var(--hui-color-border-field)] bg-[var(--hui-color-background-field)]! not-data-readonly:not-disabled:not-data-open:hover:border-[var(--hui-color-border-field-hover)] data-open:border-[var(--hui-color-border-accent-emphasis)] data-open:shadow-[var(--hui-focus-ring-field)]"
   )
 }
 

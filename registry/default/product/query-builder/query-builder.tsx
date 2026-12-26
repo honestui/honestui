@@ -62,14 +62,14 @@ export {
 const smallText =
   "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
 
-/** Height of one condition row: a small control plus the row's 2px inset and hairline border. */
-const rowHeight = "h-[calc(var(--hui-control-height-sm,var(--hui-space-8))+5px)]"
+/** A small control with a 2px inset and a 1px border on each side. */
+const rowHeight = "h-[calc(var(--hui-control-height-sm,var(--hui-space-8))+6px)]"
 
 /** A borderless part of a condition row: field, operator, or value. */
-const segment = "h-[var(--hui-control-height-sm,var(--hui-space-8))] min-h-0 rounded-[calc(var(--hui-radius-2)-2px)]"
+const segment = "h-[var(--hui-control-height-sm,var(--hui-space-8))] min-h-0 rounded-[var(--hui-radius-control-sm,7px)]"
 
 function SegmentDivider() {
-  return <span aria-hidden="true" className="hidden @min-[26rem]/rule:block h-4 w-[0.5px] shrink-0 bg-[var(--hui-color-border-base-primary)]" />
+  return <span aria-hidden="true" className="hidden @min-[26rem]/rule:block h-4 w-px shrink-0 bg-[var(--hui-color-border-overlay)]" />
 }
 
 /**
@@ -172,7 +172,7 @@ function QueryBuilder({
         aria-label={props["aria-labelledby"] ? undefined : labels.rootGroup(value.combinator)}
         data-slot="query-builder"
         className={cn(
-          "@container flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel)] p-[var(--hui-space-4)]",
+          "@container flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] p-[var(--hui-space-4)] pointer-coarse:[--hui-control-height-sm:44px]",
           className,
         )}
         {...props}
@@ -450,8 +450,8 @@ function ConditionRow({
       aria-label={labels.condition(path)}
       data-slot="query-builder-condition"
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] @min-[26rem]/rule:flex min-w-0 items-center gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] p-[2px]",
-        "@min-[26rem]/rule:min-h-[calc(var(--hui-control-height-sm,var(--hui-space-8))+5px)]",
+        "grid grid-cols-[minmax(0,1fr)_auto] @min-[26rem]/rule:flex min-w-0 items-center gap-[var(--hui-space-1)] rounded-[calc(var(--hui-radius-control-sm,7px)+3px)] border border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] shadow-[var(--hui-shadow-field)] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] p-[2px]",
+        "@min-[26rem]/rule:min-h-[calc(var(--hui-control-height-sm,var(--hui-space-8))+6px)]",
       )}
     >
       <Select

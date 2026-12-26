@@ -1,13 +1,17 @@
 /* Documentation shell: the wave header, the sidebar, and the notch toolbar. */
 
-.shell {
-  --docs-header: 144px;
-  --docs-gutter: 20px;
-  /* Room the notch toolbar takes at the bottom of the window. */
+/* Keep controls revealed by the keyboard or a fragment link above the
+   floating toolbar. The document owns the scrollport. */
+:global(html):has(.shell) {
   --dock-height: 46px;
   --dock-bottom: max(14px, env(safe-area-inset-bottom));
   --docs-notch: calc(var(--dock-height) + var(--dock-bottom));
+  scroll-padding-bottom: calc(var(--docs-notch) + 12px);
+}
 
+.shell {
+  --docs-header: 144px;
+  --docs-gutter: 20px;
   position: relative;
   background: var(--background);
 }
@@ -19,7 +23,7 @@
 }
 
 @media (pointer: coarse) {
-  .shell {
+  :global(html):has(.shell) {
     --dock-height: 54px;
   }
 }

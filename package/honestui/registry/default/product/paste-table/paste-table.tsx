@@ -358,7 +358,7 @@ function PasteTable({
       {session ? (
         <div
           data-slot="paste-table-surface"
-          className="flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)]"
+          className="flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)]"
         >
           <ReviewHeader
             labels={labels}
@@ -564,7 +564,7 @@ function PasteTable({
         </div>
       ) : (
         <>
-          <Field disabled={disabled} className="gap-3 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-4 shadow-[var(--hui-shadow-feather)]">
+          <Field disabled={disabled} className="gap-3 rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] p-4 shadow-[var(--hui-shadow-soft)]">
             <FieldLabel className="flex flex-wrap items-center gap-2">
               <ClipboardPaste aria-hidden="true" className="size-4" />
               {labels.pasteLabel}

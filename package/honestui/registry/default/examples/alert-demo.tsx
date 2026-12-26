@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Mail } from "honestui/icons"
 
 import {
   Alert,
@@ -17,14 +18,14 @@ export default function AlertDemo() {
 
   return (
     <Form
-      className="grid w-full max-w-sm gap-4 rounded-sm border-[0.5px] bg-card p-4 sm:p-5"
+      className="grid w-full max-w-sm gap-4 rounded-[var(--hui-radius-card)] border border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] p-4 shadow-[var(--hui-shadow-soft)] sm:p-5"
       onSubmit={(event) => {
         event.preventDefault()
         setSentTo(email)
       }}
     >
       <div className="space-y-1">
-        <h3 className="text-base font-medium text-foreground">Invite a teammate</h3>
+        <h3 className="text-base font-semibold tracking-tight text-foreground">Invite a teammate</h3>
         <p className="text-sm text-muted-foreground">
           They will join the Design workspace as a member.
         </p>
@@ -41,7 +42,8 @@ export default function AlertDemo() {
           required
         />
       </Field>
-      <Alert variant={sentTo ? "success" : "default"}>
+      <Alert variant={sentTo ? "success" : "info"}>
+        <Mail aria-hidden="true" />
         <AlertTitle>{sentTo ? "Invite sent" : "Before you invite"}</AlertTitle>
         <AlertDescription>
           {sentTo
@@ -49,7 +51,7 @@ export default function AlertDemo() {
             : "Invitations expire after seven days. You can revoke one at any time."}
         </AlertDescription>
       </Alert>
-      <Button type="submit">{sentTo ? "Resend invite" : "Send invite"}</Button>
+      <Button variant="accent" type="submit">{sentTo ? "Resend invite" : "Send invite"}</Button>
     </Form>
   )
 }

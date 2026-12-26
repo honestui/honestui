@@ -16,7 +16,7 @@ import {
 } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/registry/default/ui/button"
+import { Button, buttonVariants } from "@/registry/default/ui/button"
 import {
   Progress,
   ProgressIndicator,
@@ -949,9 +949,10 @@ function FileUploadBrowse({
     <span
       aria-hidden="true"
       data-slot="file-upload-browse"
+      data-disabled={controller.disabled || undefined}
       className={cn(
-        "mt-[var(--hui-space-4)] inline-flex h-7 shrink-0 items-center justify-center rounded-[var(--hui-radius-1)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]",
-        "motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)]",
+        buttonVariants({ variant: "outline", size: "sm" }),
+        "pointer-events-none mt-[var(--hui-space-4)] pointer-coarse:after:hidden",
         !controller.disabled &&
           "group-hover/dropzone:bg-[var(--hui-color-background-base-primary-hover)]",
         controller.disabled && "text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
@@ -1078,7 +1079,7 @@ function FileUploadList({
     <ul
       data-slot="file-upload-list"
       className={cn(
-        "m-0 mt-[var(--hui-space-3)] w-full list-none overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-0 first:mt-0",
+        "m-0 mt-[var(--hui-space-3)] w-full list-none overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] p-0 first:mt-0",
         "[&>li+li]:border-t-[0.5px] [&>li+li]:border-t-[var(--hui-color-border-base-primary)]",
         className
       )}

@@ -7,7 +7,7 @@ description: Let people start an action, submit a form, or open a menu or dialog
 
 ## Overview
 
-A button does something: it publishes a page, submits a form, or opens a menu. Use one `default` button per view for the main action, and quieter variants for the rest.
+A button publishes a page, submits a form, or opens a menu. Give the main action the strongest visual weight. In the example above, Publish uses the accent color, Save draft has an outline, and Cancel has no visible border.
 
 If pressing it takes people to another page, use a link. A link can still [look like a button](#link-that-looks-like-a-button). For an on and off control, use [Toggle](/docs/components/toggle) or [Switch](/docs/components/switch).
 
@@ -76,7 +76,7 @@ Name the action: "Save changes" and "Delete project" say more than "Submit" and 
 
 ### Variants
 
-Choose by how important the action is. Save the two destructive variants for actions that delete or remove something.
+Use `default` for a neutral primary button or `accent` to draw attention to one action. Use `secondary`, `outline`, or `ghost` for alternatives. Save the two destructive variants for actions that delete or remove something.
 
 <ComponentPreview name="button-variants" previewClassName="h-auto" />
 
@@ -103,7 +103,9 @@ Five square sizes, from 24 to 48 px, fit table rows, toolbars, and floating acti
 
 ### Disabled and loading
 
-A disabled button cannot be focused, so explain nearby why it is unavailable. <ForReact>While work is running, set `loading`: a spinner takes the place of the icon, the label stays, and clicks are ignored until it is done.</ForReact><ForHtml>While work is running, keep the label and add a spinner so people know which action is pending.</ForHtml>
+A disabled button cannot be focused, so explain nearby why it is unavailable. <ForReact>Set `loading` during a request to keep focus on the button and ignore repeated clicks.</ForReact><ForHtml>Keep the action label visible, set `aria-busy="true"`, and guard against repeated clicks while the request runs.</ForHtml>
+
+Use a leading icon when the button sits beside other actions. The spinner replaces it without moving the row. For a text-only button, set a minimum width that fits the label and spinner in your longest translation.
 
 <ComponentPreview
   name="button-states"
@@ -112,7 +114,7 @@ A disabled button cannot be focused, so explain nearby why it is unavailable. <F
 
 ### Saving
 
-Press the button to see the whole sequence. It ignores further clicks during the request, and the result appears next to it. [Async Action](/docs/product/async-action) adds errors and undo.
+Press Save changes and watch the checkmark. The spinner takes up the same space, so the label and nearby actions stay still. The button keeps keyboard focus and ignores further clicks during the request. [Async Action](/docs/product/async-action) adds errors and undo.
 
 <ComponentPreview
   name="button-async-action"
@@ -194,7 +196,10 @@ People cannot open it in a new tab, and screen readers do not list it as a link.
 
 ```tsx
 // Good
-<Button loading={pending}>Save changes</Button>
+<Button loading={pending}>
+  <Check aria-hidden="true" />
+  Save changes
+</Button>
 ```
 
 ```html portable

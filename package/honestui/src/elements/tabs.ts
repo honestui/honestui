@@ -46,6 +46,7 @@ export class HuiTabs extends HuiElement {
   static observedAttributes = ["value", "orientation"]
 
   #resize: ResizeObserver | null = null
+  #direction: MutationObserver | null = null
   #observed = new Set<HTMLElement>()
   #revealed = false
 
@@ -77,7 +78,7 @@ export class HuiTabs extends HuiElement {
       }
       const next = nextByKey(event, this.findAll("tabs-trigger"), tab, {
         orientation: this.orientation,
-        rtl: isRtl(this),
+        rtl: isRtl(this.closestPart(tab, "tabs-list") ?? this),
       })
       if (!next) return
       event.preventDefault()
@@ -98,11 +99,21 @@ export class HuiTabs extends HuiElement {
     this.listen(this, "scroll", (event) => {
       if (event.target instanceof Element && event.target.matches(".hui-tabs-list")) this.#markEdges()
     }, { capture: true, passive: true })
+    const relayout = (mirrored: boolean) => {
+      this.#moveIndicator(mirrored)
+      this.#revealActive("instant")
+    }
     if (typeof ResizeObserver === "function") {
-      this.#resize = new ResizeObserver(() => {
-        this.#moveIndicator()
-        this.#revealActive("instant")
-      })
+      this.#resize = new ResizeObserver(() => relayout(false))
+    }
+    // A mirrored tab list often has exactly the same dimensions.
+    this.#direction = new MutationObserver((changes) => {
+      const lists = this.findAll("tabs-list")
+      if (changes.some(change => lists.some(list => change.target.contains(list)))) relayout(true)
+    })
+    this.#direction.observe(this, { attributeFilter: ["dir"], subtree: true })
+    for (let ancestor = this.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      this.#direction.observe(ancestor, { attributeFilter: ["dir"] })
     }
   }
 
@@ -138,6 +149,8 @@ export class HuiTabs extends HuiElement {
   }
 
   protected teardown() {
+    this.#direction?.disconnect()
+    this.#direction = null
     this.#resize?.disconnect()
     this.#observed.clear()
     this.#resize = null
@@ -153,8 +166,14 @@ export class HuiTabs extends HuiElement {
     if (value === this.value) return
     const before = tabs.findIndex((item, index) => this.#valueOf(item, index) === this.value)
     const after = tabs.indexOf(tab)
-    this.dataset.activationDirection =
-      before === -1 ? "none" : this.orientation === "vertical" ? (after > before ? "down" : "up") : after > before ? "right" : "left"
+    if (before === -1) {
+      this.dataset.activationDirection = "none"
+    } else if (this.orientation === "vertical") {
+      this.dataset.activationDirection = after > before ? "down" : "up"
+    } else {
+      const rtl = isRtl(this.closestPart(tab, "tabs-list") ?? this)
+      this.dataset.activationDirection = (after > before) !== rtl ? "right" : "left"
+    }
     this.value = value
     this.emit("change", { value })
   }
@@ -231,7 +250,7 @@ export class HuiTabs extends HuiElement {
   }
 
   /** Write the selected tab's box to the indicator, which the styles animate. */
-  #moveIndicator() {
+  #moveIndicator(mirrored = false) {
     for (const list of this.findAll("tabs-list")) {
       const indicator = list.querySelector<HTMLElement>(":scope > .hui-tab-indicator")
       const active = list.querySelector<HTMLElement>(":scope > .hui-tabs-trigger[data-active]")
@@ -251,9 +270,10 @@ export class HuiTabs extends HuiElement {
       const measurable = scaleX > Number.EPSILON && scaleY > Number.EPSILON
       const left = measurable ? (tab.left - container.left) / scaleX + list.scrollLeft - list.clientLeft : active.offsetLeft
       const top = measurable ? (tab.top - container.top) / scaleY + list.scrollTop - list.clientTop : active.offsetTop
-      // The first placement must not animate in from an empty box.
-      const first = indicator.hidden || !style.getPropertyValue("--active-tab-width")
-      if (first) style.transition = "none"
+      // Only the selection should travel across the row.
+      const instant = mirrored || indicator.hidden || !style.getPropertyValue("--active-tab-width")
+      const previousTransition = style.transition
+      if (instant) style.transition = "none"
       indicator.hidden = false
       style.setProperty("--active-tab-left", `${left}px`)
       style.setProperty("--active-tab-top", `${top}px`)
@@ -261,9 +281,9 @@ export class HuiTabs extends HuiElement {
       style.setProperty("--active-tab-height", `${height}px`)
       style.setProperty("--active-tab-right", `${list.scrollWidth - left - width}px`)
       style.setProperty("--active-tab-bottom", `${list.scrollHeight - top - height}px`)
-      if (first) {
+      if (instant) {
         void indicator.offsetWidth
-        style.transition = ""
+        style.transition = previousTransition
       }
     }
   }

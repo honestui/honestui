@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { LoaderCircle as LoaderCircleIcon } from "honestui/icons";
+import { AtSign } from "honestui/icons";
 
 import { Button } from "@/registry/default/ui/button";
 import {
@@ -31,13 +31,17 @@ export default function FormServerError() {
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const username = String(formData.get("username") ?? "");
+    if (pending) return;
+    const form = event.currentTarget;
+    const username = String(new FormData(form).get("username") ?? "");
     setErrors({});
+    setStatus("");
     setPending(true);
     const serverErrors = await submitUsername(username);
-    setErrors(serverErrors);
     setPending(false);
+    // The person may have edited the field while the request was in flight.
+    if (new FormData(form).get("username") !== username) return;
+    setErrors(serverErrors);
     setStatus(
       serverErrors.username
         ? ""
@@ -55,6 +59,7 @@ export default function FormServerError() {
           required
           autoComplete="off"
           onChange={() => {
+            setStatus("");
             setErrors((current) =>
               current.username ? {} : current
             );
@@ -62,10 +67,8 @@ export default function FormServerError() {
         />
         <FieldError match={Boolean(errors.username)}>{errors.username}</FieldError>
       </Field>
-      <Button type="submit" disabled={pending}>
-        {pending && (
-          <LoaderCircleIcon className="animate-spin" aria-hidden="true" />
-        )}
+      <Button type="submit" loading={pending}>
+        <AtSign aria-hidden="true" />
         Reserve username
       </Button>
       <p aria-live="polite" className="min-h-[var(--hui-space-5)] text-[length:var(--hui-font-size-mini)] text-[var(--hui-color-foreground-base-secondary)]">

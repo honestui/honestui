@@ -267,8 +267,8 @@ function OverflowToolbar({ className, children, ...props }: OverflowToolbarProps
         data-slot="overflow-toolbar"
         // If the pinned actions alone are too wide, they scroll instead of being cut off.
         className={cn(
-          // A hairline surface around 32px controls: 4px inset, 2px between controls.
-          "w-full min-w-0 gap-[var(--hui-space-1)] overflow-x-auto overflow-y-clip rounded-[var(--hui-radius-3)] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-[var(--hui-space-2)]",
+          // The corner follows the control, its 4px inset and the outside border.
+          "w-full min-w-0 gap-[var(--hui-space-1)] overflow-x-auto overflow-y-clip rounded-[calc(var(--hui-radius-control-sm,7px)+var(--hui-space-2)+1px)] p-[var(--hui-space-2)]",
           className
         )}
         {...props}

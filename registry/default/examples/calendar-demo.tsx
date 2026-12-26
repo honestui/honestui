@@ -12,7 +12,7 @@ export default function CalendarDemo() {
       mode="single"
       selected={date}
       onSelect={setDate}
-      className="rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]"
+      className="rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] p-3 shadow-[var(--hui-shadow-soft)]"
     />
   )
 }

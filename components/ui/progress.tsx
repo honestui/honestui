@@ -116,7 +116,7 @@ function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
     <ProgressPrimitive.Label
       data-slot="progress-label"
       className={cn(
-        "min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-family:var(--hui-font-body)] [font-size:var(--hui-font-size-control-sm,13px)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]",
+        "min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-family:var(--hui-font-body)] [font-size:var(--hui-font-size-control-sm,13px)] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-small)]",
         className
       )}
       {...props}
@@ -129,7 +129,7 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
     <ProgressPrimitive.Track
       data-slot="progress-track"
       className={cn(
-        "relative block h-[var(--hui-track-height,6px)] w-full overflow-clip rounded-[var(--hui-radius-full)] bg-[var(--hui-progress-track-color,var(--hui-color-background-track,var(--hui-color-background-neutral-secondary)))] forced-colors:bg-[Canvas] forced-colors:outline forced-colors:outline-[CanvasText]",
+        "relative block h-[var(--hui-track-height,6px)] w-full overflow-clip shadow-[var(--hui-shadow-track)] rounded-[var(--hui-radius-full)] bg-[var(--hui-progress-track-color,var(--hui-color-background-track,var(--hui-color-background-neutral-secondary)))] forced-colors:bg-[Canvas] forced-colors:outline forced-colors:outline-[CanvasText]",
         className
       )}
       {...props}
@@ -146,7 +146,7 @@ function ProgressIndicator({
     <ProgressPrimitive.Indicator
       data-slot="progress-indicator"
       className={cn(
-        "h-full rounded-[inherit] bg-[var(--hui-progress-color,var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis)))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-progress-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-progress-percentage,0))*1%))] data-indeterminate:origin-center data-indeterminate:opacity-60 data-indeterminate:[transform:none] data-indeterminate:[clip-path:inset(0_30%_round_999px)] motion-safe:data-indeterminate:[clip-path:none] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:data-indeterminate:origin-left rtl:motion-safe:data-indeterminate:origin-right rtl:motion-safe:data-indeterminate:[animation-direction:reverse] motion-safe:data-indeterminate:opacity-100 motion-safe:data-indeterminate:[animation:progress-indeterminate-sweep_1.2s_var(--hui-ease-in-out)_infinite] motion-safe:data-indeterminate:[transition:none]",
+        "h-full rounded-[inherit] shadow-[var(--hui-shadow-fill)] bg-[var(--hui-progress-color,var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis)))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-progress-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-progress-percentage,0))*1%))] data-indeterminate:origin-center data-indeterminate:opacity-60 data-indeterminate:[transform:none] data-indeterminate:[clip-path:inset(0_30%_round_999px)] motion-safe:data-indeterminate:[clip-path:none] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)] motion-safe:data-indeterminate:origin-left rtl:motion-safe:data-indeterminate:origin-right rtl:motion-safe:data-indeterminate:[animation-direction:reverse] motion-safe:data-indeterminate:opacity-100 motion-safe:data-indeterminate:[animation:progress-indeterminate-sweep_1.2s_var(--hui-ease-in-out)_infinite] motion-safe:data-indeterminate:[transition:none]",
         className
       )}
       style={(state) => ({
@@ -169,7 +169,7 @@ function ProgressValue({
     <ProgressPrimitive.Value
       data-slot="progress-value"
       className={cn(
-        "shrink-0 text-end text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-family:var(--hui-font-body)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] group-data-[variant=circular]/progress:absolute group-data-[variant=circular]/progress:top-1/2 group-data-[variant=circular]/progress:left-1/2 group-data-[variant=circular]/progress:-translate-x-1/2 group-data-[variant=circular]/progress:-translate-y-1/2 group-data-[variant=circular]/progress:whitespace-nowrap group-data-[variant=circular]/progress:text-center group-data-[variant=circular]/progress:[font-weight:var(--hui-font-weight-medium)]",
+        "shrink-0 text-end text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-family:var(--hui-font-body)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-small)] group-data-[variant=circular]/progress:absolute group-data-[variant=circular]/progress:top-1/2 group-data-[variant=circular]/progress:left-1/2 group-data-[variant=circular]/progress:-translate-x-1/2 group-data-[variant=circular]/progress:-translate-y-1/2 group-data-[variant=circular]/progress:whitespace-nowrap group-data-[variant=circular]/progress:text-center group-data-[variant=circular]/progress:[font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))]",
         className
       )}
       {...props}

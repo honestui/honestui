@@ -154,11 +154,6 @@ for (const [name, entry] of registry) {
     code = code.replace('aria-labelledby="manage-users-caption"', 'aria-labelledby="manage-users-caption" data-parent-value="manage-users"');
     rewritten.set(path.join(root, entry.file), code);
   }
-  if (name === "form-server-error") {
-    code = code.replace(/\{pending && \(\s*(<LoaderCircleIcon[^>]+>)\s*\)}/,
-      '<span className="contents" data-form-spinner hidden>$1</span>');
-    rewritten.set(path.join(root, entry.file), code);
-  }
   if (name === "alert-with-icon-action") {
     code = code.replace('<span className="text-sm font-medium">', '<span data-alert-summary className="text-sm font-medium">')
       .replace('<StatusIcon aria-hidden="true" />', '<InfoIcon className="hui-alert-state-icon" data-alert-icon="review" aria-hidden="true" /><TriangleAlertIcon className="hui-alert-state-icon" data-alert-icon="later" aria-hidden="true" hidden /><CircleCheckIcon className="hui-alert-state-icon" data-alert-icon="secured" aria-hidden="true" hidden />');
@@ -169,15 +164,10 @@ for (const [name, entry] of registry) {
       '<CircleCheckIcon className="hui-alert-state-icon" data-alert-icon="success" aria-hidden="true" hidden /><CircleAlertIcon className="hui-alert-state-icon" data-alert-icon="error" aria-hidden="true" />');
     rewritten.set(path.join(root, entry.file), code);
   }
-  if (name === "dialog-form-submit" || name === "alert-dialog-async") {
-    code = code.replace(/\{(?:pending &&|saving \?) \(\s*(<LoaderCircleIcon[\s\S]*?\/>)\s*\)(?: : null)?}/,
-      '<span className="contents" data-form-spinner hidden>$1</span>');
-    if (name === "alert-dialog-async") {
-      code = `import { Spinner } from "@/registry/default/ui/spinner"\n${code.replace('"use client"', "")}`.replace('{status === "failed" && (', '{(')
-        .replace("<AlertDialogBody>", "<AlertDialogBody hidden data-dialog-failure>")
-        .replace("loading={pending}", "data-dialog-action")
-        .replace(/Remove Dana(\s*<\/Button>)/, '<span className="contents" data-form-spinner hidden><Spinner decorative /></span>\nRemove Dana$1');
-    }
+  if (name === "alert-dialog-async") {
+    code = code.replace('{status === "failed" && (', '{(')
+      .replace("<AlertDialogBody>", "<AlertDialogBody hidden data-dialog-failure>")
+      .replace("loading={pending}", "data-dialog-action loading={pending}");
     rewritten.set(path.join(root, entry.file), code);
   }
   if (name === "dialog-close-confirmation") {
@@ -210,12 +200,8 @@ for (const [name, entry] of registry) {
   if (name === "button-async-action" || name === "spinner-button") {
     const duration = code.match(/},\s*(\d+)\)|setStatus\("saved"\),\s*(\d+)\)/)?.slice(1).find(Boolean);
     code = code.replace("<Button", `<Button data-save-duration="${duration}"`);
-    if (name === "button-async-action") {
-      code = `import { Spinner } from "@/registry/default/ui/spinner"\n${code.replace('"use client";', "")}`
-        .replace('loading={status === "saving"}', "")
-        .replace(/(\s)Save changes\n/, '$1<span className="contents" data-save-spinner hidden><Spinner decorative /></span>\nSave changes\n');
-    } else {
-      code = code.replace("{saving && <Spinner decorative />}", '<span className="contents" data-save-spinner hidden><Spinner decorative /></span>')
+    if (name === "spinner-button") {
+      code = code.replace("{saving && <Spinner decorative />}", '<Spinner decorative data-form-spinner hidden />')
         .replace('{saving ? "Saving changes…" : "Save changes"}', '<span className="contents" data-save-label>Save changes</span>');
     }
     rewritten.set(path.join(root, entry.file), code);

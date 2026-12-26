@@ -16,7 +16,7 @@ export default function InputGroupSearch() {
   const [query, setQuery] = React.useState("");
 
   return (
-    <div className="grid w-full max-w-sm gap-2">
+    <div className="grid w-full max-w-80 gap-[var(--hui-field-gap,6px)]">
       <Label htmlFor={id}>
         Search products
       </Label>
@@ -43,7 +43,7 @@ export default function InputGroupSearch() {
           </InputGroupAddon>
         )}
       </InputGroup>
-      <p className="text-sm text-muted-foreground" aria-live="polite">
+      <p className="text-[13px] text-muted-foreground" aria-live="polite">
         {query ? `Searching for ${query}` : "Enter a product name."}
       </p>
     </div>

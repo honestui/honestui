@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Check, File } from "honestui/icons"
+import { Check, FileText } from "honestui/icons"
 
 import { Button } from "@/registry/default/ui/button"
 
@@ -9,21 +9,21 @@ export default function ButtonDemo() {
   const [status, setStatus] = useState("Unpublished changes")
 
   return (
-    <div className="grid w-full max-w-sm gap-4">
+    <div className="@container/actions grid w-full max-w-[18.75rem] gap-4 text-[var(--hui-color-foreground-base-primary)]">
       <div className="flex items-center gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)]">
-          <File className="size-5" aria-hidden="true" />
+        <span className="grid size-10 shrink-0 place-items-center rounded-[var(--hui-radius-2)] bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)] ring-1 ring-[var(--hui-accent-5)] ring-inset">
+          <FileText className="size-5" aria-hidden="true" />
         </span>
         <div>
-          <p className="text-sm font-semibold tracking-tight">Release notes</p>
-          <p role="status" className="text-[13px] text-muted-foreground">
+          <p className="text-[15px] font-semibold tracking-tight">Release notes</p>
+          <p role="status" className="text-[13px] text-[var(--hui-color-foreground-base-secondary)]">
             {status}
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1 border-t pt-4 max-sm:[&_button]:px-2 sm:gap-2">
-        <Button onClick={() => setStatus("Published")}>
-          <Check aria-hidden="true" />
+      <div className="flex flex-wrap items-center gap-2 @max-[18rem]/actions:gap-1.5 @max-[18rem]/actions:[&_button]:px-2.5 @max-[16rem]/actions:[&_button]:px-2">
+        <Button variant="accent" onClick={() => setStatus("Published")}>
+          <Check className="@max-[16rem]/actions:hidden" aria-hidden="true" />
           Publish
         </Button>
         <Button variant="outline" onClick={() => setStatus("Draft saved")}>

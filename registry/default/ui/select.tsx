@@ -336,19 +336,19 @@ function SelectRoot(props: SelectRootProps) {
 SelectRoot.displayName = "Select"
 
 const selectTriggerVariants = cva(
-  "flex items-center justify-between rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] outline-none select-none [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] motion-safe:[transition:var(--hui-transition-interactive)] not-data-disabled:not-data-readonly:hover:cursor-pointer data-readonly:bg-[var(--hui-color-background-base-secondary)] data-invalid:border-[var(--hui-color-border-danger-emphasis)] aria-invalid:border-[var(--hui-color-border-danger-emphasis)] data-invalid:focus-visible:shadow-[var(--hui-focus-ring-field-danger)] aria-invalid:focus-visible:shadow-[var(--hui-focus-ring-field-danger)] data-invalid:focus-visible:border-[var(--hui-color-border-danger-emphasis-hover)] aria-invalid:focus-visible:border-[var(--hui-color-border-danger-emphasis-hover)] focus:not-focus-visible:outline-none focus-visible:border-[var(--hui-color-border-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-transparent focus-visible:shadow-[var(--hui-focus-ring-field)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)] data-disabled:pointer-events-none data-disabled:bg-[var(--hui-color-background-base-secondary)] data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] disabled:pointer-events-none disabled:bg-[var(--hui-color-background-base-secondary)] disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-[multiselectable=true]:py-[var(--hui-space-2)]",
+  "group/select-trigger flex items-center justify-between rounded-[var(--hui-radius-control,var(--hui-radius-2))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] outline-none select-none [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] motion-safe:[transition:var(--hui-transition-interactive)] not-data-disabled:not-data-readonly:hover:cursor-pointer data-readonly:bg-[var(--hui-color-background-base-secondary)] data-invalid:border-[var(--hui-color-border-danger-emphasis)] aria-invalid:border-[var(--hui-color-border-danger-emphasis)] data-invalid:focus-visible:shadow-[var(--hui-focus-ring-field-danger)] aria-invalid:focus-visible:shadow-[var(--hui-focus-ring-field-danger)] data-invalid:focus-visible:border-[var(--hui-color-border-danger-emphasis-hover)] aria-invalid:focus-visible:border-[var(--hui-color-border-danger-emphasis-hover)] focus:not-focus-visible:outline-none focus-visible:border-[var(--hui-color-border-accent-emphasis)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-transparent focus-visible:shadow-[var(--hui-focus-ring-field)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)] data-disabled:pointer-events-none data-disabled:bg-[var(--hui-color-background-base-secondary)] data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] disabled:pointer-events-none disabled:bg-[var(--hui-color-background-base-secondary)] disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-[multiselectable=true]:py-[var(--hui-space-2)]",
   {
     variants: {
       size: {
         small:
-          "min-h-[var(--hui-control-height-sm,var(--hui-space-8))] overflow-hidden px-[var(--hui-field-padding-inline,var(--hui-space-3))] py-[var(--hui-space-1)]",
+          "min-h-[var(--hui-control-height-sm,var(--hui-space-8))] rounded-[var(--hui-radius-control-sm,var(--hui-radius-1))] [--hui-field-padding-inline:var(--hui-field-padding-inline-sm,9px)] [--hui-font-size-control:var(--hui-font-size-control-sm,13px)] overflow-hidden px-[var(--hui-field-padding-inline,var(--hui-space-3))] py-[var(--hui-space-1)]",
         medium:
           "min-h-[var(--hui-density-control-height,36px)] overflow-hidden px-[var(--hui-field-padding-inline,var(--hui-space-3))] py-[calc(var(--hui-density-control-padding-block,var(--hui-space-3))-1px)]",
-        large: "min-h-[var(--hui-control-height-lg,44px)] overflow-hidden px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
+        large: "min-h-[var(--hui-control-height-lg,44px)] rounded-[var(--hui-radius-control-lg,var(--hui-radius-3))] [--hui-field-padding-inline:var(--hui-field-padding-inline-lg,13px)] [--hui-font-size-control:var(--hui-font-size-control-lg,15px)] overflow-hidden px-[var(--hui-field-padding-inline)] py-[var(--hui-space-3)]",
       },
       variant: {
         outline:
-          "border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] not-data-disabled:not-data-readonly:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] data-disabled:border-[var(--hui-color-border-base-primary)]",
+          "border border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] not-data-disabled:not-data-readonly:not-data-invalid:not-aria-invalid:not-focus-visible:not-aria-expanded:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] aria-expanded:not-data-invalid:not-aria-invalid:border-[var(--hui-color-border-accent-emphasis)] aria-expanded:not-data-invalid:not-aria-invalid:shadow-[var(--hui-focus-ring-field)] aria-expanded:aria-invalid:shadow-[var(--hui-focus-ring-field-danger)] aria-expanded:data-invalid:shadow-[var(--hui-focus-ring-field-danger)] data-disabled:border-[var(--hui-color-border-base-primary)]",
         text: "border-0 not-data-disabled:not-data-readonly:hover:bg-[var(--hui-color-background-base-primary-hover)] not-data-disabled:not-data-readonly:active:bg-[var(--hui-color-background-neutral-secondary)] data-readonly:bg-transparent",
       },
     },
@@ -400,7 +400,7 @@ function SelectTrigger({
     >
       <span
         className={cn(
-          "flex flex-1 items-center overflow-hidden text-ellipsis whitespace-nowrap [font-style:normal] [font-weight:var(--hui-font-weight-regular)]",
+          "flex flex-1 items-center overflow-hidden text-ellipsis whitespace-nowrap [font-style:normal] [font-weight:var(--hui-font-weight-value,var(--hui-font-weight-regular))]",
           resolvedSize === "small"
             ? "gap-[var(--hui-space-1)] [font-size:var(--hui-font-size-control-sm,var(--hui-font-size-small))] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-control)]"
             : "gap-[var(--hui-space-2)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)]"
@@ -412,9 +412,9 @@ function SelectTrigger({
       <ChevronDownIcon
         aria-hidden="true"
         className={cn(
-          "shrink-0 text-[var(--hui-color-foreground-base-secondary)]",
+          "shrink-0 text-[var(--hui-color-foreground-base-secondary)] group-data-disabled/select-trigger:text-inherit forced-colors:text-[ButtonText] motion-safe:transition-transform motion-safe:duration-[var(--hui-duration-fast)] group-aria-expanded/select-trigger:rotate-180",
           resolvedSize === "small"
-            ? "ms-[var(--hui-space-2)] size-[var(--hui-space-4)]"
+            ? "ms-[var(--hui-space-2)] size-3.5"
             : "ms-[var(--hui-space-3)] size-[var(--hui-space-5)]"
         )}
         data-slot="select-trigger-icon"
@@ -608,6 +608,8 @@ type SelectContentProps = SelectPrimitive.Popup.Props & {
   searchPlaceholder?: string
   emptyMessage?: React.ReactNode
   sideOffset?: SelectPrimitive.Positioner.Props["sideOffset"]
+  /** Use fixed positioning for a trigger in a fixed panel or toolbar. */
+  positionMethod?: SelectPrimitive.Positioner.Props["positionMethod"]
   /** Keep the popup visible if its trigger scrolls out of the viewport. */
   sticky?: SelectPrimitive.Positioner.Props["sticky"]
   side?: SelectPrimitive.Positioner.Props["side"]
@@ -652,6 +654,7 @@ function SelectContent({
   searchPlaceholder = "Search…",
   emptyMessage = "No options found.",
   sideOffset = 6,
+  positionMethod,
   sticky,
   side = "bottom",
   align = "start",
@@ -666,7 +669,7 @@ function SelectContent({
   const portalRef = usePopupAccessibility()
   const density = useDensity()
   const contentClassName = cn(
-    "relative box-border [--select-height:min(320px,var(--available-height))] max-h-(--select-height) min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),9rem))] max-w-(--available-width) origin-(--transform-origin) overflow-auto overscroll-contain scroll-py-[var(--hui-select-padding)] rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [--hui-select-padding:var(--hui-space-2)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] data-[side=none]:data-starting-style:scale-100 data-[side=none]:data-starting-style:opacity-100 data-[side=none]:data-starting-style:transition-none data-[side=none]:data-ending-style:transition-none will-change-[opacity]",
+    "relative box-border [--select-height:min(320px,var(--available-height))] max-h-(--select-height) min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),9rem))] max-w-(--available-width) origin-(--transform-origin) overflow-auto overscroll-contain scroll-py-[var(--hui-select-padding)] rounded-[var(--hui-radius-popup,var(--hui-radius-3))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))] [--hui-select-padding:var(--hui-space-2)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),scale_var(--hui-duration-fast)_var(--hui-ease-out)] motion-safe:data-ending-style:scale-[0.97] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-press)] data-instant:[transition:none]! motion-safe:data-starting-style:scale-[0.97] data-[side=none]:data-starting-style:scale-100 data-[side=none]:data-starting-style:opacity-100 data-[side=none]:data-starting-style:transition-none data-[side=none]:data-ending-style:transition-none will-change-[opacity]",
     // Keep the input outside the scrolling list so an option revealed by an
     // arrow key can't disappear behind it.
     autocomplete && "grid grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden",
@@ -677,6 +680,7 @@ function SelectContent({
     return (
       <ComboboxPrimitive.Portal ref={portalRef} keepMounted>
         <ComboboxPrimitive.Positioner
+          positionMethod={positionMethod}
           sticky={sticky}
           sideOffset={sideOffset}
           side={side}
@@ -720,7 +724,7 @@ function SelectContent({
                   event.preventBaseUIHandler()
                 }
               }}
-              className="w-full border-0 border-b-[0.5px] border-b-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] px-3.5 py-2.5 text-[var(--hui-color-foreground-base-primary)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] outline-none focus-visible:border-b-[var(--hui-color-border-accent-emphasis)] focus-visible:shadow-[inset_0_-1px_var(--hui-color-border-accent-emphasis)] forced-colors:focus-visible:outline forced-colors:focus-visible:outline-1 forced-colors:focus-visible:outline-offset-[-2px] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)]"
+              className="w-full border-0 border-b-[0.5px] border-b-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] px-3.5 py-2.5 text-[var(--hui-color-foreground-base-primary)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] outline-none focus-visible:border-b-[var(--hui-color-border-accent-emphasis)] focus-visible:shadow-[inset_0_-1px_var(--hui-color-border-accent-emphasis)] forced-colors:focus-visible:outline forced-colors:focus-visible:outline-1 forced-colors:focus-visible:outline-offset-[-2px] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-value,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)]"
               size={12}
               data-slot="select-search"
             />
@@ -755,6 +759,7 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal ref={portalRef}>
       <SelectPrimitive.Positioner
+        positionMethod={positionMethod}
         sticky={sticky}
         sideOffset={sideOffset}
         side={side}
@@ -851,7 +856,7 @@ function SelectItem({
     )
 
   const itemClassName = cn(
-    "relative flex items-center gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] text-[var(--hui-color-foreground-base-primary)] whitespace-normal outline-none [word-break:break-word] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:cursor-pointer data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
+    "relative flex items-center [font-weight:var(--hui-font-weight-item,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-control)] gap-[var(--hui-space-3)] min-h-[var(--hui-density-item-min-height,0px)] rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))] px-2.5 py-[var(--hui-density-item-padding-block,var(--hui-space-3))] text-[var(--hui-color-foreground-base-primary)] whitespace-normal outline-none [word-break:break-word] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-highlighted:cursor-pointer data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
     className
   )
   const renderItem = (
@@ -946,7 +951,7 @@ function SelectLabel({ className, ...props }: SelectLabelProps) {
   return (
     <LabelPrimitive
       className={cn(
-        "px-2.5 pt-2 pb-1.5 [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-secondary)]",
+        "px-2.5 pt-2 pb-1 [font-size:var(--hui-font-size-control-xs,12px)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] text-[var(--hui-color-foreground-base-secondary)]",
         className
       )}
       data-slot="select-label"
@@ -971,7 +976,7 @@ function SelectSeparator({ className, ...props }: SelectSeparatorProps) {
   return (
     <SeparatorPrimitive
       className={cn(
-        "my-[var(--hui-space-2)] h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] [margin-inline:calc(var(--hui-space-2)*-1)]",
+        "my-1.5 h-0 border-t-[0.5px] border-[var(--hui-color-border-overlay)] mx-1.5",
         className
       )}
       data-slot="select-separator"

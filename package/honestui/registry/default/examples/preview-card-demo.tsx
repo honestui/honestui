@@ -15,7 +15,7 @@ export default function PreviewCardDemo() {
         >
           accessibility guide
         </PreviewCardTrigger>
-        <PreviewCardPopup className="w-72">
+        <PreviewCardPopup side="top" sideOffset={10} className="w-72">
           <div className="grid gap-1 text-sm">
             <p className="m-0 font-semibold text-foreground">Accessibility</p>
             <p className="m-0 text-muted-foreground">

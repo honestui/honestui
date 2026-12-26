@@ -22,11 +22,41 @@ const time = (minutes >= 60 ? Math.floor(minutes / 60) + " hr " : "") + (minutes
     ---
     const sweep = degrees * Math.PI / 180
     const noise = i => Math.abs(Math.sin(i * 78.233) * 43758.54) % 1
-    const point = (r, a) => [174 + r * Math.cos(a), 90 + r * Math.sin(a)].map(v => v.toFixed(2)).join(" ")
-    const arc = i => {
-      const r = 5 + 244 * noise(i + 1)
+    const colors = ["#cbe9ff", "#ffffff", "#96ceff", "#fff2cc"]
+    // Keep the slider responsive. Integer coordinates in hundredths of a
+    // pixel avoid formatting thousands of decimals on every change.
+    const point = (r, a) => Math.round(17400 + r * Math.cos(a)) + " " + Math.round(9000 + r * Math.sin(a))
+    // Each path holds marks of the same hue, thickness and brightness.
+    const sky = {}
+    const draw = (d, color, width, brightness) => {
+      const band = Math.round(brightness * 10)
+      const key = color + "/" + width + "/" + band
+      if (!sky[key]) sky[key] = { color, width, opacity: band / 10, d: "" }
+      sky[key].d += d
+    }
+    for (let i = 0; i < 265; i++) {
+      const r = 500 + 24400 * noise(i + 1)
       const a = noise(i + 318) * 2 * Math.PI
-      return "M" + point(r, a) + " A" + r + " " + r + " 0 0 1 " + point(r, a + sweep)
+      const radius = Math.round(r)
+      const arc = "M" + point(r, a) + " A" + radius + " " + radius + " 0 0 1 " + point(r, a + sweep)
+      draw(arc, colors[i % 4], i % 11 === 0 ? 135 : 64, .14 + .8 * noise(i + 12))
+    }
+    // A short line with round ends draws a single star.
+    for (let i = 0; i < 92; i++) {
+      const x = Math.round(40000 * noise(i + 100))
+      const y = Math.round(16400 * noise(i + 27))
+      draw("M" + x + " " + y + "h1", "white", i % 9 ? 112 : 188, .24 + .74 * noise(i + 3))
+    }
+    // Each height needs just one path and one scale for all its trees.
+    const pine = "l-4 12 2 -1 -4 8 5 -1 0 5 2 0 0 -5 5 1 -4 -8 2 1Z"
+    const forest = {}
+    for (let i = 0; i < 63; i++) {
+      const x = i * 6.5
+      const h = Math.round(8 + noise(i + 50) * 30 * Math.abs(x - 195) / 210)
+      const y = 227 - Math.abs(x - 190) * .23 - h
+      const scale = h / 20
+      if (!forest[h]) forest[h] = { scale, d: "" }
+      forest[h].d += "M" + (x / scale).toFixed(2) + " " + (y / scale).toFixed(2) + pine
     }
     ---
     <svg viewBox="0 0 400 242" label={degrees.toFixed(1) + " degrees of star trails above a mountain valley"}>
@@ -45,28 +75,21 @@ const time = (minutes >= 60 ? Math.floor(minutes / 60) + " hr " : "") + (minutes
       </defs>
       <rect width={400} height={242} fill="url(#night)"/>
       <ellipse cx={268} cy={204} rx={190} ry={66} fill="url(#afterglow)"/>
-      {Array.from({length: 265}, (_, i) => (
-        <path key={i} d={arc(i)} stroke={["#cbe9ff","#ffffff","#96ceff","#fff2cc"][i % 4]}
-          strokeWidth={i % 11 === 0 ? 1.35 : .64} opacity={.14 + .8 * noise(i + 12)}
-          fill="none" strokeLinecap="round"/>
-      ))}
-      {Array.from({length: 92}, (_, i) => (
-        <circle key={i} cx={400 * noise(i + 100)} cy={164 * noise(i + 27)} r={i % 9 ? .56 : .94}
-          fill="white" opacity={.24 + .74 * noise(i + 3)}/>
-      ))}
+      <g transform="scale(.01)">
+        {Object.values(sky).map((line, i) => (
+          <path key={i} d={line.d} stroke={line.color} strokeWidth={line.width}
+            opacity={line.opacity} fill="none" strokeLinecap="round"/>
+        ))}
+      </g>
       <circle cx={174} cy={90} r={1.5} fill="white"/>
       <path fill="#575d93" d="M0 153 L90 167 126 149 153 169 171 164 196 176 218 166 229 173 236 170 248 177 289 149 319 166 400 137 V242 H0Z"/>
       <path fill="#283b72" d="M0 125 L19 132 33 127 41 134 51 132 80 151 103 137 125 161 154 173 181 183 206 179 228 190 254 177 267 179 302 147 317 150 350 126 383 141 400 124 V242 H0Z"/>
       <path fill="#c3cbee" d="M49 150 L80 151 103 137 125 161 103 146 111 157 94 148 85 154ZM293 165 L302 147 317 150 350 126 383 141 356 135 364 144 347 136 319 161 320 152Z" opacity=".68"/>
       <path fill="#132454" d="M0 146 Q62 162 105 181 L132 184 165 199 205 197 234 202 290 179 320 176 347 162 365 163 400 139 V242 H0Z"/>
       <path fill="#0a1432" d="M0 174 Q93 186 158 220 Q244 226 313 194 L400 161 V242 H0Z"/>
-      {Array.from({length: 63}, (_, i) => {
-        const x = i * 6.5
-        const h = 8 + noise(i + 50) * 30 * Math.abs(x - 195) / 210
-        const y = 227 - Math.abs(x - 190) * .23 - h
-        return <path key={i} transform={"translate(" + x + " " + y + ") scale(" + h / 20 + ")"}
-          fill="#0a1432" d="M0 0 L-4 12 -2 11 -6 19 -1 18 -1 23 1 23 1 18 6 19 2 11 4 12Z"/>
-      })}
+      {Object.values(forest).map((row, i) => (
+        <path key={i} d={row.d} fill="#0a1432" transform={"scale(" + row.scale + ")"}/>
+      ))}
       <path fill="#070f26" d="M0 181 Q101 221 195 218 T400 195 V242 H0Z"/>
     </svg>
   </grid>

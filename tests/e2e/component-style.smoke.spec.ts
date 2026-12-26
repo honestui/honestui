@@ -70,6 +70,29 @@ test.describe("Component style components", () => {
   })
 
   for (const theme of ["light", "dark"]) {
+    test(`increased contrast gives fields and outline actions solid edges in ${theme}`, async ({ page }) => {
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme)
+      await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" })
+      await page.goto(docsPage)
+      const preview = page.locator('[data-component-preview="control-size-comparison"]')
+      await preview.scrollIntoViewIfNeeded()
+      const row = preview.locator('[data-control-size="default"]')
+      for (const control of [
+        row.locator('[data-slot="input-control"]'),
+        row.locator('input[data-slot="field-control"]'),
+        row.locator('[data-slot="select-trigger"]'),
+        row.getByRole("button", { name: "Cancel" }),
+      ]) {
+        await expect(control).toBeVisible()
+        const [border, fill] = await control.evaluate(element => {
+          const style = getComputedStyle(element)
+          return [style.borderTopColor, style.backgroundColor]
+        })
+        expect(parse(border)?.alpha ?? 1).toBe(1)
+        expect(wcagContrast(border, fill)).toBeGreaterThanOrEqual(3)
+      }
+    })
+
     test(`unchecked choice boundaries meet contrast in ${theme}`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem("theme", value), theme)
       for (const [component, role, label] of [
@@ -101,7 +124,7 @@ test.describe("Component style components", () => {
     const preview = page.locator('[data-component-preview="control-size-comparison"]')
     await preview.scrollIntoViewIfNeeded()
     await expect(preview.locator('[data-control-size="sm"]')).toBeVisible()
-    const selector = '[data-slot="button"], [data-slot="input-control"], input[data-slot="field-control"], [data-slot="select-trigger"], [data-slot="number-field-input"], [data-slot="toggle"]'
+    const selector = '[data-slot="button"], [data-slot="input-control"], input[data-slot="field-control"], [data-slot="select-trigger"], [data-slot="number-field-group"], [data-slot="toggle"]'
 
     for (const [density, heights] of [
       [null, [28, 36, 44]],
@@ -115,8 +138,23 @@ test.describe("Component style components", () => {
       }, density)
       for (const [index, size] of ["sm", "default", "lg"].entries()) {
         const row = preview.locator(`[data-control-size="${size}"]`)
-        for (const control of await row.locator(selector).all()) {
-          expect(await control.evaluate((element) => element.getBoundingClientRect().height), `${density ?? "unscoped"}/${size}`).toBe(heights[index])
+        const controls = await row.locator(selector).evaluateAll(elements => elements.map(element => {
+          const input = element.querySelector("input") ?? element
+          return {
+            slot: element.getAttribute("data-slot"),
+            height: element.getBoundingClientRect().height,
+            innerHeight: input.getBoundingClientRect().height,
+            radius: getComputedStyle(element).borderTopLeftRadius,
+            size: getComputedStyle(input).fontSize,
+          }
+        }))
+        expect(controls).toHaveLength(7)
+        for (const control of controls) {
+          const name = `${density ?? "unscoped"}/${size}/${control.slot}`
+          expect(control.height, name).toBe(heights[index])
+          if (control.slot === "number-field-group") expect(control.innerHeight, name).toBe(heights[index])
+          expect(control.radius, name).toBe(["7px", "9px", "11px"][index])
+          expect(control.size, name).toBe(["13px", "14px", "15px"][index])
         }
       }
     }
@@ -343,6 +381,39 @@ test.describe("Component style components", () => {
     expect(Number(layer)).toBeGreaterThan(2)
   })
 
+  test("a button responds on press and eases back without shifting its label", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" })
+    await page.goto("/docs/components/button")
+    const button = page.locator('[data-component-preview="button-demo"]').getByRole("button", { name: "Publish" })
+    await button.hover()
+    await page.evaluate(() => document.fonts.ready)
+
+    const state = () => button.evaluate(element => {
+      const style = getComputedStyle(element)
+      const properties = style.transitionProperty.split(", ")
+      const durations = style.transitionDuration.split(", ")
+      const box = element.getBoundingClientRect()
+      const range = document.createRange()
+      range.selectNodeContents(element.lastChild!)
+      const label = range.getBoundingClientRect()
+      const duration = (property: string) => durations[properties.indexOf(property)] ?? "0s"
+      return {
+        timing: [duration("background-color"), duration("box-shadow")],
+        geometry: [box.width, box.height, label.x - box.x, label.y - box.y],
+        scale: style.scale,
+      }
+    })
+    const hover = await state()
+    expect(hover.timing).toEqual(["0.15s", "0.15s"])
+    await page.mouse.down()
+    try {
+      expect(await state()).toEqual({ timing: ["0s", "0s"], geometry: hover.geometry, scale: "none" })
+    } finally {
+      await page.mouse.up()
+    }
+    expect(await state()).toEqual(hover)
+  })
+
   test("button press feedback respects reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto("/docs/components/button")
@@ -353,6 +424,7 @@ test.describe("Component style components", () => {
     await page.mouse.down()
     try {
       await expect(button).toHaveCSS("scale", "none")
+      await expect(button).toHaveCSS("transition-duration", "0s")
     } finally {
       await page.mouse.up()
     }
@@ -477,5 +549,32 @@ for (const theme of ["light", "dark"]) {
     for (const { tone, color, backgroundColor } of pairs) {
       expect(wcagContrast(color, backgroundColor), tone).toBeGreaterThanOrEqual(4.5)
     }
+  })
+}
+
+for (const hasTouch of [false, true]) {
+  const layout = hasTouch ? "touch" : "desktop"
+  test.describe(`Documentation controls on ${layout}`, () => {
+    test.use({ hasTouch, viewport: { width: hasTouch ? 390 : 1280, height: 770 } })
+
+    test("revealed actions clear the dock without scrolling animation under reduced motion", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" })
+      await page.goto("/docs/components/button")
+      const preview = page.locator('[data-component-preview="button-variants"] [data-slot="preview"]')
+      await preview.scrollIntoViewIfNeeded()
+      const button = preview.getByRole("button", { name: "Upgrade" })
+      await expect(button).toBeVisible()
+      await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto")
+      await expect(page.locator("body")).toHaveCSS("scroll-behavior", "auto")
+      const clearance = await button.evaluate(async (element) => {
+        await document.fonts.ready
+        element.scrollIntoView({ block: "end" })
+        const target = element.getBoundingClientRect()
+        const dock = document.querySelector('[data-slot="docs-notch"]')!.getBoundingClientRect()
+        return dock.top - target.bottom
+      })
+      expect(clearance).toBeGreaterThanOrEqual(11)
+      await button.click({ trial: true })
+    })
   })
 }

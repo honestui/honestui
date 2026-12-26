@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { DirectionProvider, useDirection } from "@base-ui/react/direction-provider"
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 
 import { cn } from "@/lib/utils"
@@ -57,6 +58,39 @@ function SliderMarks({
       </span>
     )
   })
+}
+
+// The track uses logical CSS positions. Base UI uses context for the other
+// half of the calculation, including pointer coordinates and arrow keys.
+// Keep them together when a surrounding section changes its dir attribute.
+function SliderControl({ children }: { children: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const initialDirection = useDirection()
+  const [direction, setDirection] = React.useState(initialDirection)
+
+  React.useLayoutEffect(() => {
+    const control = ref.current
+    if (!control) return
+    const sync = () => setDirection(getComputedStyle(control).direction === "rtl" ? "rtl" : "ltr")
+    const observer = new MutationObserver(sync)
+    for (let node = control.parentElement; node; node = node.parentElement) {
+      observer.observe(node, { attributeFilter: ["dir"] })
+    }
+    sync()
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <DirectionProvider direction={direction}>
+      <SliderPrimitive.Control
+        ref={ref}
+        data-slot="slider-control"
+        className="relative flex items-center data-disabled:pointer-events-none data-disabled:opacity-50 data-[orientation=horizontal]:h-[var(--hui-space-8)] data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-[var(--hui-space-8)] data-[orientation=vertical]:flex-col"
+      >
+        {children}
+      </SliderPrimitive.Control>
+    </DirectionProvider>
+  )
 }
 
 function Slider({
@@ -132,10 +166,7 @@ function Slider({
       {...props}
     >
       {children}
-      <SliderPrimitive.Control
-        data-slot="slider-control"
-        className="relative flex items-center data-disabled:pointer-events-none data-disabled:opacity-50 data-[orientation=horizontal]:h-[var(--hui-space-8)] data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-[var(--hui-space-8)] data-[orientation=vertical]:flex-col"
-      >
+      <SliderControl>
         <SliderPrimitive.Track
           data-slot="slider-track"
           // The state carries the live values, also when nothing controls them.
@@ -150,13 +181,13 @@ function Slider({
               : undefined
           }
           className={cn(
-            "relative grow rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:w-1.5 data-[orientation=horizontal]:@container/slider data-[orientation=vertical]:[container-type:size]",
+            "relative grow shadow-[var(--hui-shadow-track)] rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:w-1.5 data-[orientation=horizontal]:@container/slider data-[orientation=vertical]:[container-type:size]",
             size === "large" ? "[--slider-thumb:18px]" : "[--slider-thumb:14px]"
           )}
         >
           <SliderPrimitive.Indicator
             data-slot="slider-indicator"
-            className="!absolute rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis))] data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full"
+            className="!absolute shadow-[var(--hui-shadow-fill)] rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis))] data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full"
           />
           {Array.from({ length: _values.length }, (_, index) => (
             <SliderPrimitive.Thumb
@@ -167,7 +198,7 @@ function Slider({
               aria-label={_values.length === 1 ? props["aria-label"] : undefined}
               getAriaLabel={getAriaLabel}
               getAriaValueText={getAriaValueText}
-              className="group/slider-thumb absolute z-1 flex cursor-grab items-center justify-center outline-none after:absolute after:-inset-2 after:content-[''] active:cursor-grabbing active:outline-none has-focus-visible:[&_[data-slot=slider-thumb-visual]]:[outline:var(--hui-focus-ring)] has-focus-visible:[&_[data-slot=slider-thumb-visual]]:outline-offset-2 [&_input:focus-visible]:outline-none"
+              className="group/slider-thumb absolute z-1 flex cursor-grab items-center justify-center outline-none after:absolute after:-inset-2 pointer-coarse:after:inset-auto pointer-coarse:after:size-11 after:content-[''] active:cursor-grabbing active:outline-none has-focus-visible:[&_[data-slot=slider-thumb-visual]]:[outline:var(--hui-focus-ring)] has-focus-visible:[&_[data-slot=slider-thumb-visual]]:outline-offset-2 [&_input:focus-visible]:outline-none"
             >
               <span
                 data-slot="slider-thumb-visual"
@@ -219,7 +250,7 @@ function Slider({
             </SliderPrimitive.Thumb>
           ))}
         </SliderPrimitive.Track>
-      </SliderPrimitive.Control>
+      </SliderControl>
     </SliderPrimitive.Root>
   )
 }
@@ -228,7 +259,7 @@ function SliderValue({ className, ...props }: SliderPrimitive.Value.Props) {
   return (
     <SliderPrimitive.Value
       data-slot="slider-value"
-      className={cn("flex justify-end tabular-nums [unicode-bidi:plaintext] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)]", className)}
+      className={cn("flex justify-end tabular-nums [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] [unicode-bidi:plaintext] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)]", className)}
       {...props}
     />
   )

@@ -12,6 +12,7 @@
 @media (pointer: coarse) {
   :where(:root) {
     --hui-entry-min-size: 16px;
+    --hui-density-item-min-height: var(--hui-density-touch-target, 44px);
   }
 }
 
@@ -26,7 +27,7 @@
   --hui-radius-5: 20px;
   --hui-radius-6: 28px;
   --hui-radius-full: 800px;
-  --hui-border-width-surface: 0.5px;
+  --hui-border-width-surface: 1px;
   /* Honest AI's code block: outer radius = inner radius + its 4px padding. */
   --hui-radius-code-block-inner: var(--hui-radius-2);
   --hui-radius-code-block: calc(var(--hui-radius-code-block-inner) + 4px);
@@ -41,14 +42,26 @@
   --hui-radius-dialog: var(--hui-radius-5);
   --hui-radius-item: calc(var(--hui-radius-2) - var(--hui-space-2));
 
+  /* The footprint stays the same when a field, button or segment takes the
+     place of another control. Derive the corners from the public scale. */
+  --hui-radius-control-sm: max(0px, var(--hui-radius-2) - 3px);
+  --hui-radius-control: max(0px, var(--hui-radius-2) - 1px);
+  --hui-radius-control-lg: max(0px, var(--hui-radius-3) - 1px);
+  --hui-segment-inset: 3px;
   --hui-font-size-control: 14px;
+  --hui-font-size-control-lg: 15px;
+  --hui-font-weight-control: 560;
+  --hui-font-weight-value: 430;
+  --hui-font-weight-item: 470;
   --hui-field-gap: 6px;
   --hui-panel-title-size: 18px;
-  --hui-radius-popup: calc(var(--hui-radius-2) + 4px);
+  --hui-radius-popup: calc(var(--hui-radius-2) + 3px);
   --hui-radius-popup-item: calc(var(--hui-radius-popup) - 5px);
-  /* Field text clears the 10px corner and lines up with button labels. */
-  --hui-field-padding-inline: 12px;
-  --hui-letter-spacing-control: -0.01em;
+  /* The visible text inset also includes the 1px field edge. */
+  --hui-field-padding-inline-sm: 9px;
+  --hui-field-padding-inline: 11px;
+  --hui-field-padding-inline-lg: 13px;
+  --hui-letter-spacing-control: -0.012em;
   --hui-font-size-control-sm: 13px;
   --hui-line-height-control-sm: 16px;
   --hui-control-sm-padding-block: 6px;
@@ -64,27 +77,35 @@
   --hui-color-border-base-secondary: var(--hui-neutral-5);
   --hui-color-border-base-tertiary: var(--hui-neutral-6);
   --hui-color-border-base-focus: var(--hui-neutral-7);
-  /* A translucent hairline plus the field shadow below, not a dark outline.
-     Translucency lets the edge darken with the surface it sits on. */
-  --hui-color-border-field: color-mix(in oklch, var(--hui-color-foreground-base-primary) 21%, transparent);
-  --hui-color-border-field-hover: color-mix(in oklch, var(--hui-color-foreground-base-primary) 38%, transparent);
+  /* These edges span one CSS pixel on both standard and Retina displays.
+     Buttons cast a shadow, so they need less ink around the perimeter. */
+  --hui-color-border-field: color-mix(in srgb, var(--hui-color-foreground-base-primary) 19%, transparent);
+  --hui-color-border-field-hover: color-mix(in srgb, var(--hui-color-foreground-base-primary) 34%, transparent);
+  --hui-color-border-action: color-mix(in srgb, var(--hui-color-foreground-base-primary) 16%, transparent);
+  --hui-color-border-action-danger: color-mix(in srgb, var(--hui-danger-9) 31%, transparent);
   /* Popups get a translucent edge on all four sides. */
-  --hui-color-border-overlay: color-mix(in oklch, var(--hui-color-foreground-base-primary) 12%, transparent);
+  --hui-color-border-overlay: color-mix(in srgb, var(--hui-color-foreground-base-primary) 11%, transparent);
   /* Translucent, so the highlighted row reads on either popup surface. Neutral,
      so the accent is left to mark what is selected. */
-  --hui-color-background-overlay-hover: color-mix(in oklch, var(--hui-color-foreground-base-primary) 6%, transparent);
+  --hui-color-background-overlay-hover: color-mix(in srgb, var(--hui-color-foreground-base-primary) 7%, transparent);
   /* The well behind segmented controls: Tabs, Toggle Group, sliders and bars.
      Translucent, so it holds the same depth on a page, a card or a popup. */
-  --hui-color-background-track: color-mix(in oklch, var(--hui-color-foreground-base-primary) 7%, transparent);
-  --hui-color-background-field-invalid: color-mix(in oklab, var(--hui-danger-9) 4%, var(--hui-color-background-field));
+  --hui-color-background-track: color-mix(in srgb, var(--hui-color-foreground-base-primary) 7%, transparent);
+  --hui-color-background-field-invalid: color-mix(in oklab, var(--hui-danger-9) 3%, var(--hui-color-background-field));
   --hui-color-background-row-selected: color-mix(in oklab, var(--hui-accent-9) 8%, var(--hui-color-background-base-primary));
-  /* Focused fields keep the accent border and add a soft halo instead of a
-     solid outline. Declared per theme so nested scopes resolve their accent. */
-  --hui-focus-ring-field: 0 0 0 3px color-mix(in oklch, var(--hui-color-border-accent-emphasis) 22%, transparent);
-  --hui-focus-ring-field-danger: 0 0 0 3px color-mix(in oklch, var(--hui-color-border-danger-emphasis) 22%, transparent);
+  /* A second pixel inside the edge keeps the focus cue visible even when
+     the outer halo is clipped. Neither layer changes the field's size. */
+  --hui-focus-ring-field:
+    inset 0 0 0 1px var(--hui-color-border-accent-emphasis),
+    0 0 0 3px color-mix(in srgb, var(--hui-color-border-accent-emphasis) 14%, transparent);
+  --hui-focus-ring-field-danger:
+    inset 0 0 0 1px var(--hui-color-border-danger-emphasis-hover),
+    0 0 0 3px color-mix(in srgb, var(--hui-color-border-danger-emphasis) 14%, transparent);
   --hui-color-border-choice: var(--hui-neutral-10);
+  /* Color thumbs travel over every hue, including the extremes of the square. */
+  --hui-shadow-picker: inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.24), 0 1px 4px rgb(0 0 0 / 0.28);
   /* The scrim behind dialogs, sheets and drawers. */
-  --hui-color-background-backdrop: rgb(15 23 42 / 0.3);
+  --hui-color-background-backdrop: rgb(18 22 30 / 0.32);
   --hui-color-border-ghost: transparent;
   --hui-color-border-ghost-hover: transparent;
 }
@@ -97,62 +118,85 @@
   /* Lift light surfaces just above the neutral page without losing its hue. */
   --hui-color-background-panel: color-mix(in oklch, var(--hui-neutral-1) 25%, white);
   --hui-color-background-overlay: var(--hui-color-background-panel);
-  --hui-control-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.065), transparent 65%, rgb(0 0 0 / 0.035));
-  --hui-shadow-field: 0 1px 2px rgb(15 23 42 / 0.055), inset 0 1px 1px rgb(15 23 42 / 0.025);
-  --hui-shadow-segment: 0 0 0 0.5px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.10), 0 2px 5px -2px rgb(15 23 42 / 0.10);
-  --hui-shadow-thumb: 0 0 0 1px rgb(15 23 42 / 0.09), 0 1px 2px rgb(15 23 42 / 0.22), 0 2px 5px -1px rgb(15 23 42 / 0.16);
+  --hui-color-background-action: color-mix(in oklab, var(--hui-color-background-neutral-emphasis) 90%, black);
+  --hui-control-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.02) 60%, rgb(0 0 0 / 0.04));
+  --hui-skeleton-highlight: rgb(255 255 255 / 48%);
+  --hui-control-sheen-inverse: var(--hui-control-sheen);
+  --hui-control-sheen-subtle: linear-gradient(180deg, transparent, rgb(13 19 35 / 0.025));
+  --hui-shadow-field: inset 0 1px 2px rgb(15 23 42 / 0.055), 0 1px 0 rgb(255 255 255 / 0.9);
+  --hui-shadow-action:
+    inset 0 0 0 1px rgb(0 0 0 / 0.16), inset 0 2px 0 rgb(255 255 255 / 0.16),
+    inset 0 -2px 1px -1px rgb(0 0 0 / 0.16), 0 1px 2px rgb(14 20 34 / 0.2), 0 3px 5px -3px rgb(14 20 34 / 0.18);
+  --hui-shadow-action-pressed: inset 0 0 0 1px rgb(0 0 0 / 0.12), inset 0 2px 3px rgb(0 0 0 / 0.15);
+  --hui-shadow-choice:
+    inset 0 1px 0 rgb(255 255 255 / 0.16), 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(15 23 42 / 0.16);
+  --hui-shadow-rail: inset 0 0 0 1px rgb(0 0 0 / 0.08), inset 0 1px 2px rgb(0 0 0 / 0.12);
+  --hui-shadow-fill: inset 0 1px 0 rgb(255 255 255 / 0.11), inset 0 -1px 0 rgb(0 0 0 / 0.08);
+  --hui-shadow-track: inset 0 0 0 1px rgb(15 23 42 / 0.035), inset 0 1px 2px rgb(15 23 42 / 0.045);
+  --hui-shadow-segment: 0 0 0 1px rgb(15 23 42 / 0.05), 0 1px 2px rgb(15 23 42 / 0.12), 0 2px 4px -2px rgb(15 23 42 / 0.12);
+  --hui-shadow-thumb: 0 0 0 1px rgb(15 23 42 / 0.09), 0 1px 2px rgb(15 23 42 / 0.19), 0 2px 4px -1px rgb(15 23 42 / 0.12);
   --hui-color-background-field: var(--hui-color-background-panel);
   /* The active segment in a Tabs list or Toggle Group: lighter than its track. */
   --hui-color-background-raised: var(--hui-color-background-panel);
   --hui-shadow-overlay:
-    0 1px 3px rgb(15 23 42 / 0.08), 0 6px 12px -4px rgb(15 23 42 / 0.09), 0 22px 44px -12px rgb(15 23 42 / 0.17);
+    0 1px 2px rgb(15 23 42 / 0.07), 0 4px 10px -3px rgb(15 23 42 / 0.09), 0 16px 32px -10px rgb(15 23 42 / 0.16);
+  --hui-shadow-dialog:
+    0 2px 4px rgb(12 18 32 / 0.07), 0 12px 24px -8px rgb(12 18 32 / 0.13), 0 32px 72px -16px rgb(12 18 32 / 0.21);
   --hui-shadow-feather:
-    0 1px 2px rgb(15 23 42 / 0.07), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+    inset 0 1px 0 rgb(255 255 255 / 0.8), 0 1px 2px rgb(15 23 42 / 0.075), 0 2px 4px -2px rgb(15 23 42 / 0.05);
   --hui-shadow-soft:
-    0 1px 2px rgb(15 23 42 / 0.04), 0 4px 8px -4px rgb(15 23 42 / 0.07), 0 12px 24px -12px rgb(15 23 42 / 0.09);
+    0 1px 2px rgb(15 23 42 / 0.04), 0 3px 6px -3px rgb(15 23 42 / 0.055), 0 10px 22px -12px rgb(15 23 42 / 0.08);
   --hui-shadow-key:
     inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 -1px 0 rgb(0 0 0 / 0.08), 0 1px 2px rgb(15 23 42 / 0.12);
 }
 
 [data-theme="dark"] {
+  /* The solid accent can carry light ink. Thin lines over dark gray need a
+     brighter shade, especially inside an elevated panel. */
+  --hui-color-border-accent-emphasis: color-mix(in oklab, var(--hui-accent-9) 60%, var(--hui-accent-11));
+  --hui-color-border-accent-emphasis-hover: color-mix(in oklab, var(--hui-accent-9) 40%, var(--hui-accent-11));
   --hui-color-background-accent-indicator: color-mix(in oklab, var(--hui-color-border-accent-emphasis) 70%, var(--hui-color-foreground-accent-primary));
   --hui-color-background-success-indicator: var(--hui-color-background-success-emphasis);
   --hui-color-background-attention-indicator: var(--hui-color-background-attention-emphasis);
   /* Popups sit above the page, so in dark mode they are lighter than it. */
   --hui-color-background-overlay: var(--hui-neutral-3);
-  --hui-control-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 65%);
+  --hui-color-background-action: var(--hui-color-background-neutral-emphasis);
+  --hui-control-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 80%);
+  --hui-skeleton-highlight: rgb(255 255 255 / 5%);
+  --hui-control-sheen-inverse: linear-gradient(180deg, rgb(255 255 255 / 0.95), transparent);
+  --hui-control-sheen-subtle: linear-gradient(180deg, rgb(255 255 255 / 0.045), transparent);
+  --hui-color-border-field: rgb(255 255 255 / 0.17);
+  --hui-color-border-action: rgb(255 255 255 / 0.14);
+  --hui-color-border-overlay: rgb(255 255 255 / 0.13);
   --hui-color-background-backdrop: rgb(0 0 0 / 0.6);
   /* Dark surfaces need a wider step before a tint reads as a state. */
   --hui-color-background-overlay-hover: color-mix(in oklch, var(--hui-color-foreground-base-primary) 9%, transparent);
-  --hui-color-background-track: color-mix(in oklch, var(--hui-color-foreground-base-primary) 10%, transparent);
-  --hui-shadow-field: inset 0 1px 3px rgb(0 0 0 / 0.22), 0 1px 0 rgb(255 255 255 / 0.055);
-  --hui-shadow-segment: inset 0 0.5px 0 rgb(255 255 255 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.24), 0 1px 3px rgb(0 0 0 / 0.28);
+  --hui-color-background-track: color-mix(in srgb, var(--hui-color-foreground-base-primary) 9%, transparent);
+  --hui-shadow-field: inset 0 1px 3px rgb(0 0 0 / 0.27), 0 1px 0 rgb(255 255 255 / 0.055);
+  --hui-shadow-action:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.17),
+    inset 0 -2px 1px -1px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.32);
+  --hui-shadow-action-pressed: inset 0 0 0 1px rgb(255 255 255 / 0.11), inset 0 2px 3px rgb(0 0 0 / 0.15);
+  --hui-shadow-choice: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.32);
+  --hui-shadow-rail: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 2px rgb(0 0 0 / 0.18);
+  --hui-shadow-fill: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.09);
+  --hui-shadow-track: inset 0 0 0 1px rgb(255 255 255 / 0.04), inset 0 1px 3px rgb(0 0 0 / 0.3);
+  --hui-shadow-segment: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 3px rgb(0 0 0 / 0.32);
   --hui-shadow-thumb: 0 0 0 1px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.45);
-  --hui-color-background-field: var(--hui-neutral-2);
+  --hui-color-background-field: color-mix(in oklch, var(--hui-neutral-2) 72%, var(--hui-neutral-3));
   /* Frame panels sit above the frame (base-secondary), not sunk below it. */
-  --hui-color-background-panel: color-mix(in oklch, var(--hui-neutral-2) 42%, var(--hui-neutral-3));
+  --hui-color-background-panel: color-mix(in oklch, var(--hui-neutral-2) 26%, var(--hui-neutral-3));
   /* Above the neutral-4 track, so the active segment reads as raised. */
-  --hui-color-background-raised: color-mix(in oklch, var(--hui-neutral-6) 75%, var(--hui-neutral-7));
+  --hui-color-background-raised: color-mix(in oklch, var(--hui-neutral-6) 50%, var(--hui-neutral-7));
   --hui-shadow-overlay:
-    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 6px rgb(0 0 0 / 0.3), 0 20px 48px -12px rgb(0 0 0 / 0.6);
+    inset 0 1px 0 rgb(255 255 255 / 0.045), 0 2px 5px rgb(0 0 0 / 0.3), 0 16px 34px -10px rgb(0 0 0 / 0.55);
+  --hui-shadow-dialog:
+    inset 0 1px 0 rgb(255 255 255 / 0.055), 0 3px 8px rgb(0 0 0 / 0.32), 0 32px 72px -12px rgb(0 0 0 / 0.65);
   --hui-shadow-feather:
     inset 0 1px 0 rgb(255 255 255 / 0.055), 0 1px 3px rgb(0 0 0 / 0.36);
   --hui-shadow-soft:
     inset 0 1px 0 rgb(255 255 255 / 0.045), 0 2px 4px rgb(0 0 0 / 0.25), 0 14px 28px -12px rgb(0 0 0 / 0.52);
   --hui-shadow-key: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 1px 2px rgb(0 0 0 / 0.24);
-}
-
-/* Inside dark overlays, fields share the overlay surface (the border and halo
-   mark them) instead of reading as darker wells. */
-[data-theme="dark"]
-  :is(
-    [data-slot="dialog-popup"],
-    [data-slot="alert-dialog-popup"],
-    [data-slot="sheet-popup"],
-    [data-slot="popover-content"],
-    [data-slot="preview-card-content"]
-  ) {
-  --hui-color-background-field: var(--hui-color-background-overlay);
 }
 
 [data-theme="light"]:not([data-accent-color], [data-accent-color] *) {
@@ -182,7 +226,7 @@
   --hui-accent-8: oklch(0.5673 0.2109 262.48);
   --hui-accent-9: oklch(0.5465 0.2455 262.87);
   /* Leave enough contrast for white labels under the control highlight. */
-  --hui-accent-10: oklch(0.56 0.2263 262.91);
+  --hui-accent-10: oklch(0.51 0.238 263.6);
   --hui-accent-11: oklch(0.8082 0.0996 251.31);
   --hui-accent-12: oklch(0.9319 0.0316 255.59);
   --hui-accent-contrast: oklch(1 0 0);
@@ -193,6 +237,20 @@
 [data-theme="light"]:is([data-accent-color="mint"], [data-accent-color="orange"]) {
   --hui-color-border-accent-emphasis: var(--hui-accent-11);
   --hui-color-border-accent-emphasis-hover: var(--hui-accent-12);
+}
+
+/* With increased contrast, fields, outlined actions and the selected
+   segment get the same clear edge as a checkbox. */
+@media (prefers-contrast: more) {
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --hui-color-foreground-base-tertiary: var(--hui-neutral-11);
+    --hui-color-border-field: var(--hui-color-border-choice);
+    --hui-color-border-field-hover: var(--hui-neutral-12);
+    --hui-color-border-action: var(--hui-color-border-choice);
+    --hui-color-border-action-danger: var(--hui-color-foreground-danger-primary);
+    --hui-shadow-segment: inset 0 0 0 1px var(--hui-neutral-11);
+  }
 }
 
 /* Component defaults stay below consumer utilities in the cascade. The marker
@@ -211,17 +269,20 @@
     box-shadow: var(--hui-shadow-field, var(--hui-shadow-feather));
   }
 
-  /* Invalid controls stay identifiable while the user moves between fields. */
+  /* Keep the tint when an invalid control takes focus. An input group owns
+     the combined surface, including the spaces under its add-ons. */
   :is(
-    [data-hui]:is([data-slot="input-control"], [data-slot="number-field-group"]):has(input:is([data-invalid], [aria-invalid="true"])),
-    [data-hui]:is([data-slot="field-control"], [data-slot="textarea"], [data-slot="native-select"], [data-slot="select-trigger"], [data-slot="number-field-group"]):is([data-invalid], [aria-invalid="true"])
+    [data-hui]:is([data-slot="input-control"], [data-slot="number-field-group"], [data-slot="input-group"], [data-slot="combobox-chips"]):has(:is(input, textarea):is([data-invalid], [aria-invalid="true"]):not(:disabled, [data-disabled])),
+    [data-hui]:is([data-slot="field-control"], [data-slot="textarea"], [data-slot="native-select"], [data-slot="select-trigger"], [data-slot="number-field-group"], [data-slot="otp-field-input"]):is([data-invalid], [aria-invalid="true"])
   ):not([data-variant="borderless"], [data-variant="text"], [data-disabled], :disabled) {
     --hui-color-background-field: var(--hui-color-background-field-invalid);
   }
 
-  /* The border carries focus. Keep the interior quiet for typing. */
-  [data-hui]:is([data-slot="input-control"], [data-slot="number-field-group"], [data-slot="input-group"]):focus-within {
-    --hui-color-background-field: var(--hui-color-background-panel);
+  :is(
+    [data-hui]:is([data-slot="input-control"], [data-slot="input-group"], [data-slot="number-field-group"], [data-slot="combobox-chips"]):has(:is(input, textarea):is(:disabled, [data-disabled])),
+    [data-hui]:is([data-slot="field-control"], [data-slot="textarea"], [data-slot="native-select"], [data-slot="select-trigger"], [data-slot="otp-field-input"]):is(:disabled, [data-disabled])
+  ) {
+    --hui-shadow-field: none;
   }
 
   /* A fade at the bottom of a scrollable Select list shows there is more below.
@@ -336,7 +397,12 @@
     background: CanvasText;
   }
 
-  :is([data-slot="radio"], [data-slot="checkbox"]):is([data-invalid], [aria-invalid="true"]) {
+  /* The system palette removes the error tint. Mark just the outside of
+     a compound field so the focus outline and inner controls stay legible. */
+  :is([data-slot="radio"], [data-slot="checkbox"]):is([data-invalid], [aria-invalid="true"]),
+  [data-hui]:is([data-slot="field-control"], [data-slot="native-select"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="otp-field-input"]):is([data-invalid], [aria-invalid="true"]),
+  [data-hui]:is([data-slot="input-control"], [data-slot="input-group"], [data-slot="combobox-chips"]):has(:is(input, textarea):is([data-invalid], [aria-invalid="true"])),
+  [data-hui][data-slot="number-field-group"]:has(input:is([data-invalid], [aria-invalid="true"]))::after {
     border-style: dashed;
   }
 
@@ -446,7 +512,7 @@
    any other icon library, keeps its own. */
 @layer base {
   :where([data-slot] svg[viewBox="0 0 24 24"][stroke="currentColor"][stroke-width="1"][fill="none"]) {
-    stroke-width: 1.75;
+    stroke-width: 1.9;
   }
 }
 

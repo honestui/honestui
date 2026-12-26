@@ -1437,8 +1437,13 @@ test("Portable button and spinner demos finish their save actions and reset form
   await page.goto("/docs/components/spinner");
   await expect(page.locator('article[data-docs-framework="vue"]')).toBeAttached();
   const spinner = await revealPreview(page, "spinner-button");
-  await spinner.getByRole("button", { name: "Save changes" }).click();
-  await expect(spinner.getByRole("button", { name: "Saving changes…" })).toBeDisabled();
+  const saveChanges = spinner.getByRole("button", { name: "Save changes" });
+  const restWidth = (await saveChanges.boundingBox())!.width;
+  await saveChanges.press("Enter");
+  const saving = spinner.getByRole("button", { name: "Saving changes…" });
+  await expect(saving).toBeDisabled();
+  await expect(saving).toBeFocused();
+  expect((await saving.boundingBox())!.width).toBe(restWidth);
   await expect(spinner.getByText("All changes saved.")).toBeVisible();
 });
 
@@ -2210,6 +2215,31 @@ test("portable sheet filters stay nonmodal and update the trigger count", async 
   await expect(filters).toHaveText("Filters");
   await done.click();
   await expect(sheet).toBeHidden();
+});
+
+test("syntax highlighting keeps the examples below a code block in place", async ({ page }) => {
+  await page.goto("/docs/components/preview-card");
+  const selector = 'article[data-docs-framework="html"] figure [data-rehype-pretty-code-figure]';
+  // Record the initial blocks synchronously with their insertion, even on a warm cache.
+  await page.evaluate((selector) => {
+    const observer = new MutationObserver(() => {
+      const blocks = document.querySelectorAll<HTMLElement>(selector);
+      if (!blocks.length) return;
+      observer.disconnect();
+      for (const block of blocks) {
+        block.dataset.initialHeight = String(block.getBoundingClientRect().height);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }, selector);
+  await chooseFramework(page, "HTML");
+  const blocks = page.locator(`${selector}[data-initial-height]`);
+  await expect(blocks.first()).toBeAttached();
+  await expect(blocks.filter({ has: page.locator("[data-line]") })).toHaveCount(await blocks.count());
+  const shifts = await blocks.evaluateAll((nodes) => nodes.map((block) =>
+    block.getBoundingClientRect().height - Number(block.getAttribute("data-initial-height"))
+  ));
+  expect(shifts).toEqual(shifts.map(() => 0));
 });
 
 test("portable shared preview card switches both content and anchor", async ({ page }) => {

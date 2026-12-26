@@ -16,7 +16,7 @@ function CollapsibleTrigger({
     <CollapsiblePrimitive.Trigger
       data-slot="collapsible-trigger"
       className={cn(
-        !props.render && "inline-flex items-center gap-2 text-start text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,14px)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-regular)] [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] not-data-disabled:hover:[&_svg]:text-[var(--hui-color-foreground-base-primary)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
+        !props.render && "inline-flex min-h-6 items-center gap-2 text-start pointer-coarse:min-h-11 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,14px)] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-regular)] [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] not-data-disabled:hover:[&_svg]:text-[var(--hui-color-foreground-base-primary)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         "cursor-pointer rounded-[var(--hui-radius-1)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
         className
       )}
@@ -33,7 +33,7 @@ function CollapsiblePanel({
     <CollapsiblePrimitive.Panel
       data-slot="collapsible-panel"
       className={cn(
-        "h-(--collapsible-panel-height) overflow-hidden text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)] motion-safe:[transition:height_var(--hui-duration-normal)_var(--hui-ease-out)] data-ending-style:h-0 data-starting-style:h-0",
+        "h-(--collapsible-panel-height) overflow-hidden [letter-spacing:var(--hui-letter-spacing-control)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)] motion-safe:[transition:height_var(--hui-duration-normal)_var(--hui-ease-out)] data-ending-style:h-0 data-starting-style:h-0",
         className
       )}
       {...props}

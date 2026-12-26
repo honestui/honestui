@@ -364,7 +364,7 @@ export function DataTable<TData>({
         className={cn(
           "w-full min-w-0",
           framed &&
-            "overflow-clip rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)]",
+            "overflow-clip rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-feather)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)]",
         )}
       >
         {children ?? (

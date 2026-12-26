@@ -41,7 +41,7 @@ export default function CardDemo() {
   const [status, setStatus] = React.useState("");
 
   return (
-    <Card className="w-full max-w-xs">
+    <Card className="w-full max-w-[22rem]">
       <CardHeader>
         <div className="flex min-w-0 items-start justify-between gap-2">
           <CardTitle>Create project</CardTitle>

@@ -399,8 +399,15 @@ function FilterBarDefaultSurface({
   const defaultPanelMaxWidth = definitions.length < 2
     ? (compact ? "15rem" : "18.5rem")
     : (compact ? "22rem" : "31.5rem")
-  // Clear all trails the last chip instead of floating at the far edge.
-  const chipsRow = <FilterBarChipsRow trailing={<FilterBarClearAction />} />
+  // In wrap mode, let the trigger, each chip and Clear all share the same
+  // line breaks. Collapsed lists need their own box for measuring overflow.
+  const wraps = controller.valuesDisplay === "wrap"
+  const chipsRow = (
+    <FilterBarChipsRow
+      className={wraps ? "contents [&>[data-slot=filter-bar-values-list]]:contents" : undefined}
+      trailing={<FilterBarClearAction />}
+    />
+  )
 
   // Base UI triggers attach their ref and click behavior to whatever element
   // they render, so the trigger must be a real Button, not a wrapper that
@@ -431,7 +438,12 @@ function FilterBarDefaultSurface({
   )
 
   return (
-    <div className="flex w-full min-w-0 items-center gap-1.5 @max-[15rem]/filters:flex-wrap">
+    <div
+      className={cn(
+        "flex w-full min-w-0 items-center gap-1.5",
+        wraps ? "flex-wrap" : "@max-[15rem]/filters:flex-wrap"
+      )}
+    >
       {isNarrow ? (
         <Sheet
           open={controller.open}
@@ -480,12 +492,11 @@ function FilterBarDefaultSurface({
 const CHIP_ROW_GAP_PX = 6
 
 /**
- * Every control in the bar shares one 32px height, one corner, one hairline
- * edge, and one 13px label, so trigger, chips, overflow, and Clear all read
- * as a single row.
+ * The trigger, chips, overflow and clear action share a baseline. Touch
+ * targets use the full height of the row so adjacent actions remain separate.
  */
 const FILTER_ROW_CONTROL_CLASS =
-  "h-(--hui-space-9) min-h-(--hui-space-9) rounded-[calc(var(--hui-radius-2)-2px)] [font-size:13px] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "h-(--hui-space-9) min-h-(--hui-space-9) pointer-coarse:h-11 pointer-coarse:min-h-11 rounded-[max(0px,calc(var(--hui-radius-2)-2px))] [font-size:var(--hui-font-size-control-sm,13px)] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-small)]"
 
 const FILTER_TRIGGER_CLASS = cn(
   FILTER_ROW_CONTROL_CLASS,
@@ -493,12 +504,12 @@ const FILTER_TRIGGER_CLASS = cn(
 )
 
 const CHIP_SURFACE_CLASS =
-  "border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-primary)]"
+  "border border-[var(--hui-color-border-action)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-primary)] motion-safe:transition-colors"
 
 const OVERFLOW_INDICATOR_CLASS = cn(
   FILTER_ROW_CONTROL_CLASS,
   CHIP_SURFACE_CLASS,
-  "inline-flex shrink-0 items-center justify-center px-1.5 tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]"
+  "inline-flex min-w-(--hui-space-9) shrink-0 items-center justify-center px-1.5 tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]"
 )
 
 /**
@@ -714,7 +725,7 @@ function OverflowIndicator({ hiddenCount, hiddenLabels }: { hiddenCount: number;
         aria-describedby={descriptionId}
         className={cn(
           OVERFLOW_INDICATOR_CLASS,
-          "min-w-(--hui-space-9) cursor-pointer outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-not-allowed"
+          "cursor-pointer outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 disabled:cursor-not-allowed"
         )}
         onClick={() => openPanel()}
         disabled={disabled}
@@ -748,7 +759,7 @@ export function FilterBarChip({
       className={cn(
         FILTER_ROW_CONTROL_CLASS,
         CHIP_SURFACE_CLASS,
-        "inline-flex min-w-0 max-w-[18rem] items-stretch overflow-hidden",
+        "inline-flex min-w-0 max-w-[min(18rem,100%)] items-stretch overflow-hidden",
         "motion-safe:transition-colors motion-safe:duration-150",
         isDisabled ? "opacity-64" : "hover:bg-[var(--hui-color-background-neutral-primary)]"
       )}
@@ -761,7 +772,7 @@ export function FilterBarChip({
           event.preventDefault()
           event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('[data-slot="filter-bar-chip-remove"]')?.click()
         }}
-        className="flex min-w-6 cursor-pointer items-center gap-1 truncate bg-transparent ps-2 pe-1 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:cursor-not-allowed"
+        className="flex min-w-6 cursor-pointer items-center gap-1 truncate bg-transparent ps-1.5 pe-0.5 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:cursor-not-allowed"
         onClick={() => openPanel({ focusKey: definition.key })}
         disabled={isDisabled}
       >
@@ -774,7 +785,7 @@ export function FilterBarChip({
         {valueText ? (
           <span
             data-slot="filter-bar-chip-value"
-            className="truncate text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]"
+            className="truncate border-s border-[var(--hui-color-border-action)] ps-1 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))]"
           >
             {" "}
             {valueText}
@@ -785,7 +796,7 @@ export function FilterBarChip({
         type="button"
         data-slot="filter-bar-chip-remove"
         aria-label={labels.removeFilter(definition.label)}
-        className="me-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center self-center rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:transition-colors motion-safe:duration-150 hover:bg-[var(--hui-color-background-neutral-secondary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] active:bg-[var(--hui-color-background-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:pointer-events-none"
+        className="me-0.5 inline-flex size-6 shrink-0 cursor-pointer pointer-coarse:size-9 items-center justify-center self-center rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:transition-colors motion-safe:duration-150 hover:bg-[var(--hui-color-background-neutral-secondary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] active:bg-[var(--hui-color-background-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:pointer-events-none"
         onClick={(event) => {
           event.stopPropagation()
 
@@ -853,7 +864,7 @@ export function FilterBarValue({ filterKey }: { filterKey: string }) {
 
 /** The footer actions sit flush in the strip, without the toolbar frame. */
 const FOOTER_TOOLBAR_CLASS =
-  "justify-end gap-(--hui-space-2) overflow-visible rounded-none border-0 p-0 [--hui-control-height-sm:var(--hui-space-9)] [&>*]:[font-size:13px]"
+  "justify-end gap-(--hui-space-2) overflow-visible rounded-none border-0 p-0 [--hui-control-height-sm:var(--hui-space-9)] pointer-coarse:[--hui-control-height-sm:44px] [&>*]:[font-size:13px]"
 
 /** Action row for apply mode; defaults to Cancel plus Apply filters. */
 export function FilterBarFooter({
@@ -1038,7 +1049,7 @@ export function FilterBarContent({
     <section
       data-slot="filter-bar-content"
       className={cn(
-        "flex flex-col overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "flex flex-col overflow-hidden rounded-[var(--hui-radius-popup)] border border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] shadow-[var(--hui-shadow-overlay)]",
         className
       )}
     >
@@ -1309,8 +1320,8 @@ function FilterBarPanelBody({ variant }: { variant: "popover" | "sheet" }) {
 
   return (
     <div
-      // Every field in the panel shares the bar's 32px control height.
-      className="flex max-h-[inherit] flex-col [--hui-control-height-sm:var(--hui-space-9)]"
+      // A filter, its operator and its value share a height with the trigger.
+      className="flex max-h-[inherit] flex-col [--hui-control-height-sm:var(--hui-space-9)] pointer-coarse:[--hui-control-height-sm:44px]"
       data-slot="filter-bar-panel"
     >
       <FilterBarHeader className={cn(isSheet && "pt-(--hui-space-5)")} />

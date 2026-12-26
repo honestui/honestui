@@ -144,7 +144,7 @@ function SheetBackdrop({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot="sheet-backdrop"
       className={cn(
-        "fixed inset-0 z-[var(--hui-z-index-portal)] bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-reduce:[transition-duration:var(--hui-duration-fast)] data-ending-style:opacity-0 data-starting-style:opacity-0 [@media(prefers-reduced-transparency:reduce)]:bg-[var(--hui-color-overlay-black-a9)]",
+        "fixed inset-0 [backdrop-filter:var(--hui-blur-lg,blur(2px))] [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none] z-[var(--hui-z-index-portal)] bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-reduce:[transition-duration:var(--hui-duration-fast)] data-ending-style:opacity-0 data-starting-style:opacity-0 [@media(prefers-reduced-transparency:reduce)]:bg-[var(--hui-color-overlay-black-a9)]",
         className
       )}
       {...props}
@@ -178,7 +178,7 @@ function SheetPopup({
         data-side={side}
         data-size={size}
         className={cn(
-          "fixed z-[var(--hui-z-index-portal)] flex max-h-[calc(100dvh-1rem)] flex-col gap-4 overflow-hidden rounded-[var(--hui-radius-dialog,var(--hui-radius-4))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] outline-none bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] [transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:[transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer),translate_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:will-change-[translate] motion-reduce:[transition-duration:var(--hui-duration-fast)] motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
+          "fixed z-[var(--hui-z-index-portal)] flex max-h-[calc(100dvh-1rem)] flex-col gap-4 overflow-hidden rounded-[var(--hui-radius-dialog,var(--hui-radius-4))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] outline-none bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-dialog,var(--hui-shadow-overlay,var(--hui-shadow-floating)))] [transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:[transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer),translate_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:will-change-[translate] motion-reduce:[transition-duration:var(--hui-duration-fast)] motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
           side === "right" &&
             "inset-y-2 right-2 w-[calc(100%-(--spacing(12)))] max-w-[26rem] motion-safe:data-ending-style:translate-x-[calc(100%+1rem)] motion-safe:data-starting-style:translate-x-[calc(100%+1rem)]",
           side === "left" &&
@@ -206,7 +206,7 @@ function SheetPopup({
           {children}
         </div>
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute end-[14px] top-[18px] z-2 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-2)] border border-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-overlay-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+          <SheetPrimitive.Close className="absolute end-[14px] top-[18px] z-2 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-control-sm,7px)] border border-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-overlay-hover)] hover:text-[var(--hui-color-foreground-base-primary)] active:bg-[var(--hui-color-background-track)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
             <XIcon aria-hidden="true" />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>

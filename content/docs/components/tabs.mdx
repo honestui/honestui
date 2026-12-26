@@ -93,7 +93,7 @@ Default is a filled track. Standalone gives each tab its own border. Underline i
 
 ### Sizes
 
-Small and medium fit dense panels. Large is the default.<ForHtml> Set `data-size` on `<hui-tabs>`.</ForHtml>
+Small and medium fit dense panels. Large is the default and lines up with a default button or input. The indicator moves under the selected label without changing the width of the other tabs.<ForHtml> Set `data-size` on `<hui-tabs>`.</ForHtml>
 
 <ComponentPreview name="tabs-sizes" />
 
@@ -152,9 +152,7 @@ Set `value` on the element to change the tab. Listen for `change` to act on a ne
 
 Arrow keys move focus between tabs without opening them. Set `activateOnFocus` on `TabsList` to open a tab as soon as it gets focus. Use it only when every panel appears instantly.
 
-For right-to-left navigation, set `dir="rtl"` on a parent and wrap the tabs in [Base UI’s DirectionProvider](https://base-ui.com/react/utils/direction-provider) with `direction="rtl"`.
-
-A panel that is not selected is removed from the page, and state inside it is lost. Set `keepMounted` on `TabsPanel` to keep it.
+The outgoing panel leaves the layout as soon as the selection changes. Set `keepMounted` on `TabsPanel` to preserve local state while the panel is hidden. For a custom exit animation, overlap the panels in the same grid cell and use `data-ending-style:block` on the outgoing panel.
 
 </ForReact>
 
@@ -178,7 +176,7 @@ The whole list is one <kbd>Tab</kbd> stop.
 | <kbd>Enter</kbd> or <kbd>Space</kbd> | Open the focused tab |
 | <kbd>Tab</kbd> | Move into the panel |
 
-Arrow keys follow right-to-left layouts. Name the list with `aria-label` when there is no heading above it.
+Set `dir="rtl"` on a parent for right-to-left layouts. If the direction changes while the page is open, the highlight follows the selected tab and the arrow keys follow the new order. Name the list with `aria-label` when there is no heading above it.
 
 ## Don't do this
 

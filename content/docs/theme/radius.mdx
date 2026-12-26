@@ -17,16 +17,18 @@ Seven sizes set how round corners are. Change them in one place to make the whol
   type="radius"
   tokens={[
     { name: "--hui-radius-1", value: "6px", description: "Small controls and subtle corner treatment" },
-    { name: "--hui-radius-2", value: "10px", description: "Buttons, inputs, menus, and badges" },
+    { name: "--hui-radius-2", value: "10px", description: "Base for controls and menus" },
     { name: "--hui-radius-3", value: "12px", description: "Grouped component containers" },
-    { name: "--hui-radius-4", value: "16px", description: "Dialogs, sheets, and larger surfaces" },
-    { name: "--hui-radius-5", value: "20px", description: "Cards and large panels" },
+    { name: "--hui-radius-4", value: "16px", description: "Large grouped surfaces" },
+    { name: "--hui-radius-5", value: "20px", description: "Cards, dialogs, and large panels" },
     { name: "--hui-radius-6", value: "28px", description: "Extra-large or expressive surfaces" },
     { name: "--hui-radius-full", value: "800px", description: "Pills, circular avatars, and round indicators" },
     { name: "--hui-radius-frame-panel", value: "var(--hui-radius-3)", description: "Frame panel corners" },
     { name: "--hui-radius-frame", value: "calc(panel radius + 8px)", description: "Frame corners, concentric with the panels inside" },
   ]}
 />
+
+Small and default controls take 3px and 1px off the second step. Large controls take 1px off the third. With the default scale, a button and an input of the same size share a 7px, 9px, or 11px radius. A menu adds 3px to the second step so its corners follow the rows inside.
 
 ## Tailwind usage
 

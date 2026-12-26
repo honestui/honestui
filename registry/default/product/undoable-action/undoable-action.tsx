@@ -40,7 +40,7 @@ const bodyText =
   "[font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:20px]"
 
 const barButton =
-  "min-h-8 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
+  "min-h-8 pointer-coarse:min-h-11 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
 
 /** Filled buttons lose their fill in forced colors, so they get an edge instead. */
 const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonText]"
@@ -233,7 +233,7 @@ function UndoBarEntry({
             variant="link"
             size="icon-sm"
             aria-label={labels.dismiss}
-            className="size-7 rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)]"
+            className="size-7 pointer-coarse:size-11 rounded-[var(--hui-radius-control-sm)] text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)]"
             onClick={() => action.dismiss(entry.id)}
           >
             <CloseIcon aria-hidden="true" />
@@ -336,7 +336,7 @@ function UndoBar({ action, labels: labelsProp, className, ...props }: UndoBarPro
       {entries.length > 0 && (
         <ol
           className={cn(
-            "m-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-0 shadow-[var(--hui-shadow-soft)]",
+            "m-0 list-none overflow-hidden rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] p-0 shadow-[var(--hui-shadow-soft)]",
             "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]"
           )}
         >

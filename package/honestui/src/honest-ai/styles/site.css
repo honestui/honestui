@@ -263,9 +263,11 @@ body {
   background-color: var(--color-sidebar);
 }
 
-body,
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 html[data-theme-transition="circle-blur"]::view-transition-old(root) {

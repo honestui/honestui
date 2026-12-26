@@ -84,9 +84,6 @@ test.describe("Density docs previews", () => {
 
     const results = await new AxeBuilder({ page })
       .include('[data-component-preview="density-demo"]')
-      // Table's header text color measures 3.69:1 at HEAD, before density existed.
-      // It is excluded so this check covers what the density demo adds.
-      .exclude('[data-slot="table-head"]')
       .analyze()
 
     expect(results.violations).toEqual([])

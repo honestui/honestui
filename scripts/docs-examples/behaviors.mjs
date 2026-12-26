@@ -448,7 +448,7 @@ function inviteTeamMember(root, signal) {
   const button = root.querySelector('button[type="submit"]');
   if (!alert || !title || !description || !button) return;
   root.addEventListener("input", () => {
-    alert.setAttribute("data-variant", "default");
+    alert.setAttribute("data-variant", "info");
     title.textContent = "Before you invite";
     description.textContent = "Invitations expire after seven days. You can revoke one at any time.";
     button.textContent = "Send invite";
@@ -1378,20 +1378,27 @@ function reserveUsername(root, signal) {
   field.addEventListener("input", () => {
     field.setAttribute("invalid", "false");
     error.textContent = "";
+    status.textContent = "";
   }, { signal });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (button.disabled) return;
+    if (button.hasAttribute("data-loading")) return;
     const username = String(new FormData(form).get("username") ?? "");
     field.setAttribute("invalid", "false");
     error.textContent = "";
-    button.disabled = true;
+    status.textContent = "";
+    button.setAttribute("aria-disabled", "true");
+    button.setAttribute("aria-busy", "true");
+    button.setAttribute("data-loading", "");
     spinner.removeAttribute("hidden");
     await new Promise(resolve => setTimeout(resolve, 700));
     if (signal?.aborted) return;
     const taken = ["admin", "support", "root"].includes(username.toLowerCase());
-    button.disabled = false;
+    button.removeAttribute("aria-disabled");
+    button.removeAttribute("aria-busy");
+    button.removeAttribute("data-loading");
     spinner.setAttribute("hidden", "");
+    if (new FormData(form).get("username") !== username) return;
     field.setAttribute("invalid", String(taken));
     error.textContent = taken ? `${username} is already taken. Try another one.` : "";
     status.textContent = taken ? "" : `Reserved ${username}.`;
@@ -1533,10 +1540,12 @@ function runPendingDialog(root, signal) {
   let pending = false;
   const setPending = (value) => {
     pending = value;
-    submit.disabled = value;
+    // The guard in save prevents a second request without dropping focus.
+    submit.setAttribute("aria-disabled", String(value));
+    submit.setAttribute("aria-busy", String(value));
+    submit.toggleAttribute("data-loading", value);
     cancel.disabled = value;
-    if (input) input.disabled = value;
-    if (failure) submit.setAttribute("aria-busy", String(value));
+    if (input) input.readOnly = value;
     spinner.toggleAttribute("hidden", !value);
   };
   dialog.addEventListener("before-toggle", (event) => {
@@ -1746,7 +1755,7 @@ function chooseLocalFile(root, signal) {
 
 function saveWithSpinner(root, signal) {
   const button = root.querySelector("button[data-save-duration]");
-  const spinner = button?.querySelector("[data-save-spinner]");
+  const spinner = button?.querySelector("[data-form-spinner]");
   const label = button?.querySelector("[data-save-label]");
   const status = root.querySelector('[aria-live="polite"]');
   if (!(button instanceof HTMLButtonElement) || !spinner || !status) return;
@@ -1757,12 +1766,14 @@ function saveWithSpinner(root, signal) {
     // Keep focus on the initiating button while the save is in progress.
     button.setAttribute("aria-disabled", "true");
     button.setAttribute("aria-busy", "true");
+    button.setAttribute("data-loading", "");
     spinner.removeAttribute("hidden");
     if (label) label.textContent = "Saving changes…";
     status.textContent = label ? "" : "Saving…";
     timer = window.setTimeout(() => {
       button.removeAttribute("aria-disabled");
       button.setAttribute("aria-busy", "false");
+      button.removeAttribute("data-loading");
       spinner.setAttribute("hidden", "");
       if (label) label.textContent = "Save changes";
       status.textContent = label ? "All changes saved." : "Changes saved.";

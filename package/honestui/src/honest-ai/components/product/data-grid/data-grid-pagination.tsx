@@ -7,7 +7,6 @@ import {
 } from "honestui/icons"
 
 import { cn } from "../../../lib/utils.js"
-import { buttonVariants } from "../../ui/button.js"
 import {
   Pagination,
   PaginationContent,
@@ -45,11 +44,7 @@ export function DataGridPagination({
       label: String(size),
       value: String(size),
     }))
-  const pageButtonClass = buttonVariants({
-    variant: "link",
-    size: "icon",
-    className: "h-7 min-w-7 w-auto px-1 pointer-coarse:h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:after:hidden",
-  })
+  const pageButtonClass = "h-7 w-auto min-w-7 px-1 text-[length:var(--hui-font-size-control-sm,13px)] pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:after:hidden"
 
   return (
     <div
@@ -89,8 +84,10 @@ export function DataGridPagination({
         {rangeStart} to {rangeEnd} of {totalRows}
       </span>
 
+      {/* This row sizes to its page links. Inline-size containment would
+          give the navigation zero intrinsic width in the wrapping footer. */}
       <Pagination
-        className="mx-0 w-auto justify-end"
+        className="@container-normal mx-0 w-auto max-w-full justify-end"
         aria-label={caption?.trim() ? `${caption} pagination` : "Data grid pagination"}
       >
         <PaginationContent>
@@ -116,7 +113,7 @@ export function DataGridPagination({
                   isActive={item.page === pageIndex}
                   aria-label={`Go to page ${item.page + 1}`}
                   render={<button type="button" onClick={() => table.setPageIndex(item.page)} />}
-                  className={cn(pageButtonClass, "tabular-nums")}
+                  className={pageButtonClass}
                 >
                   {item.page + 1}
                 </PaginationLink>

@@ -54,6 +54,9 @@ When changing a component, confirm that it works with keyboard navigation,
 has an accessible name where needed, and handles disabled, error, and loading
 states that apply to it.
 
+See the [component design guide](COMPONENT_DESIGN.md) for the control sizes,
+interaction states, reference systems, and browser checks used in the library.
+
 ## Checks
 
 Run the checks relevant to your change before opening a pull request:

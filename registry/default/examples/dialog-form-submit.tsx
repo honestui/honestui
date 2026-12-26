@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { LoaderCircle as LoaderCircleIcon } from "honestui/icons";
+import { Send } from "honestui/icons";
 
 import { Button } from "@/registry/default/ui/button";
 import {
@@ -32,6 +32,7 @@ export default function DialogFormSubmit() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     const email = new FormData(event.currentTarget).get("email");
     setStatus("");
     setSaving(true);
@@ -64,7 +65,7 @@ export default function DialogFormSubmit() {
                   type="email"
                   placeholder="teammate@example.com"
                   required
-                  disabled={saving}
+                  readOnly={saving}
                 />
               </Field>
             </DialogBody>
@@ -72,10 +73,8 @@ export default function DialogFormSubmit() {
               <DialogClose render={<Button variant="ghost" />} disabled={saving}>
                 Cancel
               </DialogClose>
-              <Button type="submit" disabled={saving}>
-                {saving ? (
-                  <LoaderCircleIcon className="animate-spin" aria-hidden="true" />
-                ) : null}
+              <Button type="submit" loading={saving}>
+                <Send aria-hidden="true" />
                 Send invite
               </Button>
             </DialogFooter>

@@ -145,7 +145,7 @@ function DialogBackdrop({
     <DialogPrimitive.Backdrop
       data-slot="dialog-backdrop"
       className={cn(
-        "fixed inset-0 z-[var(--hui-z-index-portal)] bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-reduce:[transition-duration:var(--hui-duration-fast)] data-ending-style:opacity-0 data-starting-style:opacity-0 [@media(prefers-reduced-transparency:reduce)]:bg-[var(--hui-color-overlay-black-a9)]",
+        "fixed inset-0 [backdrop-filter:var(--hui-blur-lg,blur(2px))] [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none] z-[var(--hui-z-index-portal)] bg-[var(--hui-color-background-backdrop,var(--hui-color-overlay-black-a5))] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-reduce:[transition-duration:var(--hui-duration-fast)] data-ending-style:opacity-0 data-starting-style:opacity-0 [@media(prefers-reduced-transparency:reduce)]:bg-[var(--hui-color-overlay-black-a9)]",
         className
       )}
       {...props}
@@ -183,7 +183,7 @@ function DialogPopup({
           data-size={size}
           data-mobile-layout={mobileLayout}
           className={cn(
-            "pointer-events-auto fixed top-0 left-1/2 min-h-[100px] max-h-[85dvh] w-[440px] min-w-[200px] max-w-[calc(100vw-2rem)] flex flex-col overflow-hidden rounded-[var(--hui-radius-dialog,var(--hui-radius-2))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-0 shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] [transform:translate(-50%,min(160px,calc(50dvh-50%)))] outline-none [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-reduce:[transition-duration:var(--hui-duration-fast)] focus:outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 after:pointer-events-none data-nested-dialog-open:after:absolute data-nested-dialog-open:after:z-3 data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:rounded-[inherit] data-nested-dialog-open:after:bg-[var(--hui-color-overlay-black-a1)] motion-safe:[transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out),transform_var(--hui-duration-normal)_var(--hui-ease-out)]",
+            "pointer-events-auto fixed top-0 left-1/2 min-h-[100px] max-h-[85dvh] w-[440px] min-w-[200px] max-w-[calc(100vw-2rem)] flex flex-col overflow-hidden rounded-[var(--hui-radius-dialog,var(--hui-radius-2))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-0 shadow-[var(--hui-shadow-dialog,var(--hui-shadow-overlay,var(--hui-shadow-floating)))] [transform:translate(-50%,min(160px,calc(50dvh-50%)))] outline-none [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-reduce:[transition-duration:var(--hui-duration-fast)] focus:outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 after:pointer-events-none data-nested-dialog-open:after:absolute data-nested-dialog-open:after:z-3 data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:rounded-[inherit] data-nested-dialog-open:after:bg-[var(--hui-color-overlay-black-a1)] motion-safe:[transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out),transform_var(--hui-duration-normal)_var(--hui-ease-out)]",
             showNestedAnimation &&
               "[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(calc(1-0.1*var(--nested-dialogs,0)))] [translate:0_calc(1.25rem*var(--nested-dialogs,0))] motion-safe:data-ending-style:[transition-duration:var(--hui-duration-fast)] motion-safe:data-ending-style:[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(0.97)] motion-safe:data-starting-style:[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(0.97)]",
             size === "sm" && "w-[360px]",
@@ -208,7 +208,7 @@ function DialogPopup({
             {children}
           </div>
           {showCloseButton && (
-            <DialogPrimitive.Close className="absolute top-[18px] z-2 end-[18px] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-2)] border border-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-overlay-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+            <DialogPrimitive.Close className="absolute top-[18px] z-2 end-[18px] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-control-sm,7px)] border border-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-overlay-hover)] hover:text-[var(--hui-color-foreground-base-primary)] active:bg-[var(--hui-color-background-track)] focus-visible:[outline:var(--hui-focus-ring)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
               <XIcon aria-hidden="true" />
               <span className="sr-only">Close</span>
             </DialogPrimitive.Close>
@@ -279,7 +279,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "[overflow-wrap:anywhere] text-pretty m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [font-style:normal] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+        "[overflow-wrap:anywhere] text-pretty m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [font-style:normal] [font-weight:var(--hui-font-weight-value,var(--hui-font-weight-regular))] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
         className
       )}
       {...props}

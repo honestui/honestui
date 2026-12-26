@@ -573,13 +573,13 @@ function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
             onClick={() => scrollTo(dotIndex)}
             className={cn(
               "group relative inline-flex size-6 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full border-0 bg-transparent p-0 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-1px]",
-              orientation === "vertical" ? "pointer-coarse:w-9" : "pointer-coarse:h-9"
+              orientation === "vertical" ? "pointer-coarse:w-11" : "pointer-coarse:h-11"
             )}
           >
             <span
               aria-hidden="true"
               className={cn(
-                "block size-1.5 rounded-full bg-[var(--hui-neutral-9)] motion-safe:transition-[background-color,width,height] motion-safe:duration-[var(--hui-duration-fast)] motion-safe:ease-[var(--hui-ease-out)] group-hover:bg-[var(--hui-color-foreground-base-primary)] group-data-active:bg-[var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis))] forced-colors:bg-[GrayText] forced-colors:group-data-active:bg-[Highlight]",
+                "block size-1.5 rounded-full bg-[var(--hui-neutral-9)] motion-safe:transition-[background-color,width,height] motion-safe:duration-[var(--hui-duration-fast)] motion-safe:ease-[var(--hui-ease-out)] group-hover:bg-[var(--hui-color-foreground-base-primary)] group-data-active:bg-[var(--hui-color-background-accent-indicator,var(--hui-color-background-accent-emphasis))] group-data-active:shadow-[var(--hui-shadow-fill)] forced-colors:bg-[GrayText] forced-colors:group-data-active:bg-[Highlight]",
                 orientation === "vertical" ? "group-data-active:h-4" : "group-data-active:w-4"
               )}
             />

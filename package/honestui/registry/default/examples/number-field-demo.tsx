@@ -25,7 +25,7 @@ export default function NumberFieldDemo() {
         </span>
       </div>
       <NumberField value={guests} onValueChange={setGuests} min={1} max={12}>
-        <NumberFieldGroup>
+        <NumberFieldGroup className="w-full">
           <NumberFieldDecrement />
           <NumberFieldInput />
           <NumberFieldIncrement />

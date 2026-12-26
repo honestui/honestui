@@ -65,10 +65,12 @@ const styles = `
     --kanban-list-marker: var(--hui-color-foreground-base-tertiary);
     --kanban-list-tray: var(--hui-color-background-base-secondary);
     --kanban-list-card: var(--hui-color-background-panel, var(--hui-color-background-base-primary));
-    --kanban-list-border: var(--hui-color-border-base-primary);
+    --kanban-list-border: var(--hui-color-border-overlay, var(--hui-color-border-base-primary));
+    --kanban-card-radius: var(--hui-radius-2);
     --kanban-list-hover: var(--hui-color-background-neutral-secondary);
     container-type: inline-size; position: relative; width: 100%; min-width: 0; color: var(--kanban-list-ink);
-    font: var(--hui-font-weight-regular) 13px/18px var(--hui-font-body);
+    font: var(--hui-font-weight-value, 400) 13px/18px var(--hui-font-body);
+    letter-spacing: var(--hui-letter-spacing-control);
   }
   .kanban-list * { box-sizing: border-box; }
   .kanban-list :is(.kanban-list__tool,.kanban-list__choice,.kanban-list__open) { appearance: none; margin: 0; border: 0; font: inherit; color: inherit; background: transparent; cursor: pointer; }
@@ -78,12 +80,18 @@ const styles = `
   .kanban-list__toolbar { gap: 8px; padding: 0 2px 14px; }
   .kanban-list__title { font-size: 16px; line-height: 22px; font-weight: var(--hui-font-weight-semibold); letter-spacing: -.025em; }
   .kanban-list__controls { margin-inline-start: auto; gap: 2px; flex: none; }
-  .kanban-list__controls + .kanban-list__controls { margin: 0; padding: 3px; background: var(--kanban-list-tray); border-radius: 10px; }
-  .kanban-list .kanban-list__tool { display: grid; place-items: center; width: 32px; height: 28px; padding: 0; color: var(--kanban-list-muted); border-radius: 7px; }
+  .kanban-list__controls + .kanban-list__controls { margin: 0; padding: var(--hui-segment-inset, 3px); background: var(--hui-color-background-track); border-radius: var(--hui-radius-control, 9px); box-shadow: var(--hui-shadow-track); }
+  @container (width < 320px) {
+    .kanban-list__toolbar { flex-wrap: wrap; }
+    .kanban-list__title { flex-basis: 100%; }
+    .kanban-list__controls { margin-inline-start: 0; }
+    .kanban-list__controls + .kanban-list__controls { margin-inline-start: auto; }
+  }
+  .kanban-list .kanban-list__tool { display: grid; place-items: center; width: 32px; height: 28px; padding: 0; color: var(--kanban-list-muted); border-radius: var(--hui-radius-1); }
   .kanban-list__tool svg { width: 16px; height: 16px; }
   .kanban-list__tool:hover:enabled { color: var(--kanban-list-ink); background: var(--kanban-list-hover); }
   .kanban-list__tool:disabled { opacity: .35; cursor: default; }
-  .kanban-list .kanban-list__tool[aria-pressed=true] { color: var(--kanban-list-ink); background: var(--kanban-list-card); box-shadow: var(--hui-shadow-feather), inset 0 0 0 1px var(--kanban-list-border); }
+  .kanban-list .kanban-list__tool[aria-pressed=true] { color: var(--kanban-list-ink); background: var(--hui-color-background-raised); box-shadow: var(--hui-shadow-segment); }
   .kanban-list__scroller { position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain; scrollbar-width: none; }
   .kanban-list__board { position: relative; display: flex; gap: 12px; --lanes: 1; }
   @container (min-width: 490px) { .kanban-list__board { --lanes: 2; } }
@@ -92,8 +100,8 @@ const styles = `
   @container (min-width: 1236px) { .kanban-list__board { --lanes: 5; } }
   .kanban-list__column {
     flex: 0 0 calc((100% + 12px) / min(var(--lanes),var(--stages)) - 12px);
-    min-width: 0; padding: 0 7px 7px; border-radius: 15px;
-    background: color-mix(in srgb, var(--kanban-list-tray) 80%, transparent);
+    min-width: 0; padding: 0 7px 7px; border-radius: calc(var(--kanban-card-radius) + 7px);
+    background: var(--kanban-list-tray); box-shadow: inset 0 0 0 1px var(--kanban-list-border);
   }
   .kanban-list__header { gap: 8px; height: 46px; padding-inline: 8px; }
   .kanban-list__header .kanban-list__tool { margin-inline-start: auto; margin-inline-end: -6px; }
@@ -101,10 +109,10 @@ const styles = `
 
   .kanban-list__status svg { display: block; }
   .kanban-list__stage-name, .kanban-list__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--hui-font-weight-semibold); }
-  .kanban-list__count { font-size: 12px; color: var(--kanban-list-muted); font-variant-numeric: tabular-nums; }
+  .kanban-list__count { padding: 1px 6px; min-width: 20px; font-size: 12px; line-height: 16px; text-align: center; border-radius: var(--hui-radius-1); color: var(--kanban-list-muted); background: var(--hui-color-background-track); font-variant-numeric: tabular-nums; }
   .kanban-list__list { display: grid; gap: 9px; grid-template-columns: minmax(0,1fr); }
-  .kanban-list__slot { position: relative; border-radius: 10px; }
-  .kanban-list__slot[data-origin], .kanban-list__empty { outline: 1px dashed var(--kanban-list-border); outline-offset: -1px; border-radius: 10px; }
+  .kanban-list__slot { position: relative; border-radius: var(--kanban-card-radius); }
+  .kanban-list__slot[data-origin], .kanban-list__empty { outline: 1px dashed var(--kanban-list-border); outline-offset: -1px; border-radius: var(--kanban-card-radius); }
   .kanban-list__empty { padding: 26px 10px; text-align: center; color: var(--kanban-list-muted); }
   .kanban-list__column[data-target=true] { background: var(--kanban-list-hover); }
   .kanban-list__column[data-target=true] .kanban-list__empty { outline-color: var(--kanban-list-muted); }
@@ -116,9 +124,14 @@ const styles = `
   .kanban-list__slot[data-insert=after]::before, .kanban-list__slot[data-insert=after]::after { top: calc(100% + 3.5px); }
   .kanban-list__card {
     position: relative; min-width: 0; width: 100%; padding: var(--kanban-list-padding, 14px);
-    background: var(--kanban-list-card); color: inherit; border-radius: 10px; margin: 0; border: 0;
+    background: var(--kanban-list-card); color: inherit; border-radius: var(--kanban-card-radius); margin: 0; border: 0;
     box-shadow: var(--hui-shadow-feather), inset 0 0 0 1px var(--kanban-list-border);
     cursor: grab; user-select: none; overflow-wrap: anywhere; touch-action: pan-x pan-y;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kanban-list__tool, .kanban-list__choice, .kanban-list__card, .kanban-list__column {
+      transition: background-color var(--hui-duration-fast) var(--hui-ease-out), box-shadow var(--hui-duration-fast) var(--hui-ease-out);
+    }
   }
   .kanban-list__card:hover { background: color-mix(in srgb, var(--kanban-list-ink) 3%, var(--kanban-list-card)); }
   .kanban-list__scroller[data-dragging] { cursor: grabbing; }
@@ -126,7 +139,7 @@ const styles = `
   .kanban-list__card[data-lifted] {
     position: fixed; inset: 0 auto auto 0; overflow: visible; pointer-events: none; will-change: transform;
     color: var(--kanban-list-ink); background: var(--kanban-list-card); z-index: 1000;
-    box-shadow: 0 14px 32px -8px rgb(0 0 0 / .28), 0 3px 8px rgb(0 0 0 / .12), inset 0 0 0 1px var(--hui-color-border-base-secondary);
+    box-shadow: var(--hui-shadow-overlay), inset 0 0 0 1px var(--kanban-list-border);
   }
   .kanban-list .kanban-list__open { position: absolute; inset: 0; border-radius: inherit; padding: 0; cursor: grab; }
   .kanban-list__card[data-custom=true] .kanban-list__open { pointer-events: none; }
@@ -138,7 +151,7 @@ const styles = `
     .kanban-list__grip::before { content: ""; width: 10px; height: 15px; background: radial-gradient(circle, var(--kanban-list-marker) 1px, transparent 1.5px) 0 0 / 5px 5px; }
   }
   .kanban-list__content { display: grid; gap: 7px; min-width: 0; }
-  .kanban-list__name { font-size: 14px; font-weight: var(--hui-font-weight-medium); line-height: 20px; }
+  .kanban-list__name { font-size: 14px; font-weight: var(--hui-font-weight-control, 560); line-height: 20px; }
   .kanban-list__meta, .kanban-list__footer, .kanban-list__action, .kanban-list__subtitle, .kanban-list__note {
     color: var(--kanban-list-muted); font-size: 12px; line-height: 17px;
   }
@@ -146,7 +159,7 @@ const styles = `
   .kanban-list__meta, .kanban-list__footer, .kanban-list__action { display: flex; gap: 7px; align-items: center; }
   .kanban-list__meta { font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: .03em; }
   .kanban-list__footer { margin-top: 6px; flex-wrap: wrap; }
-  .kanban-list__tag { padding: 2px 7px; border-radius: 6px; font-size: 11px; line-height: 17px; background: color-mix(in srgb, currentColor 10%, transparent); }
+  .kanban-list__tag { padding: 2px 7px; border-radius: var(--hui-radius-1); font-size: 12px; font-weight: var(--hui-font-weight-control, 560); line-height: 17px; background: color-mix(in srgb, currentColor 10%, transparent); }
   .kanban-list__avatar, .kanban-list__age { margin-inline-start: auto; }
   .kanban-list__avatar { display: grid; place-items: center; font-size: 10px; font-weight: var(--hui-font-weight-semibold); border-radius: 50%; width: 23px; height: 23px; background: var(--kanban-list-hover); box-shadow: inset 0 0 0 1px var(--kanban-list-border); color: var(--kanban-list-ink); }
   .kanban-list__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -158,7 +171,7 @@ const styles = `
     .kanban-list[data-view=list] .kanban-list__text { flex: 1; }
     .kanban-list[data-view=list] .kanban-list__footer { margin: 0; gap: 14px; }
   }
-  .kanban-list__dialog { margin: auto; width: min(360px, 92vw); padding: 20px; background: var(--kanban-list-card); color: inherit; border: 1px solid var(--kanban-list-border); border-radius: 18px; box-shadow: var(--hui-shadow-overlay, var(--hui-shadow-soft)); overflow-wrap: anywhere; }
+  .kanban-list__dialog { margin: auto; width: min(360px, 92vw); padding: 20px; background: var(--kanban-list-card); color: inherit; border: 1px solid var(--kanban-list-border); border-radius: var(--hui-radius-dialog); box-shadow: var(--hui-shadow-dialog, var(--hui-shadow-overlay)); overflow-wrap: anywhere; }
   .kanban-list__dialog::backdrop { background: var(--hui-color-background-backdrop, rgb(0 0 0 / .45)); }
   .kanban-list__dialog .kanban-list__tool { margin-inline-start: auto; flex: none; }
   .kanban-list__dialog h3 { margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--kanban-list-border); color: var(--kanban-list-muted); font: inherit; }

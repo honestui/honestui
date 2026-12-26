@@ -434,7 +434,7 @@ export function DataGridColumnVisibility({
   return (
     <Menu>
       <DataGridMenuTrigger
-        render={<Button variant="outline" size="sm" title={label} className={className} />}
+        render={<Button variant="outline" size="sm" title={label} className={cn("pointer-coarse:min-w-11", className)} />}
       >
         <Settings2Icon aria-hidden />
         <span className="@max-[22rem]/grid:sr-only">{label}</span>
@@ -495,7 +495,7 @@ export function DataGridExport({
   }
 
   return (
-    <Button variant="outline" size="sm" title="Export CSV" className={className} onClick={exportRows}>
+    <Button variant="outline" size="sm" title="Export CSV" className={cn("pointer-coarse:min-w-11", className)} onClick={exportRows}>
       <DownloadIcon aria-hidden />
       <span className="@max-[22rem]/grid:sr-only">Export CSV</span>
     </Button>

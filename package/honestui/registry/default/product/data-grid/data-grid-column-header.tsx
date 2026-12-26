@@ -132,10 +132,10 @@ export function DataGridColumnHeader<TData>({
       >
         {column.getCanSort() ? (
           <Button
-            variant="link"
+            variant="ghost"
             size="sm"
             className={cn(
-              "min-h-0 min-w-0 border-0 px-[var(--hui-space-2)] py-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] no-underline hover:text-[var(--hui-color-foreground-base-primary)] hover:no-underline [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)]",
+              "min-h-6 min-w-0 border-0 px-[var(--hui-space-2)] pointer-coarse:min-h-11 py-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] no-underline hover:text-[var(--hui-color-foreground-base-primary)] hover:no-underline [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)]",
               sorted && "text-[var(--hui-color-foreground-base-primary)]",
               alignment === "left" &&
                 "-ms-[var(--hui-space-2)] justify-start",
@@ -148,11 +148,11 @@ export function DataGridColumnHeader<TData>({
           >
             <span className="truncate">{title}</span>
             {sorted === "asc" ? (
-              <ArrowUpIcon aria-hidden className="size-3" />
+              <ArrowUpIcon aria-hidden className="size-3 text-[var(--hui-accent-11)]" />
             ) : sorted === "desc" ? (
-              <ArrowDownIcon aria-hidden className="size-3" />
+              <ArrowDownIcon aria-hidden className="size-3 text-[var(--hui-accent-11)]" />
             ) : (
-              <ChevronsUpDownIcon aria-hidden className="size-3 opacity-0 motion-safe:transition-opacity group-hover/header:opacity-60" />
+              <ChevronsUpDownIcon aria-hidden className="size-3 opacity-0 pointer-coarse:opacity-80 motion-safe:transition-opacity group-hover/header:opacity-60 group-focus-within/header:opacity-80" />
             )}
             {sortIndex > 0 && (
               <span className="tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-micro)]">
@@ -176,7 +176,7 @@ export function DataGridColumnHeader<TData>({
           <DataGridMenuTrigger
             render={
               <Button
-                variant="link"
+                variant="ghost"
                 size="icon-sm"
                 className={cn(
                   "opacity-0 pointer-coarse:opacity-100 focus-visible:opacity-100 group-hover/header:opacity-100 data-popup-open:opacity-100",

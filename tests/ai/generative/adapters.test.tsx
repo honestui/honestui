@@ -65,7 +65,8 @@ describe("Honest component adapters", () => {
     const [soft, solid, outline] = [
       ...container.querySelectorAll('[data-slot="badge"]'),
     ].map((badge) => badge.className);
-    expect(soft).toContain("--hui-success-9)_14%");
+    expect(soft).toContain("bg-[color-mix(in_oklab,var(--hui-success-9)_11%,transparent)]");
+    expect(soft).toContain("text-[var(--hui-color-foreground-success-primary-hover)]");
     expect(solid).toContain("background-danger-emphasis");
     expect(outline).toContain("bg-transparent");
     expect(
@@ -79,9 +80,10 @@ describe("Honest component adapters", () => {
     const [save, preview, remove] = [
       ...container.querySelectorAll("button"),
     ].map((button) => button.className);
-    expect(save).toContain("background-neutral-emphasis");
-    expect(preview).toContain("border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]");
-    expect(remove).toContain("border-[var(--hui-color-border-danger-emphasis)]");
+    expect(save).toContain("[--button-fill:var(--hui-color-background-action,var(--hui-color-background-neutral-emphasis))]");
+    expect(preview.split(" ")).toContain("border-[var(--hui-color-border-action,var(--hui-color-border-field))]");
+    expect(remove.split(" ")).toContain("border-[var(--hui-color-border-action-danger,var(--hui-color-border-danger-primary))]");
+    expect(remove).toContain("hover:border-[var(--hui-color-border-danger-emphasis)]");
   });
   it("parses every local playground sample against the real library", () => {
     const parser = createParser(honestLibrary.toJSONSchema(), "Stack");

@@ -40,7 +40,7 @@ export default function CalendarPresets() {
                 key={label}
                 variant={selected ? "secondary" : "ghost"}
                 size="sm"
-                className="justify-start font-normal! @[24rem]/calendar-dates:w-full"
+                className="justify-start font-normal! pointer-coarse:min-h-11 @[24rem]/calendar-dates:w-full"
                 aria-pressed={selected}
                 onClick={() => {
                   setDate(target)
@@ -53,6 +53,7 @@ export default function CalendarPresets() {
           })}
         </div>
         <Calendar
+          labels={{ labelNav: () => "Quick dates navigation" }}
           mode="single"
           month={month}
           onMonthChange={setMonth}

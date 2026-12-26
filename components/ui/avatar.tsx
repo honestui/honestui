@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const avatarVariants = cva(
-  "relative flex shrink-0 items-center justify-center overflow-hidden has-data-[slot=avatar-badge]:overflow-visible bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)] [--fallback-font-size:calc(var(--hui-space-9,32px)*0.4)] [--fallback-letter-spacing:0.03em] outline-1 outline-[var(--hui-color-overlay-base-a2)] outline-offset-[-1px] select-none",
+  "relative flex shrink-0 items-center justify-center overflow-hidden has-data-[slot=avatar-badge]:overflow-visible bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)] [--fallback-font-size:calc(var(--hui-space-9,32px)*0.4)] [--fallback-letter-spacing:0.03em] outline-1 outline-[var(--hui-color-border-overlay,var(--hui-color-overlay-base-a2))] outline-offset-[-1px] select-none",
   {
     variants: {
       variant: {
@@ -263,7 +263,7 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-[inherit] [font-size:var(--fallback-font-size)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--fallback-letter-spacing,0.03em)] leading-none tabular-nums",
+        "flex size-full items-center justify-center rounded-[inherit] [font-size:var(--fallback-font-size)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--fallback-letter-spacing,0.03em)] leading-none tabular-nums antialiased",
         className
       )}
       {...props}
@@ -276,7 +276,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="avatar-badge"
       className={cn(
-        "absolute end-0 bottom-0 flex size-3.5 items-center justify-center rounded-full border-2 border-[var(--hui-color-background-base-primary)] bg-[var(--hui-color-background-accent-emphasis)] text-[0.5rem] text-[var(--hui-color-foreground-accent-emphasis)] [&_svg]:size-2.5",
+        "absolute end-0 bottom-0 z-1 flex size-3.5 items-center justify-center rounded-full border-2 border-[var(--avatar-ring-color,var(--hui-color-background-base-primary))] bg-[var(--hui-color-background-accent-emphasis)] text-[0.5rem] text-[var(--hui-color-foreground-accent-emphasis)] [&_svg]:size-2.5",
         className
       )}
       {...props}
@@ -289,7 +289,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "flex flex-row items-center [--avatar-overlap:1.2em] [&>*:not(:first-child)]:-ms-[calc(0.5*var(--avatar-overlap))] [&>[data-slot=avatar]]:box-content [&>[data-slot=avatar]]:border-2 [&>[data-slot=avatar]]:border-[var(--hui-color-background-base-primary)] [&>[data-slot=avatar]]:![outline:none]",
+        "flex flex-row items-center [--avatar-overlap:1.2em] [&>*:not(:first-child)]:-ms-[calc(0.5*var(--avatar-overlap))] [&>[data-slot=avatar]]:box-content [&>[data-slot=avatar]]:border-2 [&>[data-slot=avatar]]:border-[var(--avatar-ring-color,var(--hui-color-background-base-primary))] [&>[data-slot=avatar]]:outline-none",
         className
       )}
       {...props}
@@ -302,7 +302,7 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"span">)
     <span
       data-slot="avatar-group-count"
       className={cn(
-        "relative inline-flex size-[var(--hui-space-9,32px)] shrink-0 items-center justify-center box-content rounded-[var(--hui-radius-full)] border-2 border-[var(--hui-color-background-base-primary)] bg-[var(--hui-color-background-neutral-secondary)] [font-size:calc(var(--hui-space-9,32px)*0.4)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:0.03em] leading-none text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4",
+        "relative inline-flex size-[var(--hui-space-9,32px)] shrink-0 items-center justify-center box-content rounded-[var(--hui-radius-full)] border-2 border-[var(--avatar-ring-color,var(--hui-color-background-base-primary))] bg-[var(--hui-color-background-neutral-secondary)] [font-size:calc(var(--hui-space-9,32px)*0.4)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:0.03em] leading-none text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4",
         className
       )}
       {...props}

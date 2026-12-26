@@ -32,6 +32,7 @@ export default function AspectRatioDemo() {
             <Button
               key={width}
               size="sm"
+              className="pointer-coarse:min-h-11 pointer-coarse:min-w-11"
               variant={ratio === width / height ? "secondary" : "ghost"}
               data-ratio={width / height}
               aria-pressed={ratio === width / height}

@@ -81,7 +81,7 @@ function SecretList({ className, ...props }: SecretListProps) {
       <ul
         data-slot="secret-list"
         className={cn(
-          "m-0 w-full min-w-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-0 shadow-[var(--hui-shadow-soft)]",
+          "m-0 w-full min-w-0 list-none overflow-hidden rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] p-0 shadow-[var(--hui-shadow-soft)]",
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
         )}
@@ -322,7 +322,7 @@ function SecretRowContent({
       className={cn(
         "@container/secret flex w-full min-w-0 flex-col text-[var(--hui-color-foreground-base-primary)]",
         !inList &&
-          "rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]",
+          "rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
@@ -360,7 +360,7 @@ function SecretRowContent({
                 setIsLoading(false)
               }
             }}
-            className="my-1 flex min-w-0 items-center justify-between gap-2 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-1 pe-1 ps-3 @max-xs/secret:flex-wrap">
+            className="my-1 flex min-w-0 items-center justify-between gap-2 rounded-[var(--hui-radius-control,9px)] border border-[var(--hui-color-border-field)] bg-[var(--hui-color-background-field)] py-1 pe-1 ps-3 shadow-[var(--hui-shadow-field)] @max-xs/secret:flex-wrap">
             <code
               id={valueId}
               data-slot="secret-row-value"

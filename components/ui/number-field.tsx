@@ -33,6 +33,8 @@ function NumberField({
         id={fieldId}
         className={cn(
           "group/number-field flex min-w-0 flex-col items-start gap-[var(--hui-field-gap,6px)]",
+          size === "sm" && "[--hui-radius-control:var(--hui-radius-control-sm,7px)] [--hui-font-size-control:var(--hui-font-size-control-sm,13px)]",
+          size === "lg" && "[--hui-radius-control:var(--hui-radius-control-lg,11px)] [--hui-font-size-control:var(--hui-font-size-control-lg,15px)]",
           className
         )}
         data-slot="number-field"
@@ -50,9 +52,7 @@ function NumberFieldGroup({
   return (
     <NumberFieldPrimitive.Group
       className={cn(
-        // One edge for the whole control. The parts inside add only dividers, so
-        // hover, focus and errors outline a single shape.
-        "group/number-field-group relative inline-flex max-w-full items-stretch rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:var(--hui-transition-interactive)] after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-[inherit] after:border-[0.5px] after:border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] after:content-[''] motion-safe:after:[transition:border-color_var(--hui-duration-normal)_var(--hui-ease-out)] not-has-[input:focus]:not-has-[input:read-only]:not-has-[input:disabled]:hover:after:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-[input:read-only]:bg-[var(--hui-color-background-base-secondary)] has-[input:disabled]:bg-[var(--hui-color-background-base-secondary)] has-[input:disabled]:after:border-[var(--hui-color-border-base-primary)] has-[input:focus]:outline-2 has-[input:focus]:outline-solid has-[input:focus]:outline-transparent has-[input:focus]:shadow-[var(--hui-focus-ring-field)] has-[input:focus]:after:border-[var(--hui-color-border-accent-emphasis)] has-[input:is([data-invalid],[aria-invalid=true])]:after:border-[var(--hui-color-border-danger-emphasis)] has-[input:is([data-invalid],[aria-invalid=true]):focus]:shadow-[var(--hui-focus-ring-field-danger)] has-[input:is([data-invalid],[aria-invalid=true]):focus]:after:border-[var(--hui-color-border-danger-emphasis-hover)]",
+        "group/number-field-group relative inline-flex max-w-full items-stretch rounded-[var(--hui-radius-control,var(--hui-radius-2))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:var(--hui-transition-interactive)] after:pointer-events-none after:absolute after:inset-0 after:z-2 after:rounded-[inherit] after:border after:border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] after:content-[''] motion-safe:after:[transition:border-color_var(--hui-duration-normal)_var(--hui-ease-out)] not-has-[input:is(:focus,:read-only,:disabled,[data-invalid],[aria-invalid=true])]:hover:after:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-[input:read-only]:bg-[var(--hui-color-background-base-secondary)] has-[input:disabled]:bg-[var(--hui-color-background-base-secondary)] has-[input:disabled]:after:border-[var(--hui-color-border-base-primary)] has-[input:focus]:outline-2 has-[input:focus]:outline-solid has-[input:focus]:outline-transparent has-[input:focus]:shadow-[var(--hui-focus-ring-field)] has-[input:focus]:after:border-2 has-[input:focus]:after:border-[var(--hui-color-border-accent-emphasis)] has-[input:is([data-invalid],[aria-invalid=true])]:after:border-[var(--hui-color-border-danger-emphasis)] has-[input:is([data-invalid],[aria-invalid=true]):focus]:shadow-[var(--hui-focus-ring-field-danger)] has-[input:is([data-invalid],[aria-invalid=true]):focus]:after:border-[var(--hui-color-border-danger-emphasis-hover)]",
         className
       )}
       data-hui=""
@@ -62,16 +62,21 @@ function NumberFieldGroup({
   )
 }
 
+// Paint the smaller key inside the full-size hit target. The value and
+// both buttons always share a single focus and validation edge.
+const stepButton = cn(
+  "relative flex w-[var(--hui-density-control-height,36px)] h-[var(--hui-density-control-height,36px)] group-data-[size=sm]/number-field:size-[var(--hui-control-height-sm,var(--hui-space-8))] group-data-[size=lg]/number-field:size-[var(--hui-control-height-lg,44px)] shrink-0 cursor-pointer touch-manipulation items-center justify-center",
+  "isolate rounded-[var(--hui-radius-control,var(--hui-radius-2))] before:pointer-events-none before:absolute before:inset-[4px] before:-z-1 before:rounded-[max(0px,calc(var(--hui-radius-control,9px)-4px))] before:bg-[var(--hui-color-background-track)] motion-safe:before:[transition:var(--hui-transition-interactive)]",
+  "bg-transparent p-0 text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-disabled:not-data-readonly:hover:before:bg-[var(--hui-color-background-neutral-secondary-hover)] not-disabled:not-data-readonly:active:before:bg-[var(--hui-neutral-6)] disabled:before:bg-transparent data-readonly:before:bg-transparent data-readonly:cursor-default data-readonly:text-[var(--hui-color-foreground-base-tertiary)] focus-visible:z-3 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)] disabled:cursor-default disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+)
+
 function NumberFieldDecrement({
   className,
   ...props
 }: NumberFieldPrimitive.Decrement.Props) {
   return (
     <NumberFieldPrimitive.Decrement
-      className={cn(
-        "relative flex w-[var(--hui-density-control-height,36px)] h-[var(--hui-density-control-height,36px)] group-data-[size=sm]/number-field:size-[var(--hui-control-height-sm,var(--hui-space-8))] group-data-[size=lg]/number-field:size-[var(--hui-control-height-lg,44px)] shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-s-[var(--hui-radius-2)] bg-transparent p-0 text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-disabled:hover:bg-[var(--hui-color-background-overlay-hover,var(--hui-color-background-base-primary-hover))] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] not-disabled:active:bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] focus-visible:z-3 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)] disabled:cursor-default disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
+      className={cn(stepButton, className)}
       data-slot="number-field-decrement"
       {...props}
     >
@@ -86,10 +91,7 @@ function NumberFieldIncrement({
 }: NumberFieldPrimitive.Increment.Props) {
   return (
     <NumberFieldPrimitive.Increment
-      className={cn(
-        "relative flex w-[var(--hui-density-control-height,36px)] h-[var(--hui-density-control-height,36px)] group-data-[size=sm]/number-field:size-[var(--hui-control-height-sm,var(--hui-space-8))] group-data-[size=lg]/number-field:size-[var(--hui-control-height-lg,44px)] shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-e-[var(--hui-radius-2)] bg-transparent p-0 text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-disabled:hover:bg-[var(--hui-color-background-overlay-hover,var(--hui-color-background-base-primary-hover))] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] not-disabled:active:bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] focus-visible:z-3 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)] disabled:cursor-default disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
+      className={cn(stepButton, className)}
       data-slot="number-field-increment"
       {...props}
     >
@@ -109,13 +111,13 @@ function NumberFieldSteppers({
   decrementLabel?: string
 }) {
   const stepperClassName =
-    "relative flex min-h-0 flex-1 cursor-pointer touch-manipulation items-center justify-center bg-transparent p-0 text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-disabled:hover:bg-[var(--hui-color-background-overlay-hover,var(--hui-color-background-base-primary-hover))] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] not-disabled:active:bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] focus-visible:z-3 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] pointer-coarse:min-h-6 [&>svg]:pointer-events-none [&>svg]:size-3.5 pointer-coarse:[&>svg]:size-4"
+    "relative flex min-h-0 flex-1 cursor-pointer touch-manipulation items-center justify-center bg-transparent p-0 text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-disabled:not-data-readonly:hover:bg-[var(--hui-color-background-overlay-hover,var(--hui-color-background-base-primary-hover))] not-disabled:not-data-readonly:hover:text-[var(--hui-color-foreground-base-primary)] data-readonly:cursor-default data-readonly:text-[var(--hui-color-foreground-base-tertiary)] not-disabled:not-data-readonly:active:bg-[var(--hui-color-background-track,var(--hui-color-background-neutral-secondary))] focus-visible:z-3 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))] pointer-coarse:min-h-6 [&>svg]:pointer-events-none [&>svg]:size-3.5 pointer-coarse:[&>svg]:size-4"
 
   return (
     <div
       data-slot="number-field-steppers"
       className={cn(
-        "flex w-7 shrink-0 flex-col divide-y-[0.5px] divide-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] overflow-hidden rounded-e-[var(--hui-radius-2)] border-s-[0.5px] border-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] pointer-coarse:w-11",
+        "flex w-7 shrink-0 flex-col divide-y divide-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] overflow-hidden rounded-e-[var(--hui-radius-control,var(--hui-radius-2))] border-s border-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] pointer-coarse:w-11",
         className
       )}
       {...props}
@@ -145,7 +147,7 @@ function NumberFieldInput({
   return (
     <NumberFieldPrimitive.Input
       className={cn(
-        "h-[var(--hui-density-control-height,36px)] group-data-[size=sm]/number-field:h-[var(--hui-control-height-sm,var(--hui-space-8))] group-data-[size=lg]/number-field:h-[var(--hui-control-height-lg,44px)] w-[11.25rem] min-w-0 flex-[1_0_0] border-x-[0.5px] border-[var(--hui-color-border-overlay,var(--hui-color-border-base-primary))] first:border-s-0 last:border-e-0 bg-transparent px-[var(--hui-space-3)] text-center group-has-data-[slot=number-field-steppers]/number-field-group:border-e-0 group-has-data-[slot=number-field-steppers]/number-field-group:text-start pointer-coarse:group-has-data-[slot=number-field-steppers]/number-field-group:min-h-12 text-[var(--hui-color-foreground-base-primary)] tabular-nums outline-none [font-family:var(--hui-font-body)] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
+        "h-[var(--hui-density-control-height,36px)] group-data-[size=sm]/number-field:h-[var(--hui-control-height-sm,var(--hui-space-8))] group-data-[size=lg]/number-field:h-[var(--hui-control-height-lg,44px)] w-[11.25rem] min-w-0 flex-[1_0_0] bg-transparent px-[var(--hui-space-3)] text-center group-has-data-[slot=number-field-steppers]/number-field-group:text-start pointer-coarse:group-has-data-[slot=number-field-steppers]/number-field-group:min-h-12 text-[var(--hui-color-foreground-base-primary)] tabular-nums outline-none [font-family:var(--hui-font-body)] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-disabled,var(--hui-color-foreground-base-tertiary))]",
         className
       )}
       data-slot="number-field-input"

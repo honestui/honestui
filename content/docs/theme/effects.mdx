@@ -48,9 +48,9 @@ The speeds and curves that components use.
 <TokenTable
   caption="Honest UI duration tokens"
   tokens={[
-    { name: "--hui-duration-press", value: "100ms", description: "Immediate pointer-down feedback" },
-    { name: "--hui-duration-fast", value: "150ms", description: "Tooltips, menus, and small popups" },
-    { name: "--hui-duration-normal", value: "200ms", description: "Popovers, dialogs, switches, and common state changes" },
+    { name: "--hui-duration-press", value: "100ms", description: "Movement of small marks on press" },
+    { name: "--hui-duration-fast", value: "150ms", description: "Hover and release feedback, tooltips, and menus" },
+    { name: "--hui-duration-normal", value: "200ms", description: "Tab indicators, popovers, dialogs, and switches" },
     { name: "--hui-duration-moderate", value: "250ms", description: "Indicators, previews, and stepped changes" },
     { name: "--hui-duration-slow", value: "400ms", description: "Toast movement and larger transitions" },
     { name: "--hui-duration-drawer", value: "450ms", description: "Drawer and sheet movement" },
@@ -63,8 +63,8 @@ The speeds and curves that components use.
     { name: "--hui-ease-out", value: "cubic-bezier(0.22, 1, 0.36, 1)", description: "Entrances, exits, and value changes" },
     { name: "--hui-ease-in-out", value: "cubic-bezier(0.77, 0, 0.175, 1)", description: "Elements moving between positions" },
     { name: "--hui-ease-drawer", value: "cubic-bezier(0.32, 0.72, 0, 1)", description: "Drawer and sheet movement" },
-    { name: "--hui-transition-interactive", value: "200ms interactive properties", description: "Default color, border, shadow, and opacity feedback" },
-    { name: "--hui-transition-pressed", value: "100ms scale and transform", description: "Pressed colors land at once; only movement is eased" },
+    { name: "--hui-transition-interactive", value: "150ms for color and shadow, 100ms for scale", description: "Hover, focus, and release feedback" },
+    { name: "--hui-transition-pressed", value: "100ms scale and transform", description: "Apply the pressed color and shadow immediately" },
   ]}
 />
 

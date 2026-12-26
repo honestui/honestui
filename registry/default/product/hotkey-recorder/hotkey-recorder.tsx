@@ -356,12 +356,13 @@ function HotkeyRecorderControl({ className, ...props }: Omit<React.ComponentProp
       data-invalid={message?.tone === "error" ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn(
-        "relative flex min-h-10 w-full min-w-0 items-stretch overflow-hidden rounded-[var(--hui-radius-2)] border border-transparent bg-[var(--hui-color-background-base-secondary)] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
-        "not-data-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-secondary))]",
-        "has-[button:focus-visible]:border-[var(--hui-color-border-accent-emphasis)]! has-[button:focus-visible]:shadow-[var(--hui-focus-ring-field)]",
-        "data-recording:border-[var(--hui-color-foreground-base-primary)]! data-recording:bg-[var(--hui-color-background-panel)]",
-        "data-invalid:border-[var(--hui-color-border-danger-emphasis)]! data-invalid:shadow-[var(--hui-focus-ring-field-danger)]",
-        "data-disabled:border-[var(--hui-color-border-base-primary)] data-disabled:bg-[var(--hui-color-background-base-secondary)]",
+        "relative flex min-h-10 w-full min-w-0 items-stretch overflow-hidden rounded-[var(--hui-radius-control)] border border-[var(--hui-color-border-field)] bg-[var(--hui-color-background-field)] shadow-[var(--hui-shadow-field)] pointer-coarse:min-h-11 motion-safe:[transition:var(--hui-transition-interactive)]",
+        "not-data-disabled:not-data-recording:not-data-invalid:hover:border-[var(--hui-color-border-field-hover)]",
+        "has-[button:focus-visible]:border-[var(--hui-color-border-accent-emphasis)] has-[button:focus-visible]:shadow-[var(--hui-focus-ring-field)]",
+        "data-recording:border-[var(--hui-color-border-accent-emphasis)] data-recording:bg-[var(--hui-color-background-row-selected)] data-recording:shadow-[var(--hui-focus-ring-field)]",
+        "data-invalid:border-[var(--hui-color-border-danger-emphasis)] data-invalid:bg-[var(--hui-color-background-field-invalid)] data-invalid:has-[button:focus-visible]:border-[var(--hui-color-border-danger-emphasis-hover)] data-invalid:has-[button:focus-visible]:shadow-[var(--hui-focus-ring-field-danger)]",
+        "data-disabled:border-[var(--hui-color-border-base-primary)] data-disabled:bg-[var(--hui-color-background-base-secondary)] data-disabled:shadow-none",
+        "forced-colors:has-[button:focus-visible]:outline-2 forced-colors:has-[button:focus-visible]:outline-[Highlight] forced-colors:data-invalid:border-dashed",
         className
       )}
       {...props}
@@ -389,7 +390,7 @@ function HotkeyRecorderControl({ className, ...props }: Omit<React.ComponentProp
           <>
             <span
               aria-hidden="true"
-              className="size-2 shrink-0 rounded-full bg-[var(--hui-color-foreground-base-primary)] motion-safe:animate-pulse"
+              className="size-2 shrink-0 rounded-full bg-[var(--hui-color-background-accent-indicator)] motion-safe:animate-pulse"
             />
             {held && hasCommandModifierOrShift(held) ? (
               <HotkeyKeys hotkey={held} platform={platform} aria-hidden="true" />
@@ -423,7 +424,7 @@ function HotkeyRecorderControl({ className, ...props }: Omit<React.ComponentProp
             document.getElementById(context.controlId)?.focus()
             context.clear()
           }}
-          className="flex w-8 shrink-0 cursor-pointer items-center justify-center text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
+          className="flex w-8 shrink-0 cursor-pointer pointer-coarse:w-11 items-center justify-center text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
         >
           <CloseIcon aria-hidden="true" className="size-3.5" />
         </button>

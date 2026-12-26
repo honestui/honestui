@@ -423,9 +423,9 @@ export type QuantityFieldControlProps = Omit<React.ComponentProps<"div">, "child
   showConversions?: boolean
 }
 
-/** Steppers sit inside the shared edge, so they lose their own border and corners. */
+/** The outer field supplies the edge and inset for all three segments. */
 const stepperClassName =
-  "size-auto w-[min(2.5rem,25%)] pointer-coarse:after:hidden rounded-[var(--hui-radius-1)] border-0 bg-[var(--hui-color-background-base-secondary)] shadow-none text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[-2px]"
+  "size-auto w-[min(2.5rem,25%)] pointer-coarse:after:hidden before:hidden rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-track)] text-[var(--hui-color-foreground-base-primary)] not-disabled:not-data-readonly:hover:bg-[var(--hui-color-background-neutral-secondary-hover)] not-disabled:not-data-readonly:active:bg-[var(--hui-neutral-6)] disabled:bg-transparent data-readonly:bg-transparent focus-visible:-outline-offset-2"
 
 /** The unit is an attached segment at the end of the control, on the subtle tint. */
 const unitSegmentClassName =
@@ -445,11 +445,11 @@ function QuantityFieldControl({ steppers = true, showConversions = false, classN
       data-disabled={context.disabled ? "" : undefined}
       className={cn(
         // Separately hit-testable segments share a single focus boundary.
-        "@container/quantity flex w-full min-w-0 flex-wrap items-stretch gap-1.5 overflow-hidden p-1 shadow-[var(--hui-shadow-field)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
+        "@container/quantity flex w-full min-w-0 flex-wrap items-stretch gap-1.5 overflow-hidden p-1 shadow-[var(--hui-shadow-field)] rounded-[var(--hui-radius-control-lg,var(--hui-radius-3))] border border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
         "not-data-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-secondary))]",
         "has-[input:focus]:border-[var(--hui-color-border-accent-emphasis)]! has-[input:focus]:shadow-[var(--hui-focus-ring-field)]",
-        "data-invalid:border-[var(--hui-color-border-danger-emphasis)]! has-[input:focus]:data-invalid:shadow-[var(--hui-focus-ring-field-danger)]",
-        "data-disabled:border-[var(--hui-color-border-base-primary)] data-disabled:bg-[var(--hui-color-background-base-secondary)]",
+        "data-invalid:bg-[var(--hui-color-background-field-invalid)] data-invalid:border-[var(--hui-color-border-danger-emphasis)]! has-[input:focus]:data-invalid:shadow-[var(--hui-focus-ring-field-danger)]",
+        "data-disabled:border-[var(--hui-color-border-base-primary)] data-disabled:bg-[var(--hui-color-background-base-secondary)] data-disabled:shadow-none",
         className
       )}
       {...props}
@@ -469,7 +469,7 @@ function QuantityFieldControl({ steppers = true, showConversions = false, classN
         required={context.required}
         className="h-9 min-w-0 flex-1 gap-0 pointer-coarse:min-h-[44px] @max-[14rem]/quantity:basis-full"
       >
-        <NumberFieldGroup className="h-full w-full rounded-none has-[input:focus]:shadow-none [&>*]:h-full">
+        <NumberFieldGroup className="h-full w-full bg-transparent shadow-none after:hidden has-[input:focus]:shadow-none [&>*]:h-full">
           {steppers && (
             <NumberFieldDecrement
               aria-label={labels.decrease}
@@ -483,7 +483,7 @@ function QuantityFieldControl({ steppers = true, showConversions = false, classN
             onBlur={context.onInputBlur}
             onPaste={context.onPaste}
             className={cn(
-              "border-0 bg-transparent tabular-nums px-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] focus:not-read-only:bg-transparent data-disabled:bg-transparent",
+              "border-0 bg-transparent tabular-nums px-[var(--hui-space-3)] [font-weight:var(--hui-font-weight-control,var(--hui-font-weight-medium))] focus:not-read-only:bg-transparent data-disabled:bg-transparent",
               steppers
                 ? "text-center"
                 : "text-start"

@@ -12,15 +12,15 @@ const regions = [{ value: "eu", label: "Europe" }, { value: "na", label: "North 
 
 export default function ControlSizeComparison() {
   return (
-    <div className="grid w-full max-w-3xl gap-6">
+    <div className="grid w-full max-w-3xl gap-6 text-[var(--hui-color-foreground-base-primary)]">
       {sizes.map((size) => (
         <fieldset key={size} data-control-size={size} className="grid min-w-0 gap-3">
-          <legend className="mb-3 text-sm font-medium">{size === "sm" ? "Small" : size === "lg" ? "Large" : "Default"}</legend>
+          <legend className="mb-3 text-[15px] font-semibold tracking-tight">{size === "sm" ? "Small" : size === "lg" ? "Large" : "Default"}</legend>
           <div className="grid min-w-0 items-end gap-4 sm:grid-cols-2">
-            <label className="grid min-w-0 gap-2 text-sm">
-              Name
+            <Field>
+              <FieldLabel>Name</FieldLabel>
               <Input size={size} placeholder="Your name" />
-            </label>
+            </Field>
             <Field>
               <FieldLabel>Email</FieldLabel>
               <FieldControl size={size} type="email" placeholder="you@example.com" />

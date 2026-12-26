@@ -10,7 +10,7 @@ export default function InputDemo() {
 
   const [invalid, setInvalid] = useState(false)
   return (
-    <div className="grid w-full max-w-72 gap-2">
+    <div className="grid w-full max-w-80 gap-[var(--hui-field-gap,6px)]">
       <Label htmlFor={id}>Email address</Label>
       <Input
         id={id}
@@ -31,8 +31,8 @@ export default function InputDemo() {
         id={id + "-hint"}
         className={
           invalid
-            ? "text-xs text-[var(--hui-color-foreground-danger-primary)]"
-            : "text-xs text-muted-foreground"
+            ? "text-[13px] text-[var(--hui-color-foreground-danger-primary)]"
+            : "text-[13px] text-[var(--hui-color-foreground-base-secondary)]"
         }
       >
         {invalid
